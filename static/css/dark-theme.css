@@ -1,0 +1,189 @@
+/* Dark Theme for SSI Finance Inclusive */
+
+:root {
+    --primary-600: #4a90d9;
+    --primary-700: #357abd;
+    --primary-800: #2065a1;
+    --neutral-100: #1a1a1a;
+    --neutral-200: #2d2d2d;
+    --neutral-300: #404040;
+    --neutral-400: #525252;
+    --neutral-500: #737373;
+    --neutral-600: #a3a3a3;
+    --success-500: #4ade80;
+    --warning-500: #fbbf24;
+    --error-500: #f87171;
+    --info-500: #60a5fa;
+}
+
+body {
+    background-color: #0f0f0f;
+    color: #e5e5e5;
+}
+
+.card {
+    background-color: #1a1a1a;
+    border-color: #404040;
+    color: #e5e5e5;
+}
+
+.card-header {
+    background-color: #262626;
+    border-color: #404040;
+    color: #e5e5e5;
+}
+
+.table {
+    color: #e5e5e5;
+}
+
+.table thead th {
+    background-color: #262626;
+    border-color: #404040;
+    color: #e5e5e5;
+}
+
+.table tbody tr {
+    border-color: #404040;
+}
+
+.table tbody tr:hover {
+    background-color: #262626;
+}
+
+.form-control,
+.form-select {
+    background-color: #262626;
+    border-color: #525252;
+    color: #e5e5e5;
+}
+
+.form-control:focus,
+.form-select:focus {
+    background-color: #1a1a1a;
+    border-color: #4a90d9;
+    color: #e5e5e5;
+    box-shadow: 0 0 0 0.2rem rgba(74, 144, 217, 0.25);
+}
+
+.navbar-dark {
+    background-color: #2065a1 !important;
+}
+
+.alert {
+    color: #e5e5e5;
+    border-color: #404040;
+}
+
+.btn-close {
+    filter: brightness(0) invert(1);
+}
+
+pre {
+    background-color: #1a1a1a;
+    color: #e5e5e5;
+    border-color: #404040;
+}
+
+.badge {
+    color: #e5e5e5;
+}
+
+.stat-card {
+    background-color: #1a1a1a;
+    border-color: #404040;
+}
+
+.stat-value {
+    color: #e5e5e5;
+}
+
+.stat-label {
+    color: #a3a3a3;
+}
+
+.stat-sublabel {
+    color: #737373;
+}
+
+.dashboard-title {
+    color: #e5e5e5;
+}
+
+.dashboard-subtitle {
+    color: #a3a3a3;
+}
+
+.card-title {
+    color: #e5e5e5;
+}
+
+.text-muted {
+    color: #737373 !important;
+}
+
+a {
+    color: #60a5fa;
+}
+
+a:hover {
+    color: #4a90d9;
+}
+
+.btn-primary {
+    background-color: #4a90d9;
+    border-color: #4a90d9;
+    color: #ffffff;
+}
+
+.btn-primary:hover {
+    background-color: #357abd;
+    border-color: #357abd;
+    color: #ffffff;
+}
+
+.btn-outline-primary {
+    color: #4a90d9;
+    border-color: #4a90d9;
+}
+
+.btn-outline-primary:hover {
+    background-color: #4a90d9;
+    border-color: #4a90d9;
+    color: #ffffff;
+}
+
+.btn-outline-secondary {
+    color: #a3a3a3;
+    border-color: #525252;
+}
+
+.btn-outline-secondary:hover {
+    background-color: #525252;
+    border-color: #525252;
+    color: #e5e5e5;
+}
+
+.btn-success {
+    background-color: #4ade80;
+    border-color: #4ade80;
+    color: #0f0f0f;
+}
+
+.btn-warning {
+    background-color: #fbbf24;
+    border-color: #fbbf24;
+    color: #0f0f0f;
+}
+
+.btn-danger {
+    background-color: #f87171;
+    border-color: #f87171;
+    color: #0f0f0f;
+}
+
+.btn-info {
+    background-color: #60a5fa;
+    border-color: #60a5fa;
+    color: #0f0f0f;
+}

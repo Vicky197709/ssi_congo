@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="mb-3">
+        <a href="{% url 'ssi:my_presentations' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour aux présentations
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Mettre à jour une Présentation</h1>
+        <p class="dashboard-subtitle">Mise à jour des détails d'une présentation</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Mise à jour</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group mb-3">
+                    <label for="presentation_id" class="form-label">Présentation à mettre à jour</label>
+                    <select name="presentation_id" class="form-control" required>
+                        <option value="">-- Sélectionner --</option>
+                        {% for presentation in presentations %}
+                        <option value="{{ presentation.id }}">{{ presentation.purpose|default:"Sans titre" }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group mb-3">
+                    <label for="purpose" class="form-label">But</label>
+                    <input type="text" name="purpose" class="form-control" required>
+                </div>
+                <div class="form-group mb-3">
+                    <label for="details" class="form-label">Détails (JSON)</label>
+                    <textarea name="details" class="form-control" rows="5" placeholder='{"key": "value"}'></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-pencil"></i> Mettre à jour
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

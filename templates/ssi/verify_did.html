@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'ssi:holder_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Vérifier un DID</h1>
+        <p class="dashboard-subtitle">Vérification de l'existence et de la validité d'un DID</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Formulaire de Vérification</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">DID à vérifier</label>
+                            <input type="text" name="did" class="form-control" required placeholder="did:ssi:base58:...">
+                            <small class="form-text">Entrez l'identifiant DID complet à vérifier</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-search"></i> Vérifier le DID
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Format DID</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="fw-bold">Structure</h6>
+                        <code>did:method:specific-idstring</code>
+                    </div>
+                    <div class="mb-3">
+                        <h6 class="fw-bold">Exemple</h6>
+                        <code>did:ssi:base58:3M7Rz...</code>
+                    </div>
+                    <div class="alert alert-info small">
+                        <i class="bi bi-info-circle"></i> Le DID doit être au format standard W3C
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

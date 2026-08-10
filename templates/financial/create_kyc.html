@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'financial:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Créer un Enregistrement KYC</h1>
+        <p class="dashboard-subtitle">Vérifiez votre identité pour accéder aux services financiers</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Formulaire KYC</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="full_name" class="form-label">
+                                <i class="bi bi-person"></i> Nom complet
+                            </label>
+                            <input type="text" name="full_name" class="form-control" required placeholder="Votre nom complet">
+                        </div>
+                        <div class="form-group">
+                            <label for="date_of_birth" class="form-label">
+                                <i class="bi bi-calendar"></i> Date de naissance
+                            </label>
+                            <input type="date" name="date_of_birth" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="national_id" class="form-label">
+                                <i class="bi bi-card-heading"></i> Numéro d'identité nationale
+                            </label>
+                            <input type="text" name="national_id" class="form-control" required placeholder="Numéro de carte d'identité">
+                        </div>
+                        <div class="form-group">
+                            <label for="address" class="form-label">
+                                <i class="bi bi-geo-alt"></i> Adresse
+                            </label>
+                            <textarea name="address" class="form-control" rows="3" required placeholder="Votre adresse complète"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone" class="form-label">
+                                <i class="bi bi-phone"></i> Numéro de téléphone
+                            </label>
+                            <input type="text" name="phone" class="form-control" required placeholder="+243 812345678">
+                        </div>
+                        <div class="form-group">
+                            <label for="email" class="form-label">
+                                <i class="bi bi-envelope"></i> Email
+                            </label>
+                            <input type="email" name="email" class="form-control" required placeholder="votre@email.com">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-shield-check"></i> Credentials SSI à utiliser
+                            </label>
+                            <div class="alert alert-info">
+                                <i class="bi bi-info-circle"></i> Sélectionnez les credentials qui prouvent votre identité
+                            </div>
+                            {% if available_credentials %}
+                                {% for credential in available_credentials %}
+                                <div class="form-check mb-2 p-3 border rounded">
+                                    <input class="form-check-input" type="checkbox" name="credentials" value="{{ credential.id }}" id="cred_{{ credential.id }}">
+                                    <label class="form-check-label" for="cred_{{ credential.id }}">
+                                        <strong>{{ credential.schema.name }} v{{ credential.schema.version }}</strong>
+                                        <br>
+                                        <small class="text-muted">
+                                            Émetteur: {{ credential.issuer.did|slice:":20" }}... | 
+                                            Expiration: {{ credential.expires_at|date:"d/m/Y" }}
+                                        </small>
+                                    </label>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="alert alert-warning">
+                                    <i class="bi bi-exclamation-triangle"></i> Aucun credential disponible. 
+                                    <a href="{% url 'ssi:wallet' %}" class="alert-link">Obtenez des credentials d'abord</a>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-check-circle"></i> Soumettre KYC
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

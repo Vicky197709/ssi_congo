@@ -1,0 +1,218 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Dashboard Verifier</h1>
+        <p class="dashboard-subtitle">Vérifiez les présentations et validez les credentials</p>
+    </div>
+
+    {% if did %}
+        <!-- Stats Grid -->
+        <div class="stats-grid mb-4">
+            <div class="stat-card">
+                <div class="stat-icon primary">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div class="stat-value">{{ verifications_count }}</div>
+                <div class="stat-label">Vérifications</div>
+                <div class="stat-sublabel">Présentations vérifiées</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon success">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="stat-value">{{ verified_count }}</div>
+                <div class="stat-label">Validées</div>
+                <div class="stat-sublabel">Présentations acceptées</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon warning">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+                <div class="stat-value">{{ rejected_count }}</div>
+                <div class="stat-label">Rejetées</div>
+                <div class="stat-sublabel">Présentations refusées</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon error">
+                    <i class="bi bi-star"></i>
+                </div>
+                <div class="stat-value">{{ reputation_score }}</div>
+                <div class="stat-label">Score Vérificateur</div>
+                <div class="stat-sublabel">Fiabilité</div>
+            </div>
+        </div>
+
+        <!-- DID Info -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-shield-check me-2"></i>
+                    Mon Identité de Vérificateur
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">DID</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" value="{{ did.did }}" readonly>
+                            <button class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ did.did }}')">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Statut Trust Anchor</label>
+                        <div>
+                            {% if request.user.is_trust_anchor %}
+                                <span class="badge bg-success">Validé</span>
+                            {% else %}
+                                <span class="badge bg-warning">En attente</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Actions</label>
+                        <div>
+                            <a href="{% url 'ssi:my_did' %}" class="btn btn-sm btn-outline-primary">Gérer</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-lightning me-2"></i>
+                    Actions Rapides
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'ssi:verify_credential' %}" class="btn btn-primary w-100">
+                            <i class="bi bi-shield-check"></i> Vérifier Credential
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'ssi:verification_history' %}" class="btn btn-success w-100">
+                            <i class="bi bi-clock-history"></i> Historique
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'ssi:request_presentation' %}" class="btn btn-info w-100">
+                            <i class="bi bi-plus-circle"></i> Demander Présentation
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'ssi:verify_did' %}" class="btn btn-warning w-100">
+                            <i class="bi bi-search"></i> Vérifier DID
+                        </a>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'ssi:my_did' %}" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="bi bi-shield-check"></i> Mon DID
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'ssi:presentation_verify_status' %}" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="bi bi-activity"></i> Statut
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'ssi:search' %}" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="bi bi-search"></i> Rechercher
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'ssi:help' %}" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="bi bi-question-circle"></i> Aide
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'ssi:notifications' %}" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="bi bi-bell"></i> Notifications
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'ssi:faq' %}" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="bi bi-question-square"></i> FAQ
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Verifications -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title">
+                    <i class="bi bi-clock-history me-2"></i>
+                    Vérifications Récentes
+                </h3>
+                <a href="{% url 'ssi:verification_history' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-list"></i> Voir tout
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Holder</th>
+                                <th>But</th>
+                                <th>Statut</th>
+                                <th>Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for verification in recent_verifications %}
+                            <tr>
+                                <td><code>{{ verification.holder.did|slice:":15" }}...</code></td>
+                                <td>{{ verification.purpose|default:"Non spécifié" }}</td>
+                                <td>
+                                    {% if verification.verified %}
+                                        <span class="badge bg-success">Validé</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Invalide</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ verification.created_at|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'ssi:verification_result' verification.id %}" class="btn btn-sm btn-primary">Voir</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center">Aucune vérification récente</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Create DID Call to Action -->
+        <div class="card text-center" style="padding: var(--space-10);">
+            <div class="card-body">
+                <div style="font-size: 4rem; color: var(--primary-400); margin-bottom: var(--space-4);">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <h3 style="color: var(--neutral-900); margin-bottom: var(--space-2);">Créez votre Identité de Vérificateur</h3>
+                <p style="color: var(--neutral-500); margin-bottom: var(--space-6);">Créez votre DID pour commencer à vérifier les credentials</p>
+                <a href="{% url 'ssi:create_did' %}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-plus-circle"></i> Créer mon DID
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

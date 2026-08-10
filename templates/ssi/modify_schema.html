@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'ssi:list_schemas' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour aux Schémas
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Modifier un Schéma</h1>
+        <p class="dashboard-subtitle">Créez une nouvelle version du schéma</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Modifier: {{ schema.name }} v{{ schema.version }}</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info mb-4">
+                        <i class="bi bi-info-circle"></i>
+                        La modification créera une nouvelle version du schéma. L'ancienne version restera disponible.
+                    </div>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-tag"></i> Nouvelle version
+                            </label>
+                            <input type="text" name="version" class="form-control" required placeholder="Ex: 2.0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-list-check"></i> Attributs (séparés par des virgules)
+                            </label>
+                            <textarea name="attributes" class="form-control" rows="4" required>{{ schema.attributes|join:", " }}</textarea>
+                            <small class="form-text">Attributs actuels: {{ schema.attributes|join:", " }}</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-pencil"></i> Créer nouvelle version
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

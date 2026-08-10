@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'financial:loan_detail' loan.id %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour aux Détails
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Suivi des Remboursements</h1>
+        <p class="dashboard-subtitle">{{ loan.purpose }}</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title">Historique des Transactions</h5>
+                </div>
+                <div class="card-body">
+                    {% if transactions %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Type</th>
+                                        <th>Montant</th>
+                                        <th>Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for transaction in transactions %}
+                                    <tr>
+                                        <td>{{ transaction.created_at|date:"d/m/Y H:i" }}</td>
+                                        <td>
+                                            {% if transaction.transaction_type == 'disbursement' %}
+                                                <span class="badge bg-primary">Décaissement</span>
+                                            {% elif transaction.transaction_type == 'repayment' %}
+                                                <span class="badge bg-success">Remboursement</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">{{ transaction.transaction_type }}</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ transaction.amount }} USD</td>
+                                        <td>
+                                            {% if transaction.status == 'completed' %}
+                                                <span class="badge bg-success">Complété</span>
+                                            {% else %}
+                                                <span class="badge bg-warning">{{ transaction.status }}</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> Aucune transaction enregistrée
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Résumé du Crédit</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Montant total</label>
+                        <div>{{ loan.amount }} USD</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Remboursé</label>
+                        <div>{{ loan.amount_repaid|default:0 }} USD</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Reste à payer</label>
+                        <div class="fw-bold">{{ loan.amount|add:loan.amount_repaid|default:loan.amount }} USD</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Progression</label>
+                        <div class="progress">
+                            <div class="progress-bar" style="width: {% if loan.amount > 0 %}{{ loan.amount_repaid|default:0|mul:100|div:loan.amount }}{% else %}0{% endif %}%"></div>
+                        </div>
+                        <small class="text-muted">{% if loan.amount > 0 %}{{ loan.amount_repaid|default:0|mul:100|div:loan.amount }}{% else %}0{% endif %}% remboursé</small>
+                    </div>
+                    <a href="{% url 'financial:repay_loan' loan.id %}" class="btn btn-primary w-100">
+                        <i class="bi bi-cash"></i> Effectuer un Remboursement
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

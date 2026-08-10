@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Centre d'Aide</h1>
+        <p class="dashboard-subtitle">Documentation et guides pour SSI Finances</p>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon primary mx-auto mb-3">
+                        <i class="bi bi-person-circle"></i>
+                    </div>
+                    <h5>Guide de Démarrage</h5>
+                    <p class="text-muted mb-3">Comment créer un compte et commencer à utiliser SSI Finances</p>
+                    <a href="{% url 'help:getting_started' %}" class="btn btn-primary">
+                        <i class="bi bi-arrow-right"></i> Voir le guide
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon success mx-auto mb-3">
+                        <i class="bi bi-shield-lock"></i>
+                    </div>
+                    <h5>Sécurité et OTP</h5>
+                    <p class="text-muted mb-3">Comprendre l'authentification OTP et la sécurité de votre compte</p>
+                    <a href="{% url 'help:security' %}" class="btn btn-primary">
+                        <i class="bi bi-arrow-right"></i> En savoir plus
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon warning mx-auto mb-3">
+                        <i class="bi bi-wallet2"></i>
+                    </div>
+                    <h5>Wallet et DID</h5>
+                    <p class="text-muted mb-3">Gérer votre wallet et votre identité décentralisée</p>
+                    <a href="{% url 'help:wallet' %}" class="btn btn-primary">
+                        <i class="bi bi-arrow-right"></i> Découvrir
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon error mx-auto mb-3">
+                        <i class="bi bi-file-earmark-check"></i>
+                    </div>
+                    <h5>Credentials</h5>
+                    <p class="text-muted mb-3">Obtenir et gérer vos credentials vérifiables</p>
+                    <a href="{% url 'help:credentials' %}" class="btn btn-primary">
+                        <i class="bi bi-arrow-right"></i> Guide
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon primary mx-auto mb-3">
+                        <i class="bi bi-bank"></i>
+                    </div>
+                    <h5>Services Financiers</h5>
+                    <p class="text-muted mb-3">Accéder aux prêts, KYC et autres services financiers</p>
+                    <a href="{% url 'help:financial' %}" class="btn btn-primary">
+                        <i class="bi bi-arrow-right"></i> Explorer
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon success mx-auto mb-3">
+                        <i class="bi bi-question-circle"></i>
+                    </div>
+                    <h5>FAQ</h5>
+                    <p class="text-muted mb-3">Questions fréquentes et réponses</p>
+                    <a href="{% url 'help:faq' %}" class="btn btn-primary">
+                        <i class="bi bi-arrow-right"></i> Voir FAQ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="card-title">
+                <i class="bi bi-envelope me-2"></i>
+                Besoin d'aide supplémentaire?
+            </h5>
+        </div>
+        <div class="card-body">
+            <p>Notre équipe de support est disponible pour vous aider avec toutes vos questions.</p>
+            <div class="d-flex gap-3">
+                <a href="mailto:support@ssi-finance-congo.com" class="btn btn-outline-primary">
+                    <i class="bi bi-envelope"></i> Contactez-nous
+                </a>
+                <a href="#" class="btn btn-outline-secondary">
+                    <i class="bi bi-telephone"></i> Appeler le support
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

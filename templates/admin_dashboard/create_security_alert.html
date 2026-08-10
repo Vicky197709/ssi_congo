@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="mb-3">
+        <a href="{% url 'admin_dashboard:security_alerts' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour aux alertes
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Créer une Alerte de Sécurité</h1>
+        <p class="dashboard-subtitle">Signaler un incident de sécurité</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Nouvelle alerte</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group mb-3">
+                    <label for="title" class="form-label">Titre</label>
+                    <input type="text" name="title" class="form-control" required placeholder="Ex: Tentative de connexion suspecte">
+                </div>
+                <div class="form-group mb-3">
+                    <label for="description" class="form-label">Description</label>
+                    <textarea name="description" class="form-control" rows="4" required placeholder="Description détaillée de l'incident..."></textarea>
+                </div>
+                <div class="form-group mb-3">
+                    <label for="severity" class="form-label">Sévérité</label>
+                    <select name="severity" class="form-control" required>
+                        <option value="low">Faible</option>
+                        <option value="medium">Moyenne</option>
+                        <option value="high">Élevée</option>
+                        <option value="critical">Critique</option>
+                    </select>
+                </div>
+                <div class="form-group mb-3">
+                    <label for="user_id" class="form-label">Utilisateur concerné (optionnel)</label>
+                    <select name="user_id" class="form-control">
+                        <option value="">-- Aucun --</option>
+                        {% for user in users %}
+                        <option value="{{ user.id }}">{{ user.username }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Créer l'alerte
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

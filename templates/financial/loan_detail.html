@@ -1,0 +1,156 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'financial:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Détails du Prêt</h1>
+        <p class="dashboard-subtitle">Informations sur votre demande de prêt</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title">Informations du Prêt</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Montant</label>
+                            <div class="h4">{{ loan.amount }} USD</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Statut</label>
+                            <div>
+                                {% if loan.status == 'pending' %}
+                                    <span class="badge bg-warning">En attente</span>
+                                {% elif loan.status == 'approved' %}
+                                    <span class="badge bg-success">Approuvé</span>
+                                {% elif loan.status == 'rejected' %}
+                                    <span class="badge bg-danger">Rejeté</span>
+                                {% elif loan.status == 'disbursed' %}
+                                    <span class="badge bg-info">Décaissé</span>
+                                {% elif loan.status == 'repaid' %}
+                                    <span class="badge bg-success">Remboursé</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Défaut</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Purpose</label>
+                            <div>{{ loan.purpose }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Durée</label>
+                            <div>{{ loan.duration_months }} mois</div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Taux d'intérêt</label>
+                            <div>{{ loan.interest_rate }}%</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Score de crédit</label>
+                            <div class="h5">{{ loan.credit_score }}/1000</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Date de demande</label>
+                            <div>{{ loan.created_at|date:"d/m/Y H:i" }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date d'échéance</label>
+                            <div>{{ loan.due_date|date:"d/m/Y"|default:"Non définie" }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Transactions</h3>
+                </div>
+                <div class="card-body">
+                    {% if loan.transactions.all %}
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Type</th>
+                                        <th>Montant</th>
+                                        <th>Date</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for transaction in loan.transactions.all %}
+                                    <tr>
+                                        <td>
+                                            {% if transaction.transaction_type == 'disbursement' %}
+                                                <span class="badge bg-info">Décaissement</span>
+                                            {% elif transaction.transaction_type == 'repayment' %}
+                                                <span class="badge bg-success">Remboursement</span>
+                                            {% else %}
+                                                <span class="badge bg-secondary">Frais</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ transaction.amount }} USD</td>
+                                        <td>{{ transaction.created_at|date:"d/m/Y H:i" }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">Aucune transaction</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if loan.status == 'pending' %}
+                            <button class="btn btn-outline-secondary" disabled>
+                                <i class="bi bi-clock"></i> En attente d'approbation
+                            </button>
+                        {% elif loan.status == 'approved' %}
+                            <button class="btn btn-success" disabled>
+                                <i class="bi bi-check-circle"></i> Prêt Approuvé
+                            </button>
+                        {% elif loan.status == 'disbursed' %}
+                            <button class="btn btn-primary">
+                                <i class="bi bi-credit-card"></i> Effectuer un remboursement
+                            </button>
+                        {% elif loan.status == 'rejected' %}
+                            <div class="alert alert-danger">
+                                <strong>Raison du rejet:</strong>
+                                {{ loan.rejection_reason|default:"Non spécifiée" }}
+                            </div>
+                        {% endif %}
+                        <a href="{% url 'financial:create_loan' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Nouvelle demande
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

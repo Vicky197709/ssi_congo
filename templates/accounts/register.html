@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="row g-0 min-vh-100">
+        <!-- Left Panel - Illustration -->
+        <div class="col-lg-6 d-none d-lg-flex auth-illustration">
+            <div class="auth-illustration-content">
+                <div class="auth-illustration-icon">
+                    <i class="bi bi-person-plus"></i>
+                </div>
+                <h1 class="auth-title">Créer un compte</h1>
+                <p class="auth-subtitle">Rejoignez le système d'identité auto-souveraine</p>
+                <div class="auth-features">
+                    <div class="auth-feature">
+                        <i class="bi bi-check-circle"></i>
+                        <span>Identité sécurisée</span>
+                    </div>
+                    <div class="auth-feature">
+                        <i class="bi bi-check-circle"></i>
+                        <span>Contrôle total de vos données</span>
+                    </div>
+                    <div class="auth-feature">
+                        <i class="bi bi-check-circle"></i>
+                        <span>Accès aux services financiers</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Right Panel - Registration Form -->
+        <div class="col-lg-6 d-flex align-items-center justify-content-center auth-form-container">
+            <div class="auth-form-card">
+                <div class="auth-form-header">
+                    <div class="auth-logo">
+                        <i class="bi bi-shield-lock"></i>
+                        SSI Finances
+                    </div>
+                    <h2 class="auth-form-title">Inscription</h2>
+                    <p class="auth-form-subtitle">Créez votre compte pour commencer</p>
+                </div>
+                
+                <form method="post" class="auth-form">
+                    {% csrf_token %}
+                    
+                    <div class="form-group">
+                        <label for="{{ form.username.id_for_label }}" class="form-label">
+                            <i class="bi bi-person"></i> Nom d'utilisateur
+                        </label>
+                        {{ form.username }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.email.id_for_label }}" class="form-label">
+                            <i class="bi bi-envelope"></i> Email
+                        </label>
+                        {{ form.email }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.phone_number.id_for_label }}" class="form-label">
+                            <i class="bi bi-phone"></i> Numéro de téléphone
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text">+243</span>
+                            {{ form.phone_number }}
+                        </div>
+                        <small class="form-text">Format: 812345678 (sans le +243)</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.user_type.id_for_label }}" class="form-label">
+                            <i class="bi bi-person-badge"></i> Type d'utilisateur
+                        </label>
+                        {{ form.user_type }}
+                        <small class="form-text">Votre compte devra être activé par un administrateur</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.password1.id_for_label }}" class="form-label">
+                            <i class="bi bi-key"></i> Mot de passe
+                        </label>
+                        {{ form.password1 }}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.password2.id_for_label }}" class="form-label">
+                            <i class="bi bi-key"></i> Confirmer le mot de passe
+                        </label>
+                        {{ form.password2 }}
+                    </div>
+                    
+                    <button type="submit" class="btn btn-primary btn-lg w-100 auth-submit-btn">
+                        <i class="bi bi-person-plus"></i> S'inscrire
+                    </button>
+                    
+                    <div class="auth-divider">
+                        <span>ou</span>
+                    </div>
+                    
+                    <p class="auth-redirect">
+                        Déjà inscrit ? 
+                        <a href="{% url 'accounts:login' %}">Se connecter</a>
+                    </p>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

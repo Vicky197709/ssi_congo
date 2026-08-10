@@ -1,0 +1,136 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'financial:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Détails KYC</h1>
+        <p class="dashboard-subtitle">Informations sur votre enregistrement KYC</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title">Informations Personnelles</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Nom complet</label>
+                            <div>{{ kyc.full_name }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date de naissance</label>
+                            <div>{{ kyc.date_of_birth|date:"d/m/Y" }}</div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Numéro d'identité nationale</label>
+                            <div>{{ kyc.national_id }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Statut</label>
+                            <div>
+                                {% if kyc.status == 'verified' %}
+                                    <span class="badge bg-success">Vérifié</span>
+                                {% elif kyc.status == 'pending' %}
+                                    <span class="badge bg-warning">En attente</span>
+                                {% elif kyc.status == 'rejected' %}
+                                    <span class="badge bg-danger">Rejeté</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Expiré</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Adresse</label>
+                        <div>{{ kyc.address }}</div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Téléphone</label>
+                            <div>{{ kyc.phone }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <div>{{ kyc.email }}</div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <label class="form-label">Créé le</label>
+                            <div>{{ kyc.created_at|date:"d/m/Y H:i" }}</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Expiration</label>
+                            <div>{{ kyc.expires_at|date:"d/m/Y" }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Credentials SSI Utilisés</h3>
+                </div>
+                <div class="card-body">
+                    {% if kyc.credentials_used.all %}
+                        {% for credential in kyc.credentials_used.all %}
+                        <div class="card mb-2">
+                            <div class="card-body">
+                                <strong>{{ credential.schema.name }} v{{ credential.schema.version }}</strong>
+                                <br>
+                                <small class="text-muted">
+                                    Émetteur: {{ credential.issuer.did|slice:":20" }}... | 
+                                    Expiration: {{ credential.expires_at|date:"d/m/Y" }}
+                                </small>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="alert alert-warning">Aucun credential utilisé</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        {% if kyc.status == 'pending' %}
+                            <button class="btn btn-outline-secondary" disabled>
+                                <i class="bi bi-clock"></i> En attente de vérification
+                            </button>
+                        {% elif kyc.status == 'verified' %}
+                            <button class="btn btn-success" disabled>
+                                <i class="bi bi-check-circle"></i> KYC Validé
+                            </button>
+                        {% elif kyc.status == 'rejected' %}
+                            <div class="alert alert-danger">
+                                <strong>Raison du rejet:</strong>
+                                {{ kyc.rejection_reason|default:"Non spécifiée" }}
+                            </div>
+                        {% endif %}
+                        <a href="{% url 'financial:create_kyc' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Nouveau KYC
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

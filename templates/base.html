@@ -1,0 +1,179 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="{% if request.user.is_authenticated %}{{ request.user_language }}{% else %}fr{% endif %}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SSI Finance Inclusive - RDC</title>
+    
+    <!-- Bootstrap 5 CSS (local) -->
+    <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
+    
+    <!-- Bootstrap Icons (local) -->
+    <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.css' %}">
+    
+    <!-- Design System CSS -->
+    <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    
+    <!-- Theme CSS -->
+    {% if request.user.is_authenticated %}
+        {% if request.user_theme == 'dark' %}
+            <link rel="stylesheet" href="{% static 'css/dark-theme.css' %}">
+        {% elif request.user_theme == 'auto' %}
+            <link rel="stylesheet" href="{% static 'css/auto-theme.css' %}">
+        {% endif %}
+    {% endif %}
+    
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
+    
+    <!-- HTMX (local) -->
+    <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <!-- Progress Bar for HTMX -->
+    <div id="progress-bar" class="progress-bar-container">
+        <div class="progress-bar"></div>
+    </div>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark" style="background: var(--primary-600); box-shadow: 0 2px 8px rgba(0,0,0,0.1);" role="navigation" aria-label="Navigation principale">
+        <div class="container">
+            <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'home' %}" style="font-size: 1.5rem; color: white !important;" aria-label="SSI Finances - Accueil">
+                <img src="{% static 'img/logo.svg' %}" alt="SSI Finances Logo" width="32" height="32" class="me-2">
+                SSI Finances
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" style="border-color: rgba(255,255,255,0.3);" aria-controls="navbarNav" aria-expanded="false" aria-label="Basculer la navigation">
+                <span class="navbar-toggler-icon" style="filter: brightness(0) invert(1);"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto" role="menubar">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item" role="none">
+                            <a class="nav-link" href="{% url 'home' %}" style="color: rgba(255,255,255,0.9) !important; font-weight: 500;" role="menuitem">
+                                <i class="bi bi-house"></i> Accueil
+                            </a>
+                        </li>
+                        
+                        {% if user.user_type == 'holder' %}
+                            <li class="nav-item" role="none">
+                                <a class="nav-link" href="{% url 'ssi:holder_dashboard' %}" style="color: rgba(255,255,255,0.9) !important; font-weight: 500;" role="menuitem">
+                                    <i class="bi bi-wallet2"></i> Wallet
+                                </a>
+                            </li>
+                            <li class="nav-item" role="none">
+                                <a class="nav-link" href="{% url 'financial:dashboard' %}" style="color: rgba(255,255,255,0.9) !important; font-weight: 500;" role="menuitem">
+                                    <i class="bi bi-bank"></i> Finance
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% if user.user_type == 'issuer' %}
+                            <li class="nav-item" role="none">
+                                <a class="nav-link" href="{% url 'ssi:issuer_dashboard' %}" style="color: rgba(255,255,255,0.9) !important; font-weight: 500;" role="menuitem">
+                                    <i class="bi bi-file-earmark-check"></i> Émission
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% if user.user_type == 'verifier' %}
+                            <li class="nav-item" role="none">
+                                <a class="nav-link" href="{% url 'ssi:verifier_dashboard' %}" style="color: rgba(255,255,255,0.9) !important; font-weight: 500;" role="menuitem">
+                                    <i class="bi bi-shield-check"></i> Vérification
+                                </a>
+                            </li>
+                        {% endif %}
+                        
+                        {% if user.is_superuser or user.user_type == 'admin' %}
+                            <li class="nav-item" role="none">
+                                <a class="nav-link" href="{% url 'admin_dashboard:dashboard' %}" style="color: rgba(255,255,255,0.9) !important; font-weight: 500;" role="menuitem">
+                                    <i class="bi bi-gear"></i> Admin
+                                </a>
+                            </li>
+                        {% endif %}
+                    {% endif %}
+                </ul>
+                
+                <ul class="navbar-nav" role="menubar">
+                    {% if user.is_authenticated %}
+                        <li class="nav-item dropdown" role="none">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" style="color: white !important; font-weight: 600;" aria-expanded="false">
+                                <i class="bi bi-person-circle"></i> {{ user.username }}
+                                <span class="badge badge-{{ user.user_type }} ms-1">{{ user.get_user_type_display }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown" role="menu">
+                                <li><a class="dropdown-item" href="{% url 'accounts:profile' %}" role="menuitem"><i class="bi bi-person"></i> Profil</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item" href="{% url 'accounts:logout' %}" style="color: var(--error-600);" role="menuitem"><i class="bi bi-box-arrow-right"></i> Déconnexion</a></li>
+                            </ul>
+                        </li>
+                    {% else %}
+                        <li class="nav-item" role="none">
+                            <a class="nav-link" href="{% url 'accounts:login' %}" style="color: white !important; font-weight: 500;" role="menuitem">
+                                <i class="bi bi-box-arrow-in-right"></i> Connexion
+                            </a>
+                        </li>
+                        <li class="nav-item" role="none">
+                            <a class="nav-link btn btn-light ms-2" href="{% url 'accounts:register' %}" style="color: var(--primary-600) !important; font-weight: 600; padding: 0.5rem 1rem;" role="menuitem">
+                                <i class="bi bi-person-plus"></i> Inscription
+                            </a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Messages -->
+    {% if messages %}
+        <div class="container mt-3">
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <!-- Main Content -->
+    <main class="container-fluid mt-3 mb-3" style="padding-top: 20px; max-width: 1400px; margin-left: auto; margin-right: auto;">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-3 mt-auto" style="background: var(--neutral-100);">
+        <div class="container">
+            <p class="mb-0" style="color: var(--neutral-600);">© 2024 SSI Finance Inclusive - Mémoire de Licence RDC</p>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS (local) -->
+    <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
+    
+    <!-- Custom JS -->
+    <script src="{% static 'js/htmx-extensions.js' %}"></script>
+    
+    <!-- Progress Bar Script for HTMX -->
+    <script>
+        // Progress bar pour HTMX
+        document.addEventListener('htmx:beforeRequest', function() {
+            document.getElementById('progress-bar').classList.add('loading');
+        });
+
+        document.addEventListener('htmx:afterRequest', function() {
+            const bar = document.getElementById('progress-bar');
+            bar.classList.remove('loading');
+            setTimeout(() => { bar.style.width = '0%'; }, 300);
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="mb-3">
+        <a href="{% url 'admin_dashboard:system_logs' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour aux logs
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Nettoyer les Logs</h1>
+        <p class="dashboard-subtitle">Supprimer les anciens logs d'audit</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Confirmation</h3>
+        </div>
+        <div class="card-body">
+            <p>Êtes-vous sûr de vouloir nettoyer les logs ?</p>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group mb-3">
+                    <label for="days" class="form-label">Supprimer les logs de plus de (jours)</label>
+                    <input type="number" name="days" class="form-control" value="30" min="1">
+                </div>
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Nettoyer
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

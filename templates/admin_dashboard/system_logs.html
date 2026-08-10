@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="mb-3">
+        <a href="{% url 'admin_dashboard:admin_settings' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour aux paramètres
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Logs Système</h1>
+        <p class="dashboard-subtitle">Visualisation et gestion des logs</p>
+    </div>
+
+    <div class="mb-3">
+        <a href="{% url 'admin_dashboard:clear_logs' %}" class="btn btn-danger">
+            <i class="bi bi-trash"></i> Nettoyer les logs
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Logs d'audit (100 derniers)</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Action</th>
+                            <th>Utilisateur</th>
+                            <th>Détails</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ log.action }}</td>
+                            <td>{{ log.user.username }}</td>
+                            <td>{{ log.details }}</td>
+                            <td>{{ log.timestamp|date:"d/m/Y H:i" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center">Aucun log</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

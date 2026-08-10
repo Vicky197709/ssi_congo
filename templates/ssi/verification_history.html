@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'ssi:verifier_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Historique des Vérifications</h1>
+        <p class="dashboard-subtitle">Historique des vérifications de présentations effectuées</p>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if verifications %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Holder</th>
+                                <th>But</th>
+                                <th>Statut</th>
+                                <th>Vérifiée le</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for verification in verifications %}
+                            <tr>
+                                <td><code>{{ verification.id|slice:":20" }}...</code></td>
+                                <td><code>{{ verification.holder.did|slice:":15" }}...</code></td>
+                                <td>{{ verification.purpose|default:"Non spécifié" }}</td>
+                                <td>
+                                    {% if verification.verified %}
+                                        <span class="badge bg-success">Valide</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Invalide</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ verification.created_at|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'ssi:verification_result' verification.id %}" class="btn btn-sm btn-primary">Voir</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Aucune vérification effectuée
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

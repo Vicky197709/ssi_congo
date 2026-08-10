@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'ssi:holder_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Mon Portefeuille</h1>
+        <p class="dashboard-subtitle">Gérez vos credentials et identifiants vérifiables</p>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title">Mon Identité</h3>
+            <a href="{% url 'ssi:present_credential' %}" class="btn btn-primary">
+                <i class="bi bi-send"></i> Présenter un Credential
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="form-label">Votre DID</label>
+                    <div class="input-group">
+                        <input type="text" class="form-control" value="{{ did.did }}" readonly>
+                        <button class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ did.did }}')">
+                            <i class="bi bi-clipboard"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Statut du Wallet</label>
+                    <div>
+                        {% if request.session.wallet_unlocked %}
+                            <span class="badge bg-success"><i class="bi bi-unlock"></i> Déverrouillé</span>
+                        {% else %}
+                            <span class="badge bg-warning"><i class="bi bi-lock"></i> Verrouillé</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Mes Credentials</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {% for credential in credentials %}
+                <div class="col-md-4 mb-3">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <strong>{{ credential.schema.name }} v{{ credential.schema.version }}</strong>
+                        </div>
+                        <div class="card-body">
+                            <p class="mb-1"><small>Émetteur:</small> <code>{{ credential.issuer.did|slice:":20" }}...</code></p>
+                            <p class="mb-1"><small>Statut:</small> 
+                                {% if credential.status == 'active' %}
+                                    <span class="badge bg-success">{{ credential.get_status_display }}</span>
+                                {% elif credential.status == 'revoked' %}
+                                    <span class="badge bg-danger">{{ credential.get_status_display }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning">{{ credential.get_status_display }}</span>
+                                {% endif %}
+                            </p>
+                            <p class="mb-1"><small>Expiration:</small> {{ credential.expires_at|date:"d/m/Y" }}</p>
+                        </div>
+                        <div class="card-footer">
+                            <a href="{% url 'ssi:credential_detail' credential.id %}" class="btn btn-sm btn-primary w-100">Voir détails</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Aucun credential dans votre portefeuille
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

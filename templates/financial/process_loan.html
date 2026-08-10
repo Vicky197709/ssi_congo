@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'financial:loan_detail' loan.id %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour aux Détails
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Traitement de Demande de Crédit</h1>
+        <p class="dashboard-subtitle">{{ loan.purpose }}</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title">Détails de la Demande</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Montant</label>
+                            <div>{{ loan.amount }} USD</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Durée</label>
+                            <div>{{ loan.duration_months }} mois</div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Taux d'intérêt</label>
+                            <div>{{ loan.interest_rate }}%</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Score de crédit</label>
+                            <div>{{ loan.credit_score|default:"-" }}</div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Objectif</label>
+                        <div>{{ loan.purpose }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Informations Holder</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Holder DID</label>
+                        <div><code>{{ loan.holder_did.did }}</code></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Statut KYC</label>
+                        <div>
+                            {% if loan.holder_did.kyc_records.exists %}
+                                <span class="badge bg-success">KYC validé</span>
+                            {% else %}
+                                <span class="badge bg-warning">KYC non validé</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Actions de Traitement</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Statut actuel</label>
+                        <div>
+                            {% if loan.status == 'approved' %}
+                                <span class="badge bg-success">Approuvé</span>
+                            {% elif loan.status == 'rejected' %}
+                                <span class="badge bg-danger">Rejeté</span>
+                            {% elif loan.status == 'disbursed' %}
+                                <span class="badge bg-primary">Décaissé</span>
+                            {% else %}
+                                <span class="badge bg-warning">En attente</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if loan.status == 'pending' %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="d-grid gap-2">
+                            <button type="submit" name="action" value="approve" class="btn btn-success">
+                                <i class="bi bi-check-circle"></i> Approuver
+                            </button>
+                            <button type="submit" name="action" value="reject" class="btn btn-danger">
+                                <i class="bi bi-x-circle"></i> Rejeter
+                            </button>
+                        </div>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Cette demande a déjà été traitée
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

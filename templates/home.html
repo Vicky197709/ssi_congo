@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="row">
+        <div class="col-md-12 text-center">
+            <h1 class="mb-3">SSI Finances - Identité Auto-Souveraine</h1>
+            <p class="lead mb-4">Contrôlez vos données, sécurisez vos accès, transformez votre avenir financier en RDC</p>
+            
+            <div class="d-flex justify-content-center gap-3 mb-4">
+                <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-person-plus"></i> Créer un compte
+                </a>
+                <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Se connecter
+                </a>
+            </div>
+            
+            <div class="row mt-3">
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-fingerprint" style="font-size: 2rem; color: var(--primary-color);"></i>
+                            <h5 class="mt-2">Identité Décentralisée</h5>
+                            <p class="text-muted">Contrôlez complètement votre identité numérique</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-shield-check" style="font-size: 2rem; color: var(--success-color);"></i>
+                            <h5 class="mt-2">Sécurité Maximale</h5>
+                            <p class="text-muted">Protection avancée avec OTP et chiffrement</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-bank" style="font-size: 2rem; color: var(--warning-color);"></i>
+                            <h5 class="mt-2">Inclusion Financière</h5>
+                            <p class="text-muted">Accédez aux services financiers facilement</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

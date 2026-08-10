@@ -1,0 +1,333 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Profil
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Paramètres du Compte</h1>
+        <p class="dashboard-subtitle">Gérez vos informations personnelles et préférences</p>
+    </div>
+
+    <div class="row">
+        <!-- Navigation des paramètres -->
+        <div class="col-md-3 mb-4">
+            <div class="card">
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        <a href="#profile" class="list-group-item list-group-item-action active" data-bs-toggle="list">
+                            <i class="bi bi-person me-2"></i> Profil
+                        </a>
+                        <a href="#security" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                            <i class="bi bi-shield-lock me-2"></i> Sécurité
+                        </a>
+                        <a href="#notifications" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                            <i class="bi bi-bell me-2"></i> Notifications
+                        </a>
+                        <a href="#privacy" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                            <i class="bi bi-eye-slash me-2"></i> Confidentialité
+                        </a>
+                        <a href="#preferences" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                            <i class="bi bi-sliders me-2"></i> Préférences
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenu des paramètres -->
+        <div class="col-md-9">
+            <div class="tab-content">
+                <!-- Section Profil -->
+                <div class="tab-pane fade show active" id="profile">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title"><i class="bi bi-person me-2"></i>Informations Personnelles</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{% url 'accounts:update_profile' %}">
+                                {% csrf_token %}
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Nom d'utilisateur</label>
+                                        <input type="text" name="username" class="form-control" value="{{ user.username }}" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Email</label>
+                                        <input type="email" name="email" class="form-control" value="{{ user.email }}" required>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">Téléphone</label>
+                                        <input type="tel" name="phone_number" class="form-control" value="{{ user.phone_number }}">
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">Type d'utilisateur</label>
+                                        <input type="text" class="form-control" value="{{ user.get_user_type_display }}" readonly>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Bio</label>
+                                    <textarea name="bio" class="form-control" rows="3" placeholder="Parlez-nous de vous...">{{ user.bio|default:"" }}</textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save"></i> Enregistrer
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title"><i class="bi bi-image me-2"></i>Photo de Profil</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="text-center mb-3">
+                                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px; background: linear-gradient(135deg, var(--primary-400) 0%, var(--secondary-400) 100%); font-size: 3rem; color: white;">
+                                    <i class="bi bi-person-circle"></i>
+                                </div>
+                            </div>
+                            <div class="text-center">
+                                <button class="btn btn-outline-primary">
+                                    <i class="bi bi-upload"></i> Changer la photo
+                                </button>
+                                <button class="btn btn-outline-danger ms-2">
+                                    <i class="bi bi-trash"></i> Supprimer
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section Sécurité -->
+                <div class="tab-pane fade" id="security">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title"><i class="bi bi-key me-2"></i>Changer le Mot de Passe</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{% url 'accounts:change_password' %}">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label class="form-label">Mot de passe actuel</label>
+                                    <input type="password" name="old_password" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Nouveau mot de passe</label>
+                                    <input type="password" name="new_password" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Confirmer le nouveau mot de passe</label>
+                                    <input type="password" name="confirm_password" class="form-control" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-shield-check"></i> Changer le mot de passe
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title"><i class="bi bi-shield-lock me-2"></i>Authentification à Deux Facteurs (2FA)</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div>
+                                    <h6 class="mb-1">Authentification 2FA</h6>
+                                    <p class="text-muted small mb-0">Ajoutez une couche de sécurité supplémentaire à votre compte</p>
+                                </div>
+                                <div>
+                                    {% if user.two_factor_enabled %}
+                                        <span class="badge bg-success">Activé</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Désactivé</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if user.two_factor_enabled %}
+                                <a href="{% url 'accounts:disable_2fa' %}" class="btn btn-outline-danger">
+                                    <i class="bi bi-x-circle"></i> Désactiver 2FA
+                                </a>
+                            {% else %}
+                                <a href="{% url 'accounts:enable_2fa' %}" class="btn btn-primary">
+                                    <i class="bi bi-plus-circle"></i> Activer 2FA
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section Notifications -->
+                <div class="tab-pane fade" id="notifications">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title"><i class="bi bi-bell me-2"></i>Préférences de Notification</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{% url 'accounts:update_notifications' %}">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="email_notifications" id="email_notifications" {% if user.email_notifications %}checked{% endif %}>
+                                        <label class="form-check-label" for="email_notifications">
+                                            <strong>Notifications par email</strong>
+                                            <p class="text-muted small mb-0">Recevoir les notifications importantes par email</p>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="sms_notifications" id="sms_notifications" {% if user.sms_notifications %}checked{% endif %}>
+                                        <label class="form-check-label" for="sms_notifications">
+                                            <strong>Notifications SMS</strong>
+                                            <p class="text-muted small mb-0">Recevoir les alertes importantes par SMS</p>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="credential_notifications" id="credential_notifications" {% if user.credential_notifications %}checked{% endif %}>
+                                        <label class="form-check-label" for="credential_notifications">
+                                            <strong>Notifications de credentials</strong>
+                                            <p class="text-muted small mb-0">Être notifié lors de la réception de nouveaux credentials</p>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="presentation_notifications" id="presentation_notifications" {% if user.presentation_notifications %}checked{% endif %}>
+                                        <label class="form-check-label" for="presentation_notifications">
+                                            <strong>Notifications de présentation</strong>
+                                            <p class="text-muted small mb-0">Être notifié lors des demandes de présentation</p>
+                                        </label>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save"></i> Enregistrer les préférences
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section Confidentialité -->
+                <div class="tab-pane fade" id="privacy">
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5 class="card-title"><i class="bi bi-eye-slash me-2"></i>Paramètres de Confidentialité</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{% url 'accounts:update_privacy' %}">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="profile_visible" id="profile_visible" {% if user.profile_visible %}checked{% endif %}>
+                                        <label class="form-check-label" for="profile_visible">
+                                            <strong>Profil public</strong>
+                                            <p class="text-muted small mb-0">Rendre votre profil visible par les autres utilisateurs</p>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" type="checkbox" name="show_did" id="show_did" {% if user.show_did %}checked{% endif %}>
+                                        <label class="form-check-label" for="show_did">
+                                            <strong>Afficher le DID</strong>
+                                            <p class="text-muted small mb-0">Permettre l'affichage de votre DID dans les présentations</p>
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Niveau de divulgation par défaut</label>
+                                    <select name="default_disclosure" class="form-select">
+                                        <option value="minimal" {% if user.default_disclosure == 'minimal' %}selected{% endif %}>Minimal - Seulement les informations essentielles</option>
+                                        <option value="standard" {% if user.default_disclosure == 'standard' or not user.default_disclosure %}selected{% endif %}>Standard - Informations courantes</option>
+                                        <option value="full" {% if user.default_disclosure == 'full' %}selected{% endif %}>Complet - Toutes les informations disponibles</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save"></i> Enregistrer les paramètres
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title"><i class="bi bi-trash me-2"></i>Zone de Danger</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="alert alert-danger">
+                                <i class="bi bi-exclamation-triangle"></i> <strong>Attention :</strong> Ces actions sont irréversibles
+                            </div>
+                            <button class="btn btn-outline-danger" onclick="confirmDeleteAccount()">
+                                <i class="bi bi-person-x"></i> Supprimer mon compte
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section Préférences -->
+                <div class="tab-pane fade" id="preferences">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title"><i class="bi bi-sliders me-2"></i>Préférences Système</h5>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" action="{% url 'accounts:update_preferences' %}">
+                                {% csrf_token %}
+                                <div class="mb-3">
+                                    <label class="form-label">Langue</label>
+                                    <select name="language" class="form-select">
+                                        <option value="fr" {% if user.language == 'fr' or not user.language %}selected{% endif %}>Français</option>
+                                        <option value="en" {% if user.language == 'en' %}selected{% endif %}>English</option>
+                                        <option value="sw" {% if user.language == 'sw' %}selected{% endif %}>Swahili</option>
+                                        <option value="ln" {% if user.language == 'ln' %}selected{% endif %}>Lingala</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Fuseau horaire</label>
+                                    <select name="timezone" class="form-select">
+                                        <option value="Africa/Kinshasa" {% if user.timezone == 'Africa/Kinshasa' or not user.timezone %}selected{% endif %}>Kinshasa (GMT+1)</option>
+                                        <option value="Africa/Lubumbashi" {% if user.timezone == 'Africa/Lubumbashi' %}selected{% endif %}>Lubumbashi (GMT+2)</option>
+                                        <option value="Europe/Paris" {% if user.timezone == 'Europe/Paris' %}selected{% endif %}>Paris (GMT+1)</option>
+                                        <option value="UTC" {% if user.timezone == 'UTC' %}selected{% endif %}>UTC</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label">Thème</label>
+                                    <select name="theme" class="form-select">
+                                        <option value="light" {% if user.theme == 'light' or not user.theme %}selected{% endif %}>Clair</option>
+                                        <option value="dark" {% if user.theme == 'dark' %}selected{% endif %}>Sombre</option>
+                                        <option value="auto" {% if user.theme == 'auto' %}selected{% endif %}>Automatique</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="bi bi-save"></i> Enregistrer les préférences
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDeleteAccount() {
+    if (confirm('Êtes-vous sûr de vouloir supprimer votre compte ? Cette action est irréversible.')) {
+        if (confirm('Cette action va supprimer toutes vos données, credentials et présentations. Confirmer la suppression ?')) {
+            window.location.href = "{% url 'accounts:delete_account' %}";
+        }
+    }
+}
+</script>
+{% endblock %}

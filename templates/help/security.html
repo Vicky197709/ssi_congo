@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="mb-3">
+        <a href="{% url 'help:index' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à l'aide
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Sécurité et OTP</h1>
+        <p class="dashboard-subtitle">Comprendre l'authentification OTP et la sécurité de votre compte</p>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">Qu'est-ce que l'OTP ?</h5>
+        </div>
+        <div class="card-body">
+            <p>OTP signifie "One-Time Password" (mot de passe à usage unique). C'est un code de sécurité temporaire utilisé pour :</p>
+            <ul>
+                <li>Valider votre inscription</li>
+                <li>Confirmer des actions sensibles</li>
+                <li>Sécuriser votre compte</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">Comment fonctionne l'OTP ?</h5>
+        </div>
+        <div class="card-body">
+            <p>Le système envoie un code OTP par email ou SMS :</p>
+            <ol>
+                <li>Vous effectuez une action nécessitant une validation</li>
+                <li>Un code à 6 chiffres est envoyé à votre adresse</li>
+                <li>Vous saisissez le code dans le formulaire</li>
+                <li>Le code est validé et l'action est confirmée</li>
+            </ol>
+            <p class="text-muted">Le code expire après 5 minutes pour plus de sécurité.</p>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">Bonnes pratiques de sécurité</h5>
+        </div>
+        <div class="card-body">
+            <ul>
+                <li>Ne partagez jamais votre code OTP avec quelqu'un</li>
+                <li>Utilisez un mot de passe fort et unique</li>
+                <li>Activez les notifications de sécurité</li>
+                <li>Surveillez l'activité de votre compte</li>
+                <li>Signalez toute activité suspecte immédiatement</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title">Protection de votre DID</h5>
+        </div>
+        <div class="card-body">
+            <p>Votre Identité Décentralisée (DID) est précieuse. Pour la protéger :</p>
+            <ul>
+                <li>Gardez votre clé privée secrète</li>
+                <li>Ne partagez votre QR code qu'avec des parties de confiance</li>
+                <li>Désactivez votre DID si vous suspectez une compromission</li>
+                <li>Utilisez des présentations sélectives pour minimiser les données partagées</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

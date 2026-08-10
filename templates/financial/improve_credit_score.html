@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'financial:credit_score' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Score
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Améliorer votre Score de Crédit</h1>
+        <p class="dashboard-subtitle">Recommandations personnalisées pour améliorer votre score</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Recommandations</h5>
+                </div>
+                <div class="card-body">
+                    {% if recommendations %}
+                        <div class="list-group">
+                            {% for recommendation in recommendations %}
+                            <div class="list-group-item">
+                                <div class="d-flex align-items-start">
+                                    <div class="stat-icon success me-3">
+                                        <i class="bi bi-lightbulb"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-semibold">{{ recommendation }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> Aucune recommandation disponible pour le moment
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Score Actuel</h5>
+                </div>
+                <div class="card-body">
+                    {% if credit_score %}
+                        <div class="text-center mb-4">
+                            <div class="display-1 fw-bold {% if credit_score.score >= 700 %}text-success{% elif credit_score.score >= 500 %}text-warning{% else %}text-danger{% endif %}">
+                                {{ credit_score.score }}
+                            </div>
+                            <div class="text-muted">sur 850</div>
+                        </div>
+                    {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> Aucun score disponible
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

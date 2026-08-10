@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Notifications</h1>
+        <p class="dashboard-subtitle">Vos notifications et alertes</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Notifications récentes</h3>
+        </div>
+        <div class="card-body">
+            <div class="list-group">
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1">Nouveau credential reçu</h5>
+                        <small>Il y a 2 heures</small>
+                    </div>
+                    <p class="mb-1">Vous avez reçu un nouveau credential d'identité.</p>
+                </div>
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1">Présentation vérifiée</h5>
+                        <small>Il y a 1 jour</small>
+                    </div>
+                    <p class="mb-1">Votre présentation a été vérifiée avec succès.</p>
+                </div>
+                <div class="list-group-item">
+                    <div class="d-flex w-100 justify-content-between">
+                        <h5 class="mb-1">Mise à jour de sécurité</h5>
+                        <small>Il y a 3 jours</small>
+                    </div>
+                    <p class="mb-1">Une mise à jour de sécurité est disponible.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

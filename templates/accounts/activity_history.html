@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Profil
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Historique des Activités</h1>
+        <p class="dashboard-subtitle">Historique complet de vos activités sur le système SSI</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="card-title">
+                <i class="bi bi-clock-history me-2"></i>
+                Toutes vos activités
+            </h5>
+            <div class="d-flex gap-2">
+                <select class="form-select form-select-sm" style="width: auto;">
+                    <option value="all">Tous les types</option>
+                    <option value="credential">Credentials</option>
+                    <option value="presentation">Présentations</option>
+                    <option value="kyc">KYC</option>
+                    <option value="loan">Crédits</option>
+                </select>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if activities %}
+                <div class="row g-3">
+                    {% for activity in activities %}
+                    <div class="col-md-6">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <div class="d-flex align-items-start gap-3">
+                                    <div class="stat-icon {% if activity.action == 'create' %}primary{% elif activity.action == 'update' %}warning{% elif activity.action == 'delete' %}error{% elif activity.action == 'share' %}success{% else %}info{% endif %} flex-shrink-0">
+                                        <i class="bi bi-{% if activity.action == 'create' %}plus-circle{% elif activity.action == 'update' %}pencil{% elif activity.action == 'delete' %}trash{% elif activity.action == 'share' %}share{% else %}check-circle{% endif %}"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-start">
+                                            <div>
+                                                <div class="fw-semibold">{{ activity.action|title }}</div>
+                                                <div class="text-muted small">{{ activity.details }}</div>
+                                            </div>
+                                            <span class="badge bg-light text-muted">{{ activity.type|title }}</span>
+                                        </div>
+                                        <div class="text-muted mt-2" style="font-size: 0.85rem;">
+                                            <i class="bi bi-clock"></i> {{ activity.timestamp|date:"d/m/Y H:i" }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center">
+                    <i class="bi bi-info-circle"></i> Aucune activité enregistrée
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

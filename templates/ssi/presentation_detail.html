@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'ssi:wallet' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Wallet
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Détails de la Présentation</h1>
+        <p class="dashboard-subtitle">Informations sur la présentation de credentials</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h3 class="card-title">Informations de la Présentation</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">ID de la Présentation</label>
+                            <code>{{ presentation.id }}</code>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Statut</label>
+                            {% if presentation.verified %}
+                                <span class="badge bg-success">Vérifiée</span>
+                            {% else %}
+                                <span class="badge bg-warning">En attente</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Vérificateur</label>
+                            <code>{{ presentation.verifier.did|slice:":20" }}...</code>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Date de création</label>
+                            <div>{{ presentation.created_at|date:"d/m/Y H:i" }}</div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Purpose</label>
+                        <div>{{ presentation.purpose|default:"Non spécifié" }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Credentials Présentés</h3>
+                </div>
+                <div class="card-body">
+                    {% for credential in presentation.credentials.all %}
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h5 class="card-title">{{ credential.schema.name }} v{{ credential.schema.version }}</h5>
+                            <p class="text-muted small">Émetteur: {{ credential.issuer.did|slice:":20" }}...</p>
+                            <div class="mb-2">
+                                <strong>Attributs révélés:</strong>
+                                <ul class="small mb-0">
+                                    {% for attr in presentation.disclosed_fields %}
+                                    <li>{{ attr }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="alert alert-warning">Aucun credential présenté</div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-primary">
+                            <i class="bi bi-download"></i> Télécharger le SD-JWT
+                        </button>
+                        <button class="btn btn-outline-secondary">
+                            <i class="bi bi-share"></i> Partager
+                        </button>
+                        <a href="{% url 'ssi:present_credential' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Nouvelle Présentation
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

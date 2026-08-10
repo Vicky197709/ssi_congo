@@ -1,0 +1,248 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1600px; margin-left: auto; margin-right: auto;">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Dashboard Finance Inclusive</h1>
+        <p class="dashboard-subtitle">Gérez vos KYC, demandes de prêt et score de crédit</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid mb-4">
+        <div class="stat-card">
+            <div class="stat-icon primary">
+                <i class="bi bi-file-earmark-person"></i>
+            </div>
+            <div class="stat-value">{{ kyc_records.count }}</div>
+            <div class="stat-label">Enregistrements KYC</div>
+            <div class="stat-sublabel">Documents d'identité</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon success">
+                <i class="bi bi-cash"></i>
+            </div>
+            <div class="stat-value">{{ loan_requests.count }}</div>
+            <div class="stat-label">Demandes de prêt</div>
+            <div class="stat-sublabel">Total demandes</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon warning">
+                <i class="bi bi-graph-up"></i>
+            </div>
+            <div class="stat-value">{{ credit_score.score|default:"-" }}</div>
+            <div class="stat-label">Score de crédit</div>
+            {% if credit_score %}
+                <div class="stat-sublabel">{{ credit_score.get_rating }}</div>
+            {% else %}
+                <div class="stat-sublabel">Non évalué</div>
+            {% endif %}
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon info">
+                <i class="bi bi-bank"></i>
+            </div>
+            <div class="stat-value">{{ approved_loans }}</div>
+            <div class="stat-label">Prêts Approuvés</div>
+            <div class="stat-sublabel">En cours</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-lightning me-2"></i>
+                Actions Rapides
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'financial:create_kyc' %}" class="btn btn-primary w-100">
+                        <i class="bi bi-file-earmark-person"></i> Créer KYC
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'financial:create_loan' %}" class="btn btn-success w-100">
+                        <i class="bi bi-cash"></i> Demander un prêt
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'ssi:wallet' %}" class="btn btn-info w-100">
+                        <i class="bi bi-wallet2"></i> Mes Credentials
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'ssi:my_did' %}" class="btn btn-warning w-100">
+                        <i class="bi bi-shield-lock"></i> Mon DID
+                    </a>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-2 mb-2">
+                    <a href="{% url 'ssi:holder_dashboard' %}" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-house"></i> Dashboard Holder
+                    </a>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <a href="{% url 'ssi:search' %}" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-search"></i> Rechercher
+                    </a>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <a href="{% url 'ssi:help' %}" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-question-circle"></i> Aide
+                    </a>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <a href="{% url 'ssi:notifications' %}" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-bell"></i> Notifications
+                    </a>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <a href="{% url 'accounts:activity_history' %}" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-clock-history"></i> Historique
+                    </a>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <a href="{% url 'home' %}" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-house"></i> Accueil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <!-- KYC Records -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title">
+                        <i class="bi bi-file-earmark-person me-2"></i>
+                        Enregistrements KYC
+                    </h3>
+                    <a href="{% url 'financial:create_kyc' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-plus"></i> Nouveau
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if kyc_records %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Nom</th>
+                                        <th>Statut</th>
+                                        <th>Créé le</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for kyc in kyc_records %}
+                                    <tr>
+                                        <td>{{ kyc.full_name }}</td>
+                                        <td>
+                                            {% if kyc.status == 'verified' %}
+                                                <span class="badge badge-success">Vérifié</span>
+                                            {% elif kyc.status == 'pending' %}
+                                                <span class="badge badge-warning">En attente</span>
+                                            {% elif kyc.status == 'rejected' %}
+                                                <span class="badge badge-error">Rejeté</span>
+                                            {% else %}
+                                                <span class="badge badge-secondary">Expiré</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ kyc.created_at|date:"d/m/Y" }}</td>
+                                        <td>
+                                            <a href="{% url 'financial:kyc_detail' kyc.id %}" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-file-earmark-person" style="font-size: 3rem; color: var(--neutral-400);"></i>
+                            <p class="mt-2 text-muted">Aucun enregistrement KYC</p>
+                            <a href="{% url 'financial:create_kyc' %}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-plus"></i> Créer KYC
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Loan Requests -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title">
+                        <i class="bi bi-cash me-2"></i>
+                        Demandes de Prêt
+                    </h3>
+                    <a href="{% url 'financial:create_loan' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-plus"></i> Nouvelle
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if loan_requests %}
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Montant</th>
+                                        <th>Statut</th>
+                                        <th>Score</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for loan in loan_requests %}
+                                    <tr>
+                                        <td>{{ loan.amount }} USD</td>
+                                        <td>
+                                            {% if loan.status == 'pending' %}
+                                                <span class="badge badge-warning">En attente</span>
+                                            {% elif loan.status == 'approved' %}
+                                                <span class="badge badge-success">Approuvé</span>
+                                            {% elif loan.status == 'rejected' %}
+                                                <span class="badge badge-error">Rejeté</span>
+                                            {% elif loan.status == 'disbursed' %}
+                                                <span class="badge badge-info">Décaissé</span>
+                                            {% elif loan.status == 'repaid' %}
+                                                <span class="badge badge-success">Remboursé</span>
+                                            {% else %}
+                                                <span class="badge badge-error">Défaut</span>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ loan.credit_score|default:"-" }}</td>
+                                        <td>
+                                            <a href="{% url 'financial:loan_detail' loan.id %}" class="btn btn-sm btn-primary">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-cash" style="font-size: 3rem; color: var(--neutral-400);"></i>
+                            <p class="mt-2 text-muted">Aucune demande de prêt</p>
+                            <a href="{% url 'financial:create_loan' %}" class="btn btn-primary btn-sm">
+                                <i class="bi bi-plus"></i> Demander un prêt
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'admin_dashboard:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard Admin
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Supervision des Crédits</h1>
+        <p class="dashboard-subtitle">Gestion administrative des demandes de crédit</p>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if loan_requests %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Montant</th>
+                                <th>Holder DID</th>
+                                <th>Objectif</th>
+                                <th>Statut</th>
+                                <th>Score</th>
+                                <th>Créée le</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for loan in loan_requests %}
+                            <tr>
+                                <td>{{ loan.amount }} USD</td>
+                                <td><code>{{ loan.holder_did.did|slice:":15" }}...</code></td>
+                                <td>{{ loan.purpose|truncatewords:10 }}</td>
+                                <td>
+                                    {% if loan.status == 'approved' %}
+                                        <span class="badge bg-success">Approuvé</span>
+                                    {% elif loan.status == 'rejected' %}
+                                        <span class="badge bg-danger">Rejeté</span>
+                                    {% elif loan.status == 'disbursed' %}
+                                        <span class="badge bg-primary">Décaissé</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">En attente</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ loan.credit_score|default:"-" }}</td>
+                                <td>{{ loan.created_at|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'financial:process_loan' loan.id %}" class="btn btn-sm btn-primary">Traiter</a>
+                                    <a href="{% url 'financial:loan_detail' loan.id %}" class="btn btn-sm btn-outline-secondary">Détails</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Aucune demande de crédit
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

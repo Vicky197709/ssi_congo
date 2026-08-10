@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'accounts:settings' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour aux Paramètres
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Supprimer le Compte</h1>
+        <p class="dashboard-subtitle">Cette action est irréversible et supprimera toutes vos données</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="card-title">
+                        <i class="bi bi-exclamation-triangle"></i> Zone de Danger
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <h6 class="alert-heading"><i class="bi bi-shield-exclamation"></i> Attention !</h6>
+                        <p class="mb-2">La suppression de votre compte entraînera :</p>
+                        <ul class="mb-0">
+                            <li>Suppression de toutes vos informations personnelles</li>
+                            <li>Suppression de votre DID et de vos clés cryptographiques</li>
+                            <li>Suppression de tous vos credentials</li>
+                            <li>Suppression de toutes vos présentations</li>
+                            <li>Suppression de vos données financières (KYC, crédits)</li>
+                            <li>Suppression de l'historique de vos activités</li>
+                        </ul>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <label class="form-label fw-bold">
+                                <i class="bi bi-key"></i> Confirmez votre mot de passe
+                            </label>
+                            <input type="password" name="password" class="form-control" required placeholder="Entrez votre mot de passe actuel">
+                            <small class="form-text text-muted">Cette action nécessite votre mot de passe pour confirmer votre identité</small>
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="confirmDelete" required>
+                                <label class="form-check-label" for="confirmDelete">
+                                    <strong>Je comprends que cette action est irréversible</strong>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger btn-lg">
+                                <i class="bi bi-trash"></i> Supprimer définitivement mon compte
+                            </button>
+                            <a href="{% url 'accounts:settings' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler et conserver mon compte
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title"><i class="bi bi-info-circle"></i> Alternatives</h5>
+                </div>
+                <div class="card-body">
+                    <p class="mb-3">Avant de supprimer votre compte, envisagez ces alternatives :</p>
+                    <div class="list-group">
+                        <a href="{% url 'accounts:settings' %}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1"><i class="bi bi-person"></i> Mettre à jour votre profil</h6>
+                            </div>
+                            <small class="text-muted">Modifiez vos informations personnelles</small>
+                        </a>
+                        <a href="{% url 'accounts:settings' %}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1"><i class="bi bi-shield-lock"></i> Désactiver temporairement</h6>
+                            </div>
+                            <small class="text-muted">Contactez l'administrateur pour une désactivation temporaire</small>
+                        </a>
+                        <a href="{% url 'accounts:settings' %}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h6 class="mb-1"><i class="bi bi-download"></i> Exporter vos données</h6>
+                            </div>
+                            <small class="text-muted">Téléchargez vos données avant de supprimer votre compte</small>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

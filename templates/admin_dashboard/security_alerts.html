@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1600px; margin-left: auto; margin-right: auto;">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Alertes de Sécurité</h1>
+        <p class="dashboard-subtitle">Gérez et résolvez les alertes de sécurité</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid mb-4">
+        <div class="stat-card">
+            <div class="stat-icon danger">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div class="stat-value">{{ alerts|dictsort:"severity"|reverse|slice:":1"|first.severity|default:"-" }}</div>
+            <div class="stat-label">Critique</div>
+            <div class="stat-sublabel">Plus haute sévérité</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon warning">
+                <i class="bi bi-exclamation-circle"></i>
+            </div>
+            <div class="stat-value">{{ alerts.filter(status='open').count }}</div>
+            <div class="stat-label">Ouvertes</div>
+            <div class="stat-sublabel">En attente</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon success">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-value">{{ alerts.filter(status='resolved').count }}</div>
+            <div class="stat-label">Résolues</div>
+            <div class="stat-sublabel">Traitées</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon secondary">
+                <i class="bi bi-archive"></i>
+            </div>
+            <div class="stat-value">{{ alerts.filter(status='closed').count }}</div>
+            <div class="stat-label">Fermées</div>
+            <div class="stat-sublabel">Archivées</div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-funnel me-2"></i>
+                Filtres
+            </h3>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row">
+                <div class="col-md-3 mb-2">
+                    <input type="text" name="search" class="form-control" placeholder="Rechercher..." value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-2 mb-2">
+                    <select name="severity" class="form-select">
+                        <option value="">Toutes sévérités</option>
+                        <option value="critical" {% if request.GET.severity == 'critical' %}selected{% endif %}>Critique</option>
+                        <option value="high" {% if request.GET.severity == 'high' %}selected{% endif %}>Haute</option>
+                        <option value="medium" {% if request.GET.severity == 'medium' %}selected{% endif %}>Moyenne</option>
+                        <option value="low" {% if request.GET.severity == 'low' %}selected{% endif %}>Basse</option>
+                    </select>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <select name="status" class="form-select">
+                        <option value="">Tous statuts</option>
+                        <option value="open" {% if request.GET.status == 'open' %}selected{% endif %}>Ouvertes</option>
+                        <option value="resolved" {% if request.GET.status == 'resolved' %}selected{% endif %}>Résolues</option>
+                        <option value="closed" {% if request.GET.status == 'closed' %}selected{% endif %}>Fermées</option>
+                    </select>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Filtrer
+                    </button>
+                </div>
+                <div class="col-md-1 mb-2">
+                    <a href="{% url 'admin_dashboard:security_alerts' %}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-x"></i>
+                    </a>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <a href="{% url 'admin_dashboard:create_security_alert' %}" class="btn btn-success w-100">
+                        <i class="bi bi-plus"></i> Nouvelle
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Alerts Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                Liste des Alertes
+            </h3>
+            <span class="badge bg-secondary">{{ alerts.count }} alertes</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Titre</th>
+                            <th>Sévérité</th>
+                            <th>Statut</th>
+                            <th>Créée le</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for alert in alerts %}
+                        <tr>
+                            <td>
+                                <div class="fw-bold">{{ alert.title }}</div>
+                                <small class="text-muted">{{ alert.description|truncatewords:10 }}</small>
+                            </td>
+                            <td>
+                                {% if alert.severity == 'critical' %}
+                                    <span class="badge badge-critical">Critique</span>
+                                {% elif alert.severity == 'high' %}
+                                    <span class="badge badge-high">Haute</span>
+                                {% elif alert.severity == 'medium' %}
+                                    <span class="badge badge-medium">Moyenne</span>
+                                {% else %}
+                                    <span class="badge badge-low">Basse</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if alert.status == 'open' %}
+                                    <span class="badge badge-danger">Ouverte</span>
+                                {% elif alert.status == 'resolved' %}
+                                    <span class="badge badge-success">Résolue</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">Fermée</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ alert.created_at|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'admin_dashboard:security_alert_detail' alert.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    {% if alert.status == 'open' %}
+                                    <form method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="alert_id" value="{{ alert.id }}">
+                                        <button type="submit" name="action" value="resolve" class="btn btn-sm btn-success" title="Résoudre">
+                                            <i class="bi bi-check"></i>
+                                        </button>
+                                        <button type="submit" name="action" value="close" class="btn btn-sm btn-secondary" title="Fermer">
+                                            <i class="bi bi-x"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center py-4">
+                                <i class="bi bi-shield-check" style="font-size: 3rem; color: var(--success-500);"></i>
+                                <p class="mt-2 text-muted">Aucune alerte de sécurité</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'ssi:holder_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Mon Identité Décentralisée (DID)</h1>
+        <p class="dashboard-subtitle">Votre identité numérique sur la blockchain</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title">Informations DID</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Votre DID</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" value="{{ did.did }}" readonly>
+                            <button class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ did.did }}')">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Méthode</label>
+                        <div>SSI</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Créé le</label>
+                        <div>{{ did.created_at|date:"d/m/Y H:i" }}</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Statut</label>
+                        <div>
+                            {% if did.is_active %}
+                                <span class="badge bg-success">Actif</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactif</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">DID Document</h5>
+                </div>
+                <div class="card-body">
+                    {% if did_document %}
+                        <pre class="bg-light p-3 rounded" style="max-height: 400px; overflow-y: auto; font-size: 0.9rem;">{{ did_document|pprint }}</pre>
+                    {% else %}
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i> DID Document non disponible
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-outline-secondary" onclick="downloadKey()">
+                            <i class="bi bi-download"></i> Télécharger Clé Publique
+                        </button>
+                        {% if did.is_active %}
+                            <a href="{% url 'ssi:deactivate_did' %}" class="btn btn-outline-danger">
+                                <i class="bi bi-trash"></i> Désactiver DID
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="card-title">QR Code DID</h5>
+                </div>
+                <div class="card-body text-center">
+                    <img src="{% url 'ssi:generate_qrcode' %}" alt="QR Code DID" class="img-fluid" style="max-width: 200px; border: 1px solid #ddd; border-radius: 8px; padding: 10px; background-color: #ffffff;">
+                    <div class="mt-2">
+                        <a href="{% url 'ssi:generate_qrcode' %}" class="btn btn-sm btn-outline-primary" download>
+                            <i class="bi bi-download"></i> Télécharger QR Code
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script>
+function generateQRCode() {
+    const container = document.getElementById('qrcode-container');
+    container.innerHTML = '';
+    
+    const didValue = '{{ did.did }}';
+    
+    // Afficher un message de chargement
+    container.innerHTML = '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Chargement...</span></div>';
+    
+    QRCode.toCanvas(didValue, { 
+        width: 200,
+        margin: 2,
+        color: {
+            dark: '#0066cc',
+            light: '#ffffff'
+        }
+    }, function(error, canvas) {
+        if (error) {
+            console.error(error);
+            container.innerHTML = '<div class="alert alert-danger">Erreur lors de la génération du QR code</div>';
+            return;
+        }
+        container.innerHTML = '';
+        canvas.style.border = '1px solid #ddd';
+        canvas.style.borderRadius = '8px';
+        canvas.style.padding = '10px';
+        canvas.style.backgroundColor = '#ffffff';
+        container.appendChild(canvas);
+        
+        // Ajouter un bouton pour télécharger le QR code
+        const downloadBtn = document.createElement('button');
+        downloadBtn.className = 'btn btn-sm btn-outline-primary mt-2';
+        downloadBtn.innerHTML = '<i class="bi bi-download"></i> Télécharger QR Code';
+        downloadBtn.onclick = function() {
+            const link = document.createElement('a');
+            link.download = `qrcode_did_${didValue.split(':').slice(-1)[0]}.png`;
+            link.href = canvas.toDataURL();
+            link.click();
+        };
+        container.appendChild(downloadBtn);
+    });
+}
+
+function downloadKey() {
+    const publicKey = `{{ did.public_key }}`;
+    const did = '{{ did.did }}';
+    
+    const content = `DID: ${did}\nPublic Key:\n${publicKey}\n\nGenerated by SSI Finance Inclusive`;
+    const blob = new Blob([content], { type: 'text/plain' });
+    const url = window.URL.createObjectURL(blob);
+    
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `did_public_key_${did.split(':').slice(-1)[0]}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+}
+
+// Générer le QR code automatiquement au chargement de la page
+document.addEventListener('DOMContentLoaded', function() {
+    generateQRCode();
+});
+</script>
+{% endblock %}

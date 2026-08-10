@@ -1,0 +1,281 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .otp-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 20px;
+    }
+    
+    .otp-card {
+        background: rgba(255, 255, 255, 0.95);
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        padding: 48px;
+        max-width: 480px;
+        width: 100%;
+        backdrop-filter: blur(10px);
+    }
+    
+    .otp-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 24px;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0%, 100% { transform: scale(1); }
+        50% { transform: scale(1.05); }
+    }
+    
+    .otp-icon i {
+        font-size: 40px;
+        color: white;
+    }
+    
+    .otp-title {
+        font-size: 32px;
+        font-weight: 700;
+        color: #1a1a2e;
+        text-align: center;
+        margin-bottom: 8px;
+    }
+    
+    .otp-subtitle {
+        font-size: 16px;
+        color: #6b7280;
+        text-align: center;
+        margin-bottom: 32px;
+        line-height: 1.5;
+    }
+    
+    .otp-input-container {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 24px;
+        justify-content: center;
+    }
+    
+    .otp-input {
+        width: 50px;
+        height: 60px;
+        font-size: 28px;
+        font-weight: 700;
+        text-align: center;
+        border: 2px solid #e5e7eb;
+        border-radius: 12px;
+        background: white;
+        color: #1a1a2e;
+        transition: all 0.3s ease;
+    }
+    
+    .otp-input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        transform: translateY(-2px);
+    }
+    
+    .otp-input::placeholder {
+        color: #d1d5db;
+    }
+    
+    .otp-button {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        border-radius: 12px;
+        padding: 16px 32px;
+        font-size: 18px;
+        font-weight: 600;
+        color: white;
+        width: 100%;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+    }
+    
+    .otp-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+    }
+    
+    .otp-button:active {
+        transform: translateY(0);
+    }
+    
+    .otp-resend {
+        text-align: center;
+        margin-top: 24px;
+        color: #6b7280;
+        font-size: 14px;
+    }
+    
+    .otp-resend a {
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: color 0.3s ease;
+    }
+    
+    .otp-resend a:hover {
+        color: #764ba2;
+    }
+    
+    .otp-timer {
+        text-align: center;
+        margin-top: 16px;
+        color: #6b7280;
+        font-size: 14px;
+    }
+    
+    .otp-timer span {
+        color: #667eea;
+        font-weight: 700;
+    }
+    
+    .otp-back {
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    .otp-back a {
+        color: #6b7280;
+        text-decoration: none;
+        font-size: 14px;
+        transition: color 0.3s ease;
+    }
+    
+    .otp-back a:hover {
+        color: #667eea;
+    }
+</style>
+
+<div class="otp-container">
+    <div class="otp-card">
+        <div class="otp-icon">
+            <i class="bi bi-shield-lock"></i>
+        </div>
+        
+        <h1 class="otp-title">Vérification OTP</h1>
+        <p class="otp-subtitle">
+            Entrez le code à 6 chiffres envoyé à<br>
+            <strong>{{ user.phone_number }}</strong>
+        </p>
+
+        <form method="post" id="otpForm">
+            {% csrf_token %}
+            
+            <div class="otp-input-container">
+                <input type="text" name="otp_code" class="otp-input" maxlength="1" pattern="[0-9]" required autofocus>
+                <input type="text" name="otp_code_2" class="otp-input" maxlength="1" pattern="[0-9]" required>
+                <input type="text" name="otp_code_3" class="otp-input" maxlength="1" pattern="[0-9]" required>
+                <input type="text" name="otp_code_4" class="otp-input" maxlength="1" pattern="[0-9]" required>
+                <input type="text" name="otp_code_5" class="otp-input" maxlength="1" pattern="[0-9]" required>
+                <input type="text" name="otp_code_6" class="otp-input" maxlength="1" pattern="[0-9]" required>
+            </div>
+
+            <button type="submit" class="otp-button">
+                <i class="bi bi-check-circle me-2"></i>Vérifier
+            </button>
+
+            <div class="otp-resend">
+                Code non reçu? <a href="#" id="resendLink">Renvoyer le code</a>
+            </div>
+            
+            <div class="otp-timer" id="timerContainer">
+                Renvoyer disponible dans: <span id="timer">60</span> secondes
+            </div>
+        </form>
+        
+        <div class="otp-back">
+            <a href="{% url 'accounts:login' %}">
+                <i class="bi bi-arrow-left me-1"></i>Retour
+            </a>
+        </div>
+    </div>
+</div>
+
+<script>
+    // OTP Input Logic
+    const otpInputs = document.querySelectorAll('.otp-input');
+    const otpForm = document.getElementById('otpForm');
+    
+    otpInputs.forEach((input, index) => {
+        input.addEventListener('input', (e) => {
+            const value = e.target.value;
+            
+            if (value.length === 1 && index < otpInputs.length - 1) {
+                otpInputs[index + 1].focus();
+            }
+        });
+        
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                otpInputs[index - 1].focus();
+            }
+        });
+        
+        input.addEventListener('paste', (e) => {
+            e.preventDefault();
+            const pastedData = e.clipboardData.getData('text').slice(0, 6);
+            
+            pastedData.split('').forEach((char, i) => {
+                if (otpInputs[i]) {
+                    otpInputs[i].value = char;
+                }
+            });
+            
+            if (pastedData.length === 6) {
+                otpInputs[5].focus();
+            }
+        });
+    });
+    
+    // Form Submission
+    otpForm.addEventListener('submit', (e) => {
+        const otpCode = Array.from(otpInputs).map(input => input.value).join('');
+        
+        // Create hidden input for the full OTP
+        const hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'otp_code';
+        hiddenInput.value = otpCode;
+        otpForm.appendChild(hiddenInput);
+        
+        // Remove individual inputs from submission
+        otpInputs.forEach(input => input.name = '');
+    });
+    
+    // Timer Logic
+    let seconds = 60;
+    const timerElement = document.getElementById('timer');
+    const timerContainer = document.getElementById('timerContainer');
+    const resendLink = document.getElementById('resendLink');
+    
+    function updateTimer() {
+        if (seconds > 0) {
+            timerElement.textContent = seconds;
+            seconds--;
+            setTimeout(updateTimer, 1000);
+        } else {
+            timerContainer.style.display = 'none';
+            resendLink.style.display = 'inline';
+        }
+    }
+    
+    // Initialize timer
+    resendLink.style.display = 'none';
+    updateTimer();
+</script>
+{% endblock %}

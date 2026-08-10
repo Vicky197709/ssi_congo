@@ -1,0 +1,20 @@
+Django==5.0.0
+djangorestframework==3.14.0
+django-cors-headers==4.3.1
+# psycopg2-binary==2.9.9  # Commenté pour SQLite en dev
+cryptography==42.0.7
+PyJWT==2.8.0
+multihash==0.1.1
+base58==2.1.1
+python-dotenv==1.0.0
+pyotp
+six
+requests==2.31.0
+
+# SMS Providers (production-ready)
+twilio==8.11.0
+africastalking==1.2.7
+
+# Database (optional for production)
+dj-database-url==2.1.0
+drf-yasg==1.21.14

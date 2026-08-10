@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Dashboard Holder</h1>
+        <p class="dashboard-subtitle">Gérez votre identité numérique et vos credentials</p>
+    </div>
+
+    {% if did %}
+        <!-- Stats Grid -->
+        <div class="stats-grid mb-4">
+            <div class="stat-card">
+                <div class="stat-icon primary">
+                    <i class="bi bi-file-earmark-check"></i>
+                </div>
+                <div class="stat-value">{{ credentials.count }}</div>
+                <div class="stat-label">Credentials</div>
+                <div class="stat-sublabel">Identifiants vérifiables</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon success">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="stat-value">{{ active_count }}</div>
+                <div class="stat-label">Actifs</div>
+                <div class="stat-sublabel">Prêts à utiliser</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon warning">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div class="stat-value">{{ presentations_count }}</div>
+                <div class="stat-label">Présentations</div>
+                <div class="stat-sublabel">Partagées</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon error">
+                    <i class="bi bi-star"></i>
+                </div>
+                <div class="stat-value">{{ reputation_score }}</div>
+                <div class="stat-label">Réputation</div>
+                <div class="stat-sublabel">Score de confiance</div>
+            </div>
+        </div>
+
+        <!-- DID Info -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-shield-lock me-2"></i>
+                    Mon Identité Numérique
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <label class="form-label">DID</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" value="{{ did.did }}" readonly>
+                            <button class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ did.did }}')">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Statut</label>
+                        <div>
+                            {% if did.is_active %}
+                                <span class="badge bg-success">Actif</span>
+                            {% else %}
+                                <span class="badge bg-danger">Inactif</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Actions</label>
+                        <div>
+                            <a href="{% url 'ssi:my_did' %}" class="btn btn-sm btn-outline-primary">Gérer</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-lightning me-2"></i>
+                    Actions Rapides
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'ssi:wallet' %}" class="btn btn-primary w-100">
+                            <i class="bi bi-wallet2"></i> Mon Wallet
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'ssi:present_credential' %}" class="btn btn-success w-100">
+                            <i class="bi bi-send"></i> Présenter
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'ssi:my_presentations' %}" class="btn btn-info w-100">
+                            <i class="bi bi-clock-history"></i> Mes Présentations
+                        </a>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <a href="{% url 'ssi:my_did' %}" class="btn btn-warning w-100">
+                            <i class="bi bi-shield-lock"></i> Mon DID
+                        </a>
+                    </div>
+                </div>
+                <div class="row mt-2">
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'ssi:wallet_settings' %}" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="bi bi-gear"></i> Settings
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'ssi:wallet_backup' %}" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="bi bi-download"></i> Backup
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'ssi:wallet_import' %}" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="bi bi-upload"></i> Import
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'ssi:wallet_export' %}" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="bi bi-file-export"></i> Export
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'ssi:search' %}" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="bi bi-search"></i> Rechercher
+                        </a>
+                    </div>
+                    <div class="col-md-2 mb-2">
+                        <a href="{% url 'ssi:help' %}" class="btn btn-sm btn-outline-secondary w-100">
+                            <i class="bi bi-question-circle"></i> Aide
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Credentials List -->
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title">
+                    <i class="bi bi-file-earmark-check me-2"></i>
+                    Mes Credentials
+                </h3>
+                <a href="{% url 'ssi:wallet' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-list"></i> Voir tout
+                </a>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Schéma</th>
+                                <th>Émetteur</th>
+                                <th>Statut</th>
+                                <th>Expiration</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for credential in credentials %}
+                            <tr>
+                                <td>{{ credential.schema.name }}</td>
+                                <td><small>{{ credential.issuer.did|slice:":15" }}...</small></td>
+                                <td>
+                                    {% if credential.status == 'active' %}
+                                        <span class="badge bg-success">Actif</span>
+                                    {% elif credential.status == 'revoked' %}
+                                        <span class="badge bg-danger">Révoqué</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Expiré</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ credential.expires_at|date:"d/m/Y" }}</td>
+                                <td>
+                                    <a href="{% url 'ssi:credential_detail' credential.id %}" class="btn btn-sm btn-primary">Voir</a>
+                                    <a href="{% url 'ssi:export_credential' credential.id %}" class="btn btn-sm btn-outline-secondary">Export</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center">Aucun credential</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <!-- Create DID Call to Action -->
+        <div class="card text-center" style="padding: var(--space-10);">
+            <div class="card-body">
+                <div style="font-size: 4rem; color: var(--primary-400); margin-bottom: var(--space-4);">
+                    <i class="bi bi-shield-lock"></i>
+                </div>
+                <h3 style="color: var(--neutral-900); margin-bottom: var(--space-2);">Créez votre Identité Numérique</h3>
+                <p style="color: var(--neutral-500); margin-bottom: var(--space-6);">Commencez par créer votre DID pour utiliser le système SSI</p>
+                <a href="{% url 'ssi:create_did' %}" class="btn btn-primary btn-lg">
+                    <i class="bi bi-plus-circle"></i> Créer mon DID
+                </a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

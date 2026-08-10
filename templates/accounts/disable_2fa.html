@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-shield-exclamation me-2"></i>
+                        Désactiver l'Authentification à Deux Facteurs (2FA)
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning mb-4">
+                        <i class="bi bi-exclamation-triangle"></i>
+                        Désactiver la 2FA réduira la sécurité de votre compte.
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <p class="mb-4">
+                            Êtes-vous sûr de vouloir désactiver l'authentification à deux facteurs?
+                            Votre compte sera moins sécurisé sans cette protection supplémentaire.
+                        </p>
+                        
+                        <div class="d-flex gap-3">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-shield-slash"></i> Désactiver la 2FA
+                            </button>
+                            <a href="{% url 'accounts:profile' %}" class="btn btn-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="mb-3">
+        <a href="{% url 'ssi:my_did' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à mon DID
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Rotation du DID</h1>
+        <p class="dashboard-subtitle">Générer un nouveau DID et migrer vos credentials</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Rotation</h3>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i>
+                <strong>Attention:</strong> La rotation du DID nécessitera de ré-émettre vos credentials avec le nouveau DID.
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group mb-3">
+                    <label for="reason" class="form-label">Motif de la rotation</label>
+                    <textarea name="reason" class="form-control" rows="3" required placeholder="Motif de la rotation..."></textarea>
+                </div>
+                <div class="form-check mb-3">
+                    <input type="checkbox" name="migrate_credentials" class="form-check-input" id="migrate_credentials" checked>
+                    <label class="form-check-label" for="migrate_credentials">Migrer automatiquement les credentials</label>
+                </div>
+                <button type="submit" class="btn btn-warning">
+                    <i class="bi bi-arrow-clockwise"></i> Rotation du DID
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

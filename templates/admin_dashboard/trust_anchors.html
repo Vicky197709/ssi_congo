@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'admin_dashboard:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Validation des Trust Anchors</h1>
+        <p class="dashboard-subtitle">Validez les issuers et verifiers comme autorités de confiance</p>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">Issuers</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Trust Anchor</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for issuer in issuers %}
+                        <tr>
+                            <td>{{ issuer.username }}</td>
+                            <td>
+                                {% if issuer.is_trust_anchor %}
+                                    <span class="badge bg-success">Validé</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Non validé</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="user_id" value="{{ issuer.id }}">
+                                    {% if not issuer.is_trust_anchor %}
+                                        <button type="submit" name="action" value="validate_issuer" class="btn btn-sm btn-success">
+                                            <i class="bi bi-shield-check"></i> Valider
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" name="action" value="revoke_trust" class="btn btn-sm btn-danger">
+                                            <i class="bi bi-shield-x"></i> Révoquer
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center">Aucun issuer</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Verifiers</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Trust Anchor</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for verifier in verifiers %}
+                        <tr>
+                            <td>{{ verifier.username }}</td>
+                            <td>
+                                {% if verifier.is_trust_anchor %}
+                                    <span class="badge bg-success">Validé</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Non validé</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="post" class="d-inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="user_id" value="{{ verifier.id }}">
+                                    {% if not verifier.is_trust_anchor %}
+                                        <button type="submit" name="action" value="validate_verifier" class="btn btn-sm btn-success">
+                                            <i class="bi bi-shield-check"></i> Valider
+                                        </button>
+                                    {% else %}
+                                        <button type="submit" name="action" value="revoke_trust" class="btn btn-sm btn-danger">
+                                            <i class="bi bi-shield-x"></i> Révoquer
+                                        </button>
+                                    {% endif %}
+                                </form>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="3" class="text-center">Aucun verifier</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

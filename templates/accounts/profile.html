@@ -1,0 +1,570 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        {% if user.user_type == 'holder' %}
+            <a href="{% url 'ssi:holder_dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour au Dashboard
+            </a>
+        {% elif user.user_type == 'issuer' %}
+            <a href="{% url 'ssi:issuer_dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour au Dashboard
+            </a>
+        {% elif user.user_type == 'verifier' %}
+            <a href="{% url 'ssi:verifier_dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour au Dashboard
+            </a>
+        {% elif user.user_type == 'admin' %}
+            <a href="{% url 'admin_dashboard:dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour au Dashboard
+            </a>
+        {% else %}
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour à l'accueil
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Profile Cover -->
+    <div class="position-relative mb-5" style="height: 300px; background: linear-gradient(135deg, var(--primary-600) 0%, var(--secondary-500) 100%); border-radius: var(--radius-xl); overflow: hidden;">
+        <div class="position-absolute top-0 left-0 w-100 h-100" style="background: radial-gradient(circle at 30% 70%, rgba(255,255,255,0.1) 0%, transparent 50%);"></div>
+        <div class="position-absolute bottom-0 left-0 w-100 h-100" style="background: linear-gradient(to top, rgba(0,0,0,0.3) 0%, transparent 50%);"></div>
+        
+        <!-- Cover Actions -->
+        <div class="position-absolute top-3 end-3">
+            <button class="btn btn-light btn-sm">
+                <i class="bi bi-camera"></i> Modifier la couverture
+            </button>
+        </div>
+    </div>
+
+    <!-- Profile Header -->
+    <div class="row mb-4">
+        <div class="col-lg-3">
+            <div class="card text-center" style="margin-top: -80px; position: relative; z-index: 10;">
+                <div class="card-body">
+                    <div class="position-relative d-inline-block mb-3">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px; background: linear-gradient(135deg, var(--primary-400) 0%, var(--secondary-400) 100%); font-size: 3rem; color: white;">
+                            <i class="bi bi-person-circle"></i>
+                        </div>
+                        <button class="btn btn-light rounded-circle position-absolute bottom-0 end-0" style="width: 36px; height: 36px; padding: 0;">
+                            <i class="bi bi-camera"></i>
+                        </button>
+                    </div>
+                    <h3 class="fw-bold mb-1">{{ user.username }}</h3>
+                    <p class="text-muted mb-2">{{ user.get_user_type_display }}</p>
+                    <div class="d-flex justify-content-center gap-2 mb-3">
+                        {% if user.is_active %}
+                            <span class="badge bg-success">
+                                <i class="bi bi-check-circle"></i> Actif
+                            </span>
+                        {% else %}
+                            <span class="badge bg-warning">
+                                <i class="bi bi-clock"></i> Inactif
+                            </span>
+                        {% endif %}
+                        {% if user.is_trust_anchor %}
+                            <span class="badge bg-primary">
+                                <i class="bi bi-shield-check"></i> Trust Anchor
+                            </span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button class="btn btn-primary btn-sm">
+                            <i class="bi bi-pencil"></i> Modifier
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm">
+                            <i class="bi bi-gear"></i> Paramètres
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-9">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="stat-icon primary">
+                                    <i class="bi bi-envelope"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Email</small>
+                                    <div class="fw-semibold">{{ user.email|default:"Non renseigné" }}</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="stat-icon success">
+                                    <i class="bi bi-telephone"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Téléphone</small>
+                                    <div class="fw-semibold">{{ user.phone_number }}</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon warning">
+                                    <i class="bi bi-calendar"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Membre depuis</small>
+                                    <div class="fw-semibold">{{ user.date_joined|date:"d F Y" }}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="stat-icon error">
+                                    <i class="bi bi-clock-history"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Dernière connexion</small>
+                                    <div class="fw-semibold">{{ user.last_login|date:"d F Y à H:i"|default:"Jamais" }}</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3 mb-3">
+                                <div class="stat-icon primary">
+                                    <i class="bi bi-geo-alt"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Localisation</small>
+                                    <div class="fw-semibold">République Démocratique du Congo</div>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="stat-icon success">
+                                    <i class="bi bi-activity"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Statut du compte</small>
+                                    <div class="fw-semibold">
+                                        {% if user.is_active %}
+                                            <span class="text-success">Compte actif</span>
+                                        {% else %}
+                                            <span class="text-warning">En attente d'activation</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Cards - RBAC Customized -->
+    <div class="stats-grid mb-4">
+        {% if user.user_type == 'holder' %}
+            <div class="stat-card">
+                <div class="stat-icon primary">
+                    <i class="bi bi-file-earmark-check"></i>
+                </div>
+                <div class="stat-value">{{ credentials_count }}</div>
+                <div class="stat-label">Credentials</div>
+                <div class="stat-sublabel">Identifiants vérifiables</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon success">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div class="stat-value">{{ presentations_count }}</div>
+                <div class="stat-label">Présentations</div>
+                <div class="stat-sublabel">Partagées avec succès</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon warning">
+                    <i class="bi bi-bank"></i>
+                </div>
+                <div class="stat-value">{{ services_count }}</div>
+                <div class="stat-label">Services</div>
+                <div class="stat-sublabel">Financiers accessibles</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon error">
+                    <i class="bi bi-star"></i>
+                </div>
+                <div class="stat-value">{{ reputation_score }}</div>
+                <div class="stat-label">Réputation</div>
+                <div class="stat-sublabel">Score de confiance</div>
+            </div>
+        {% elif user.user_type == 'issuer' %}
+            <div class="stat-card">
+                <div class="stat-icon primary">
+                    <i class="bi bi-file-earmark-plus"></i>
+                </div>
+                <div class="stat-value">{{ credentials_count }}</div>
+                <div class="stat-label">Credentials Émis</div>
+                <div class="stat-sublabel">Total émis</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon success">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+                <div class="stat-value">{{ presentations_count }}</div>
+                <div class="stat-label">Schémas</div>
+                <div class="stat-sublabel">Schémas créés</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon warning">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div class="stat-value">{{ services_count }}</div>
+                <div class="stat-label">Holders</div>
+                <div class="stat-sublabel">Utilisateurs servis</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon error">
+                    <i class="bi bi-check2-circle"></i>
+                </div>
+                <div class="stat-value">{{ reputation_score }}</div>
+                <div class="stat-label">Score Émetteur</div>
+                <div class="stat-sublabel">Fiabilité</div>
+            </div>
+        {% elif user.user_type == 'verifier' %}
+            <div class="stat-card">
+                <div class="stat-icon primary">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+                <div class="stat-value">{{ credentials_count }}</div>
+                <div class="stat-label">Vérifications</div>
+                <div class="stat-sublabel">Présentations vérifiées</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon success">
+                    <i class="bi bi-check-circle"></i>
+                </div>
+                <div class="stat-value">{{ presentations_count }}</div>
+                <div class="stat-label">Validées</div>
+                <div class="stat-sublabel">Présentations acceptées</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon warning">
+                    <i class="bi bi-x-circle"></i>
+                </div>
+                <div class="stat-value">{{ services_count }}</div>
+                <div class="stat-label">Rejetées</div>
+                <div class="stat-sublabel">Présentations refusées</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon error">
+                    <i class="bi bi-star"></i>
+                </div>
+                <div class="stat-value">{{ reputation_score }}</div>
+                <div class="stat-label">Score Vérificateur</div>
+                <div class="stat-sublabel">Fiabilité</div>
+            </div>
+        {% elif user.user_type == 'admin' %}
+            <div class="stat-card">
+                <div class="stat-icon primary">
+                    <i class="bi bi-people"></i>
+                </div>
+                <div class="stat-value">{{ services_count }}</div>
+                <div class="stat-label">Utilisateurs</div>
+                <div class="stat-sublabel">Total inscrits</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon success">
+                    <i class="bi bi-file-earmark-check"></i>
+                </div>
+                <div class="stat-value">{{ credentials_count }}</div>
+                <div class="stat-label">Credentials</div>
+                <div class="stat-sublabel">Total émis</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon warning">
+                    <i class="bi bi-diagram-3"></i>
+                </div>
+                <div class="stat-value">{{ presentations_count }}</div>
+                <div class="stat-label">Schémas</div>
+                <div class="stat-sublabel">Total créés</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon error">
+                    <i class="bi bi-activity"></i>
+                </div>
+                <div class="stat-value">{{ reputation_score }}</div>
+                <div class="stat-label">Sessions Actives</div>
+                <div class="stat-sublabel">Utilisateurs connectés</div>
+            </div>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        <!-- DID Section -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="card-title">
+                        <i class="bi bi-shield-lock me-2"></i>
+                        Identité Décentralisée (DID)
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if user.did %}
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle"></i> Votre DID est actif
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Votre DID</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" value="{{ user.did.did }}" readonly>
+                                <button class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ user.did.did }}')">
+                                    <i class="bi bi-clipboard"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Créé le</label>
+                            <div>{{ user.did.created_at|date:"d F Y à H:i" }}</div>
+                        </div>
+                    {% else %}
+                        <div class="card-empty">
+                            <div class="card-empty-icon">
+                                <i class="bi bi-shield-lock"></i>
+                            </div>
+                            <h5 class="card-empty-title">Créez votre Identité Décentralisée</h5>
+                            <p class="card-empty-text">Votre DID est votre identité numérique sécurisée sur la blockchain. Créez-la pour accéder à toutes les fonctionnalités SSI.</p>
+                            <a href="{% url 'ssi:create_did' %}" class="btn btn-primary btn-lg">
+                                <i class="bi bi-plus-circle"></i> Créer mon DID
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Activity Section -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Activité Récente
+                    </h5>
+                    {% if recent_activities %}
+                        <a href="{% url 'accounts:activity_history' %}" class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-list"></i> Voir tout
+                        </a>
+                    {% endif %}
+                </div>
+                <div class="card-body">
+                    {% if recent_activities %}
+                        <div class="row g-3">
+                            {% for activity in recent_activities %}
+                            <div class="col-6">
+                                <div class="card h-100">
+                                    <div class="card-body p-3">
+                                        <div class="d-flex align-items-start gap-2">
+                                            <div class="stat-icon {% if activity.action == 'create' %}primary{% elif activity.action == 'update' %}warning{% elif activity.action == 'delete' %}error{% else %}success{% endif %} flex-shrink-0" style="width: 32px; height: 32px; font-size: 0.8rem;">
+                                                <i class="bi bi-{% if activity.action == 'create' %}plus-circle{% elif activity.action == 'update' %}pencil{% elif activity.action == 'delete' %}trash{% else %}check-circle{% endif %}"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div class="fw-semibold small">{{ activity.action|title }}</div>
+                                                <small class="text-muted" style="font-size: 0.7rem;">{{ activity.details|default:"Action effectuée"|truncatewords:8 }}</small>
+                                                <div class="text-muted" style="font-size: 0.7rem;">
+                                                    <i class="bi bi-clock"></i> {{ activity.timestamp|date:"d/m H:i" }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="card-empty">
+                            <div class="card-empty-icon">
+                                <i class="bi bi-activity"></i>
+                            </div>
+                            <h5 class="card-empty-title">Aucune activité récente</h5>
+                            <p class="card-empty-text">Commencez à utiliser les fonctionnalités SSI pour voir votre activité ici.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions - RBAC Customized -->
+    <div class="row g-4 mt-4">
+        {% if user.user_type == 'holder' %}
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="stat-icon primary mx-auto mb-3">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+                        <h5>Mon Wallet</h5>
+                        <p class="text-muted mb-3">Gérez vos credentials et identifiants</p>
+                        <a href="{% url 'ssi:holder_dashboard' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="stat-icon success mx-auto mb-3">
+                            <i class="bi bi-bank"></i>
+                        </div>
+                        <h5>Services Financiers</h5>
+                        <p class="text-muted mb-3">Accédez aux prêts et KYC</p>
+                        <a href="{% url 'financial:dashboard' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="stat-icon warning mx-auto mb-3">
+                            <i class="bi bi-gear"></i>
+                        </div>
+                        <h5>Paramètres</h5>
+                        <p class="text-muted mb-3">Configurez votre compte</p>
+                        <a href="{% url 'accounts:settings' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Configurer
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% elif user.user_type == 'issuer' %}
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="stat-icon primary mx-auto mb-3">
+                            <i class="bi bi-diagram-3"></i>
+                        </div>
+                        <h5>Gérer Schémas</h5>
+                        <p class="text-muted mb-3">Créez et gérez vos schémas</p>
+                        <a href="{% url 'ssi:list_schemas' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="stat-icon success mx-auto mb-3">
+                            <i class="bi bi-file-earmark-plus"></i>
+                        </div>
+                        <h5>Émettre Credentials</h5>
+                        <p class="text-muted mb-3">Émettez des credentials aux holders</p>
+                        <a href="{% url 'ssi:issue_credential' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="stat-icon warning mx-auto mb-3">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <h5>Holders</h5>
+                        <p class="text-muted mb-3">Gérez les utilisateurs</p>
+                        <a href="{% url 'ssi:issuer_dashboard' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Voir
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% elif user.user_type == 'verifier' %}
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="stat-icon primary mx-auto mb-3">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <h5>Vérifier</h5>
+                        <p class="text-muted mb-3">Vérifiez les présentations</p>
+                        <a href="{% url 'ssi:verify_credential' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Accéder
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="stat-icon success mx-auto mb-3">
+                            <i class="bi bi-clock-history"></i>
+                        </div>
+                        <h5>Historique</h5>
+                        <p class="text-muted mb-3">Voir les vérifications</p>
+                        <a href="{% url 'ssi:verification_history' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Voir
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="stat-icon warning mx-auto mb-3">
+                            <i class="bi bi-qr-code"></i>
+                        </div>
+                        <h5>Demandes</h5>
+                        <p class="text-muted mb-3">Gérez les demandes</p>
+                        <a href="{% url 'ssi:verifier_dashboard' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Voir
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% elif user.user_type == 'admin' %}
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="stat-icon primary mx-auto mb-3">
+                            <i class="bi bi-people"></i>
+                        </div>
+                        <h5>Utilisateurs</h5>
+                        <p class="text-muted mb-3">Gérez les utilisateurs</p>
+                        <a href="{% url 'admin_dashboard:users' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Gérer
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="stat-icon success mx-auto mb-3">
+                            <i class="bi bi-shield-lock"></i>
+                        </div>
+                        <h5>Sécurité</h5>
+                        <p class="text-muted mb-3">Gérez la sécurité</p>
+                        <a href="{% url 'admin_dashboard:security' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Configurer
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card h-100 text-center">
+                    <div class="card-body">
+                        <div class="stat-icon warning mx-auto mb-3">
+                            <i class="bi bi-activity"></i>
+                        </div>
+                        <h5>Logs</h5>
+                        <p class="text-muted mb-3">Voir les logs système</p>
+                        <a href="{% url 'admin_dashboard:logs' %}" class="btn btn-primary">
+                            <i class="bi bi-arrow-right"></i> Voir
+                        </a>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

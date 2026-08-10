@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Vérifier une Présentation</h1>
+        <p class="dashboard-subtitle">Validez les credentials présentés par le holder</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Détails de la Présentation</h3>
+                </div>
+                <div class="card-body">
+                    <div class="card mb-4" style="background: var(--neutral-50);">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <label class="form-label">ID Présentation:</label>
+                                    <code>{{ presentation.id|slice:":20" }}...</code>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Statut:</label>
+                                    {% if presentation.verified %}
+                                        <span class="badge bg-success">Vérifié</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">Non vérifié</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-md-12">
+                                    <label class="form-label">Holder:</label>
+                                    <code>{{ presentation.holder.did|slice:":30" }}...</code>
+                                </div>
+                            </div>
+                            <div class="row mt-2">
+                                <div class="col-md-12">
+                                    <label class="form-label">Purpose:</label>
+                                    <span>{{ presentation.purpose }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <h5 style="color: var(--neutral-900); margin-bottom: var(--space-3);">Credentials inclus</h5>
+                    <div class="list-group mb-4">
+                        {% for cred in presentation.credentials.all %}
+                        <div class="list-group-item">
+                            <i class="bi bi-file-earmark-check"></i> {{ cred.schema.name }}
+                            <small class="text-muted"> - {{ cred.issuer.did|slice:":15" }}...</small>
+                        </div>
+                        {% empty %}
+                        <div class="list-group-item">Aucun credential inclus</div>
+                        {% endfor %}
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-shield-check"></i> Vérifier la présentation
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

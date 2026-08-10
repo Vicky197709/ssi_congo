@@ -1,0 +1,148 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="mb-3">
+        <a href="{% url 'help:index' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à l'aide
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">FAQ</h1>
+        <p class="dashboard-subtitle">Questions fréquentes et réponses</p>
+    </div>
+
+    <div class="accordion" id="faqAccordion">
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                    Qu'est-ce que SSI Finance Inclusive ?
+                </button>
+            </h2>
+            <div id="faq1" class="accordion-collapse collapse show" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    SSI Finance Inclusive est une plateforme d'identité numérique et de services financiers basée sur la Self-Sovereign Identity (SSI). Elle permet aux utilisateurs de contrôler leurs données personnelles et d'accéder aux services financiers de manière sécurisée et vérifiable.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                    Comment créer un compte ?
+                </button>
+            </h2>
+            <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Pour créer un compte, cliquez sur "S'inscrire" sur la page d'accueil, remplissez le formulaire avec vos informations personnelles, et validez votre email avec le code OTP reçu. Une fois validé, vous pourrez vous connecter et créer votre DID.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                    Qu'est-ce qu'un DID ?
+                </button>
+            </h2>
+            <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Un DID (Decentralized Identifier) est un identifiant unique qui vous appartient et qui est généré à partir de votre clé publique. Il est stocké sur la blockchain et ne dépend d'aucun fournisseur centralisé, vous donnant un contrôle total sur votre identité numérique.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                    Comment obtenir des credentials ?
+                </button>
+            </h2>
+            <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Pour obtenir des credentials, contactez un issuer certifié. L'issuer vérifiera vos informations et émettra des credentials signés cryptographiquement qui apparaîtront dans votre wallet.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                    Qu'est-ce que le KYC ?
+                </button>
+            </h2>
+            <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    KYC (Know Your Customer) est un processus de vérification d'identité requis par les institutions financières. Dans notre système, vous pouvez créer un KYC en utilisant vos credentials vérifiables pour prouver votre identité sans révéler toutes vos informations personnelles.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq6">
+                    Comment fonctionne le score de crédit ?
+                </button>
+            </h2>
+            <div id="faq6" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Votre score de crédit est calculé à partir de votre historique de remboursements, de votre utilisation des crédits, de votre stabilité financière et de la qualité de vos credentials. Un score élevé (700+) vous donne accès à de meilleurs taux d'intérêt.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq7">
+                    Comment demander un prêt ?
+                </button>
+            </h2>
+            <div id="faq7" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Pour demander un prêt, vous devez avoir un KYC validé. Accédez au dashboard financier, cliquez sur "Demander un prêt", remplissez le formulaire avec le montant et la raison, et soumettez pour évaluation. Votre demande sera évaluée en fonction de votre score de crédit et de votre historique.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq8">
+                    Mes données sont-elles sécurisées ?
+                </button>
+            </h2>
+            <div id="faq8" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Oui, vos données sont sécurisées grâce à la cryptographie. Vos credentials sont signés par les issuers et ne peuvent pas être falsifiés. De plus, la présentation sélective vous permet de ne partager que les informations nécessaires, minimisant votre empreinte de données.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq9">
+                    Que faire si j'oublie mon mot de passe ?
+                </button>
+            </h2>
+            <div id="faq9" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Si vous oubliez votre mot de passe, cliquez sur "Mot de passe oublié" sur la page de connexion. Vous recevrez un lien de réinitialisation par email avec un code OTP pour sécuriser le processus.
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq10">
+                    Comment contacter le support ?
+                </button>
+            </h2>
+            <div id="faq10" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                <div class="accordion-body">
+                    Vous pouvez contacter notre support par email à support@ssi-finance-congo.com ou par téléphone. Notre équipe est disponible pour vous aider avec toutes vos questions et problèmes techniques.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'financial:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Historique des Crédits</h1>
+        <p class="dashboard-subtitle">Historique des crédits octroyés</p>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if loan_requests %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Montant</th>
+                                <th>Objectif</th>
+                                <th>Durée</th>
+                                <th>Taux</th>
+                                <th>Approuvé le</th>
+                                <th>Statut</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for loan in loan_requests %}
+                            <tr>
+                                <td>{{ loan.amount }} USD</td>
+                                <td>{{ loan.purpose|truncatewords:10 }}</td>
+                                <td>{{ loan.duration_months }} mois</td>
+                                <td>{{ loan.interest_rate }}%</td>
+                                <td>{{ loan.approved_at|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    {% if loan.status == 'disbursed' %}
+                                        <span class="badge bg-primary">Décaissé</span>
+                                    {% elif loan.status == 'repaid' %}
+                                        <span class="badge bg-success">Remboursé</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">En cours</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'financial:loan_detail' loan.id %}" class="btn btn-sm btn-primary">Voir</a>
+                                    <a href="{% url 'financial:track_repayments' loan.id %}" class="btn btn-sm btn-outline-secondary">Suivi</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Aucun crédit octroyé
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

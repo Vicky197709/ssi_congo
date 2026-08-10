@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="mb-3">
+        <a href="{% url 'ssi:my_presentations' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour aux présentations
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Supprimer une Présentation</h1>
+        <p class="dashboard-subtitle">Suppression définitive d'une présentation</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Confirmation de suppression</h3>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i>
+                <strong>Attention:</strong> Cette action est irréversible. La présentation sera définitivement supprimée.
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group mb-3">
+                    <label for="presentation_id" class="form-label">Présentation à supprimer</label>
+                    <select name="presentation_id" class="form-control" required>
+                        <option value="">-- Sélectionner --</option>
+                        {% for presentation in presentations %}
+                        <option value="{{ presentation.id }}">{{ presentation.purpose|default:"Sans titre" }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-check mb-3">
+                    <input type="checkbox" name="confirm" class="form-check-input" id="confirm" required>
+                    <label class="form-check-label" for="confirm">Je confirme la suppression de cette présentation</label>
+                </div>
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Supprimer définitivement
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

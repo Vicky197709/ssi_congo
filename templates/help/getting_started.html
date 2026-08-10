@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="mb-3">
+        <a href="{% url 'help:index' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à l'aide
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Guide de Démarrage</h1>
+        <p class="dashboard-subtitle">Comment créer un compte et commencer à utiliser SSI Finances</p>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">Étape 1 : Création du compte</h5>
+        </div>
+        <div class="card-body">
+            <p>Pour commencer, créez votre compte en fournissant vos informations personnelles :</p>
+            <ol>
+                <li>Allez sur la page d'inscription</li>
+                <li>Remplissez le formulaire avec vos informations</li>
+                <li>Validez votre email avec le code OTP reçu</li>
+                <li>Connectez-vous à votre compte</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">Étape 2 : Création du DID</h5>
+        </div>
+        <div class="card-body">
+            <p>Une fois connecté, créez votre Identité Décentralisée (DID) :</p>
+            <ol>
+                <li>Accédez à la section "Mon DID" depuis le dashboard</li>
+                <li>Générez votre DID unique</li>
+                <li>Téléchargez votre clé publique</li>
+                <li>Générez votre QR code pour partage facile</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">Étape 3 : Obtention des Credentials</h5>
+        </div>
+        <div class="card-body">
+            <p>Obtenez vos premiers credentials vérifiables :</p>
+            <ol>
+                <li>Contactez un issuer pour obtenir des credentials</li>
+                <li>Acceptez les credentials proposés</li>
+                <li>Ils apparaîtront dans votre wallet</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title">Étape 4 : Utilisation des Services</h5>
+        </div>
+        <div class="card-body">
+            <p>Utilisez vos credentials pour accéder aux services :</p>
+            <ol>
+                <li>Présentez vos credentials aux verifiers</li>
+                <li>Accédez aux services financiers avec KYC</li>
+                <li>Demandez des prêts avec votre score de crédit</li>
+            </ol>
+        </div>
+    </div>
+</div>
+{% endblock %}

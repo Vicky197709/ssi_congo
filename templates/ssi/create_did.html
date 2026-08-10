@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        {% if user.user_type == 'holder' %}
+            <a href="{% url 'ssi:holder_dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour au Dashboard
+            </a>
+        {% elif user.user_type == 'issuer' %}
+            <a href="{% url 'ssi:issuer_dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour au Dashboard
+            </a>
+        {% elif user.user_type == 'verifier' %}
+            <a href="{% url 'ssi:verifier_dashboard' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour au Dashboard
+            </a>
+        {% else %}
+            <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Retour à l'accueil
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Créer mon Identité Numérique</h1>
+        <p class="dashboard-subtitle">Générez votre DID et sécurisez votre portefeuille SSI</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Nouveau DID</h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>Important:</strong> La passphrase servira à déverrouiller votre portefeuille SSI. 
+                        Elle ne sera jamais stockée en base de données. Conservez-la précieusement!
+                    </div>
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="passphrase" class="form-label">
+                                <i class="bi bi-key"></i> Passphrase (min. 12 caractères)
+                            </label>
+                            <input type="password" name="passphrase" class="form-control" required minlength="12" placeholder="••••••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label for="passphrase_confirm" class="form-label">
+                                <i class="bi bi-key"></i> Confirmer la passphrase
+                            </label>
+                            <input type="password" name="passphrase_confirm" class="form-control" required minlength="12" placeholder="••••••••••••">
+                        </div>
+                        <div class="form-group">
+                            <label for="service_endpoint" class="form-label">
+                                <i class="bi bi-link-45deg"></i> Service Endpoint (optionnel)
+                            </label>
+                            <input type="url" name="service_endpoint" class="form-control" placeholder="https://...">
+                            <small class="form-text">URL de votre service de résolution DID</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-shield-check"></i> Créer mon DID
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

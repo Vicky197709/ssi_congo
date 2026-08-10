@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'financial:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Historique KYC</h1>
+        <p class="dashboard-subtitle">Historique complet de vos vérifications KYC</p>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if kyc_records %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nom complet</th>
+                                <th>Statut</th>
+                                <th>Créé le</th>
+                                <th>Vérifié le</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for kyc in kyc_records %}
+                            <tr>
+                                <td><code>{{ kyc.id|slice:":20" }}...</code></td>
+                                <td>{{ kyc.full_name }}</td>
+                                <td>
+                                    {% if kyc.verification_status == 'approved' %}
+                                        <span class="badge bg-success">Validé</span>
+                                    {% elif kyc.verification_status == 'rejected' %}
+                                        <span class="badge bg-danger">Rejeté</span>
+                                    {% else %}
+                                        <span class="badge bg-warning">En attente</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ kyc.created_at|date:"d/m/Y H:i" }}</td>
+                                <td>{{ kyc.verified_at|default:"-"|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'financial:kyc_detail' kyc.id %}" class="btn btn-sm btn-primary">Voir</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Aucun historique KYC
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

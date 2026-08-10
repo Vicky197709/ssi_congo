@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="mb-3">
+        <a href="{% url 'ssi:my_did' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à mon DID
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Exporter le DID</h1>
+        <p class="dashboard-subtitle">Exporter votre DID pour sauvegarde</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Export</h3>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group mb-3">
+                    <label for="password" class="form-label">Mot de passe de chiffrement</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+                <div class="form-check mb-3">
+                    <input type="checkbox" name="include_credentials" class="form-check-input" id="include_credentials">
+                    <label class="form-check-label" for="include_credentials">Inclure les credentials</label>
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-download"></i> Exporter
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

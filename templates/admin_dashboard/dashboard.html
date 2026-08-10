@@ -1,0 +1,368 @@
+{% extends 'base.html' %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.css">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1600px; margin-left: auto; margin-right: auto;">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Dashboard Admin</h1>
+        <p class="dashboard-subtitle">Supervision et gestion du système SSI</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid mb-4">
+        <div class="stat-card">
+            <div class="stat-icon primary">
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_users }}</div>
+            <div class="stat-label">Utilisateurs</div>
+            <div class="stat-sublabel">Total inscrits</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon success">
+                <i class="bi bi-activity"></i>
+            </div>
+            <div class="stat-value">{{ stats.active_users }}</div>
+            <div class="stat-label">Sessions Actives</div>
+            <div class="stat-sublabel">Utilisateurs connectés</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon warning">
+                <i class="bi bi-file-earmark-check"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_credentials }}</div>
+            <div class="stat-label">Credentials</div>
+            <div class="stat-sublabel">Total émis</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon error">
+                <i class="bi bi-diagram-3"></i>
+            </div>
+            <div class="stat-value">{{ stats.total_schemas }}</div>
+            <div class="stat-label">Schémas</div>
+            <div class="stat-sublabel">Total créés</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon secondary">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <div class="stat-value">{{ user_stats.trust_anchors }}</div>
+            <div class="stat-label">Trust Anchors</div>
+            <div class="stat-sublabel">Validés</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon danger">
+                <i class="bi bi-exclamation-triangle"></i>
+            </div>
+            <div class="stat-value">{{ security_alerts|length }}</div>
+            <div class="stat-label">Alertes</div>
+            <div class="stat-sublabel">Sécurité</div>
+        </div>
+    </div>
+
+    <!-- User Stats -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-people me-2"></i>
+                Utilisateurs par type
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-2 mb-3">
+                    <div class="user-stat-card text-center">
+                        <div class="user-stat-icon admin">
+                            <i class="bi bi-gear"></i>
+                        </div>
+                        <div class="user-stat-value">{{ user_stats.admins }}</div>
+                        <div class="user-stat-label">Admins</div>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <div class="user-stat-card text-center">
+                        <div class="user-stat-icon holder">
+                            <i class="bi bi-wallet2"></i>
+                        </div>
+                        <div class="user-stat-value">{{ user_stats.holders }}</div>
+                        <div class="user-stat-label">Holders</div>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <div class="user-stat-card text-center">
+                        <div class="user-stat-icon issuer">
+                            <i class="bi bi-file-earmark-check"></i>
+                        </div>
+                        <div class="user-stat-value">{{ user_stats.issuers }}</div>
+                        <div class="user-stat-label">Issuers</div>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <div class="user-stat-card text-center">
+                        <div class="user-stat-icon verifier">
+                            <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div class="user-stat-value">{{ user_stats.verifiers }}</div>
+                        <div class="user-stat-label">Verifiers</div>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <div class="user-stat-card text-center">
+                        <div class="user-stat-icon trust">
+                            <i class="bi bi-check-circle"></i>
+                        </div>
+                        <div class="user-stat-value">{{ user_stats.trust_anchors }}</div>
+                        <div class="user-stat-label">Trust Anchors</div>
+                    </div>
+                </div>
+                <div class="col-md-2 mb-3">
+                    <div class="user-stat-card text-center">
+                        <div class="user-stat-icon pending">
+                            <i class="bi bi-clock"></i>
+                        </div>
+                        <div class="user-stat-value">{{ user_stats.pending_validations }}</div>
+                        <div class="user-stat-label">En attente</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <!-- Security Alerts -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Alertes de sécurité
+                    </h3>
+                    <a href="{% url 'admin_dashboard:security_alerts' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-list"></i> Voir tout
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if security_alerts %}
+                        <div class="list-group list-group-flush">
+                            {% for alert in security_alerts %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="badge badge-{{ alert.severity }} me-2">{{ alert.severity|title }}</span>
+                                    <span>{{ alert.title }}</span>
+                                </div>
+                                <small class="text-muted">{{ alert.created_at|date:"d/m/Y" }}</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-shield-check" style="font-size: 3rem; color: var(--success-500);"></i>
+                            <p class="mt-2 text-muted">Aucune alerte ouverte</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-6">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title">
+                        <i class="bi bi-clock-history me-2"></i>
+                        Activité récente
+                    </h3>
+                    <a href="{% url 'admin_dashboard:audit_logs' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-list"></i> Voir tout
+                    </a>
+                </div>
+                <div class="card-body">
+                    {% if recent_activity %}
+                        <div class="list-group list-group-flush">
+                            {% for activity in recent_activity %}
+                            <div class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="bi bi-{{ activity.icon }} me-2"></i>
+                                    <span>{{ activity.action }}</span>
+                                </div>
+                                <small class="text-muted">{{ activity.timestamp|date:"d/m/Y H:i" }}</small>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="bi bi-inbox" style="font-size: 3rem; color: var(--neutral-400);"></i>
+                            <p class="mt-2 text-muted">Aucune activité récente</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Section -->
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-pie-chart me-2"></i>
+                        Répartition des Utilisateurs
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <canvas id="userTypeChart"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-bar-chart me-2"></i>
+                        Évolution des Credentials
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <canvas id="credentialChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-lightning me-2"></i>
+                Actions Rapides
+            </h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'admin_dashboard:manage_users' %}" class="btn btn-primary w-100">
+                        <i class="bi bi-people"></i> Gérer les utilisateurs
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'admin_dashboard:trust_anchors' %}" class="btn btn-success w-100">
+                        <i class="bi bi-shield-check"></i> Valider Trust Anchors
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'admin_dashboard:audit_logs' %}" class="btn btn-info w-100">
+                        <i class="bi bi-file-earmark-text"></i> Journaux d'audit
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'admin_dashboard:security_alerts' %}" class="btn btn-warning w-100">
+                        <i class="bi bi-exclamation-triangle"></i> Alertes de sécurité
+                    </a>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-2 mb-2">
+                    <a href="{% url 'admin_dashboard:reports' %}" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-file-earmark-bar-graph"></i> Rapports
+                    </a>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <a href="{% url 'admin_dashboard:admin_settings' %}" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-gear"></i> Settings
+                    </a>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <a href="{% url 'admin_dashboard:system_logs' %}" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-journal-text"></i> Logs
+                    </a>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <a href="{% url 'ssi:search' %}" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-search"></i> Rechercher
+                    </a>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <a href="{% url 'ssi:help' %}" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-question-circle"></i> Aide
+                    </a>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <a href="{% url 'ssi:notifications' %}" class="btn btn-sm btn-outline-secondary w-100">
+                        <i class="bi bi-bell"></i> Notifications
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+    // User Type Distribution Chart
+    const userTypeCtx = document.getElementById('userTypeChart').getContext('2d');
+    new Chart(userTypeCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Admins', 'Holders', 'Issuers', 'Verifiers', 'Trust Anchors'],
+            datasets: [{
+                data: [{{ user_stats.admins }}, {{ user_stats.holders }}, {{ user_stats.issuers }}, {{ user_stats.verifiers }}, {{ user_stats.trust_anchors }}],
+                backgroundColor: [
+                    '#0066cc',
+                    '#28a745',
+                    '#ffc107',
+                    '#17a2b8',
+                    '#dc3545'
+                ],
+                borderWidth: 2,
+                borderColor: '#ffffff'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+
+    // Credential Evolution Chart
+    const credentialCtx = document.getElementById('credentialChart').getContext('2d');
+    new Chart(credentialCtx, {
+        type: 'line',
+        data: {
+            labels: ['Jan', 'Fév', 'Mar', 'Avr', 'Mai', 'Juin', 'Juil', 'Août'],
+            datasets: [{
+                label: 'Credentials Émis',
+                data: [{{ stats.total_credentials|default:0 }}, 0, 0, 0, 0, 0, 0, 0],
+                borderColor: '#0066cc',
+                backgroundColor: 'rgba(0, 102, 204, 0.1)',
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}

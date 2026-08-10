@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="mb-3">
+        <a href="{% url 'help:index' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à l'aide
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Wallet et DID</h1>
+        <p class="dashboard-subtitle">Gérer votre wallet et votre identité décentralisée</p>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">Qu'est-ce qu'un Wallet SSI ?</h5>
+        </div>
+        <div class="card-body">
+            <p>Un Wallet SSI (Self-Sovereign Identity) est une application qui vous permet de :</p>
+            <ul>
+                <li>Stocker vos credentials vérifiables</li>
+                <li>Gérer votre Identité Décentralisée (DID)</li>
+                <li>Présenter vos credentials aux verifiers</li>
+                <li>Contrôler vos données personnelles</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">Qu'est-ce qu'un DID ?</h5>
+        </div>
+        <div class="card-body">
+            <p>Un DID (Decentralized Identifier) est un identifiant unique qui vous appartient :</p>
+            <ul>
+                <li>Il est généré à partir de votre clé publique</li>
+                <li>Il est stocké sur la blockchain</li>
+                <li>Il ne dépend d'aucun fournisseur centralisé</li>
+                <li>Il vous suit partout où vous allez</li>
+            </ul>
+            <p class="text-muted">Format : did:ssi:example:123456789abcdef</p>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">Gérer votre Wallet</h5>
+        </div>
+        <div class="card-body">
+            <p>Pour gérer votre wallet :</p>
+            <ol>
+                <li>Accédez à la section "Wallet" depuis le dashboard</li>
+                <li>Visualisez tous vos credentials</li>
+                <li>Filtrez par type ou statut</li>
+                <li>Présentez vos credentials aux verifiers</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">Gérer votre DID</h5>
+        </div>
+        <div class="card-body">
+            <p>Pour gérer votre DID :</p>
+            <ol>
+                <li>Accédez à la section "Mon DID" depuis le dashboard</li>
+                <li>Visualisez votre DID Document</li>
+                <li>Générez un QR code pour partage</li>
+                <li>Téléchargez votre clé publique</li>
+                <li>Désactivez votre DID si nécessaire</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title">Présentation Sélective</h5>
+        </div>
+        <div class="card-body">
+            <p>La présentation sélective vous permet de ne partager que les informations nécessaires :</p>
+            <ul>
+                <li>Choisissez quels attributs révéler</li>
+                <li>Les autres restent privés</li>
+                <li>Le verifier peut vérifier l'authenticité sans voir tout</li>
+                <li>Minimisez votre empreinte de données</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

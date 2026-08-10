@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Paramètres Admin</h1>
+        <p class="dashboard-subtitle">Configuration du tableau de bord admin</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-gear" style="font-size: 3rem; color: var(--primary-400);"></i>
+                    <h4 class="mt-3">Paramètres Système</h4>
+                    <p class="text-muted">Configuration générale du système</p>
+                    <a href="{% url 'admin_dashboard:system_settings' %}" class="btn btn-primary">Configurer</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-bell" style="font-size: 3rem; color: var(--success-400);"></i>
+                    <h4 class="mt-3">Notifications</h4>
+                    <p class="text-muted">Gestion des notifications et alertes</p>
+                    <a href="{% url 'admin_dashboard:notification_settings' %}" class="btn btn-success">Configurer</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100">
+                <div class="card-body text-center">
+                    <i class="bi bi-file-earmark-text" style="font-size: 3rem; color: var(--warning-400);"></i>
+                    <h4 class="mt-3">Logs Système</h4>
+                    <p class="text-muted">Visualisation et gestion des logs</p>
+                    <a href="{% url 'admin_dashboard:system_logs' %}" class="btn btn-warning">Voir</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

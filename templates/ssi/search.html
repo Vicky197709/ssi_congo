@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Recherche</h1>
+        <p class="dashboard-subtitle">Rechercher dans le système SSI</p>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get">
+                <div class="input-group">
+                    <input type="text" name="q" class="form-control" placeholder="Rechercher..." value="{{ request.GET.q }}">
+                    <select name="type" class="form-select">
+                        <option value="all">Tout</option>
+                        <option value="credentials">Credentials</option>
+                        <option value="schemas">Schémas</option>
+                        <option value="presentations">Présentations</option>
+                        <option value="users">Utilisateurs</option>
+                    </select>
+                    <button class="btn btn-primary" type="submit">
+                        <i class="bi bi-search"></i> Rechercher
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Résultats</h3>
+        </div>
+        <div class="card-body">
+            <p>Aucun résultat pour "{{ request.GET.q }}"</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

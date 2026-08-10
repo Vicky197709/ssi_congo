@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="mb-3">
+        <a href="{% url 'ssi:list_schemas' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour aux schémas
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Supprimer un Schéma</h1>
+        <p class="dashboard-subtitle">Suppression définitive d'un schéma</p>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Confirmation de suppression</h3>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-triangle"></i>
+                <strong>Attention:</strong> Cette action est irréversible. Le schéma sera définitivement supprimé.
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-group mb-3">
+                    <label for="schema_id" class="form-label">Schéma à supprimer</label>
+                    <select name="schema_id" class="form-control" required>
+                        <option value="">-- Sélectionner --</option>
+                        {% for schema in schemas %}
+                        <option value="{{ schema.id }}">{{ schema.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-check mb-3">
+                    <input type="checkbox" name="confirm" class="form-check-input" id="confirm" required>
+                    <label class="form-check-label" for="confirm">Je confirme la suppression de ce schéma</label>
+                </div>
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Supprimer définitivement
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

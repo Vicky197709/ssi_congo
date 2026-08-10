@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'ssi:holder_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Désactiver le DID</h1>
+        <p class="dashboard-subtitle">Cette action est irréversible</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-warning">
+                <div class="card-header bg-warning">
+                    <h5 class="card-title">
+                        <i class="bi bi-exclamation-triangle"></i> Attention
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <h6 class="alert-heading"><i class="bi bi-shield-exclamation"></i> Conséquences de la désactivation</h6>
+                        <p class="mb-2">La désactivation de votre DID entraînera :</p>
+                        <ul class="mb-0">
+                            <li>Impossibilité d'utiliser vos credentials existants</li>
+                            <li>Impossibilité de créer de nouvelles présentations</li>
+                            <li>Impossibilité de recevoir de nouveaux credentials</li>
+                            <li>Perte de votre identité numérique sur le système</li>
+                        </ul>
+                    </div>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="confirmDeactivate" required>
+                                <label class="form-check-label" for="confirmDeactivate">
+                                    <strong>Je comprends les conséquences et je confirme la désactivation</strong>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning btn-lg">
+                                <i class="bi bi-trash"></i> Désactiver mon DID
+                            </button>
+                            <a href="{% url 'ssi:my_did' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x-circle"></i> Annuler et conserver mon DID
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

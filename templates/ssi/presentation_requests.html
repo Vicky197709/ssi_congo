@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'ssi:holder_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Demandes de Présentation</h1>
+        <p class="dashboard-subtitle">Demandes de présentation reçues des vérificateurs</p>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if requests %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Vérificateur</th>
+                                <th>But</th>
+                                <th>Statut</th>
+                                <th>Reçue le</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for request in requests %}
+                            <tr>
+                                <td><code>{{ request.id|slice:":20" }}...</code></td>
+                                <td><code>{{ request.verifier.did|slice:":15" }}...</code></td>
+                                <td>{{ request.purpose|default:"Non spécifié" }}</td>
+                                <td>
+                                    {% if request.status == 'pending' %}
+                                        <span class="badge bg-warning">En attente</span>
+                                    {% elif request.status == 'completed' %}
+                                        <span class="badge bg-success">Complétée</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ request.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ request.created_at|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'ssi:present_credential %}" class="btn btn-sm btn-primary">Répondre</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Aucune demande de présentation reçue
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

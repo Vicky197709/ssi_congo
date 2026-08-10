@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'admin_dashboard:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Journaux d'Audit</h1>
+        <p class="dashboard-subtitle">Consultez l'historique des actions du système</p>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">Filtres</h3>
+        </div>
+        <div class="card-body">
+            <form method="get">
+                <div class="row">
+                    <div class="col-md-3">
+                        <label class="form-label">Action</label>
+                        <select name="action" class="form-control">
+                            <option value="">Toutes les actions</option>
+                            <option value="LOGIN_APPLICATIVE" {% if filters.action == 'LOGIN_APPLICATIVE' %}selected{% endif %}>Connexion</option>
+                            <option value="CREATE_DID" {% if filters.action == 'CREATE_DID' %}selected{% endif %}>Création DID</option>
+                            <option value="ISSUE_VC" {% if filters.action == 'ISSUE_VC' %}selected{% endif %}>Émission VC</option>
+                            <option value="REVOKE_VC" {% if filters.action == 'REVOKE_VC' %}selected{% endif %}>Révocation VC</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Date début</label>
+                        <input type="date" name="date_from" class="form-control" value="{{ filters.date_from|default:'' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Date fin</label>
+                        <input type="date" name="date_to" class="form-control" value="{{ filters.date_to|default:'' }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-filter"></i> Filtrer
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Logs d'Audit</h3>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Utilisateur</th>
+                            <th>Action</th>
+                            <th>Détails</th>
+                            <th>IP</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ log.timestamp|date:"d/m/Y H:i" }}</td>
+                            <td>{{ log.user.username|default:"-" }}</td>
+                            <td>{{ log.get_action_display }}</td>
+                            <td>{{ log.details }}</td>
+                            <td>{{ log.ip_address|default:"-" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" class="text-center">Aucun log trouvé</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

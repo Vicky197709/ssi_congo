@@ -1,0 +1,309 @@
+"""
+SSI Models - DID, Schema, VerifiableCredential, SelectivePresentation, etc.
+"""
+import uuid
+from django.db import models
+from django.utils import timezone
+from django.core.exceptions import ValidationError
+
+
+class DID(models.Model):
+    """
+    DID conforme W3C DID Core
+    Généré à partir de la clé publique uniquement (non-corrélable)
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    
+    # DID (format: did:ssi:base58:z<multihash>)
+    did = models.CharField(max_length=255, unique=True, db_index=True)
+    
+    # DID Document complet (W3C)
+    did_document = models.JSONField()
+    
+    # Clés cryptographiques
+    public_key = models.TextField()  # PEM
+    private_key_encrypted = models.TextField()  # Chiffré avec AES-256-GCM
+    
+    # Relations
+    user = models.OneToOneField(
+        'accounts.CustomUser',
+        on_delete=models.CASCADE,
+        related_name='did'
+    )
+    
+    # Métadonnées
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    is_active = models.BooleanField(default=True)
+    last_used = models.DateTimeField(null=True, blank=True)
+    
+    # Méthodes
+    def get_private_key(self, passphrase: str) -> str:
+        """Déchiffre la clé privée avec la passphrase"""
+        from .crypto import SSICrypto
+        return SSICrypto.decrypt_private_key(self.private_key_encrypted, passphrase)
+    
+    def sign(self, data: dict, passphrase: str) -> str:
+        """Signe des données avec la clé privée déchiffrée"""
+        from .crypto import SSICrypto
+        private_key = self.get_private_key(passphrase)
+        return SSICrypto.sign_data(private_key, data)
+    
+    def verify(self, data: dict, signature: str) -> bool:
+        """Vérifie une signature avec la clé publique"""
+        from .crypto import SSICrypto
+        return SSICrypto.verify_signature(self.public_key, data, signature)
+    
+    def resolve(self) -> dict:
+        """Retourne le DID Document (conforme W3C)"""
+        return self.did_document
+    
+    def __str__(self):
+        return self.did
+
+
+class Schema(models.Model):
+    """Schéma de credential (définition des attributs)"""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    
+    name = models.CharField(max_length=100)
+    version = models.CharField(max_length=20, default='1.0')
+    description = models.TextField(blank=True)
+    attributes = models.JSONField()  # Liste des attributs: ["name", "date_of_birth", ...]
+    
+    issuer = models.ForeignKey(DID, on_delete=models.CASCADE, related_name='schemas')
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    is_active = models.BooleanField(default=True)
+    
+    class Meta:
+        unique_together = ['name', 'version']
+    
+    def __str__(self):
+        return f"{self.name} v{self.version}"
+
+
+class VerifiableCredential(models.Model):
+    """
+    Credential conforme W3C Verifiable Credentials
+    Supporte la divulgation sélective (SD-JWT)
+    """
+    STATUS_CHOICES = [
+        ('active', 'Actif'),
+        ('revoked', 'Révoqué'),
+        ('expired', 'Expiré'),
+    ]
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    
+    # Données du credential (format JSON-LD complet)
+    credential_data = models.JSONField()  # VC complet avec @context, type, proof
+    
+    # Métadonnées pour indexation
+    schema = models.ForeignKey(Schema, on_delete=models.CASCADE)
+    issuer = models.ForeignKey(DID, on_delete=models.CASCADE, related_name='issued_vcs')
+    holder = models.ForeignKey(DID, on_delete=models.CASCADE, related_name='held_vcs')
+    
+    # Statut
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='active')
+    revocation_reason = models.TextField(blank=True, null=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+    revoked_by = models.ForeignKey(DID, on_delete=models.SET_NULL, null=True, related_name='revoked_vcs')
+    
+    # Dates
+    issued_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    
+    # Méthodes
+    def is_valid(self) -> bool:
+        if self.status != 'active':
+            return False
+        if timezone.now() > self.expires_at:
+            self.status = 'expired'
+            self.save()
+            return False
+        return True
+    
+    def get_credential_subject(self) -> dict:
+        return self.credential_data.get('credentialSubject', {})
+    
+    def get_revealed_claims(self, attributes_to_reveal: list) -> dict:
+        """Récupère les attributs à révéler pour une présentation sélective"""
+        claims = self.get_credential_subject().get('claims', {})
+        return {
+            key: claims[key] for key in attributes_to_reveal
+            if key in claims
+        }
+    
+    def verify_signature(self) -> bool:
+        """Vérifie la signature complète du credential"""
+        from .crypto import SSICrypto
+        vc_data = self.credential_data.copy()
+        signature = vc_data.pop('proof', {}).get('signatureValue', '')
+        return SSICrypto.verify_signature(self.issuer.public_key, vc_data, signature)
+    
+    def __str__(self):
+        return f"VC {self.id} for {self.holder.did}"
+
+
+class SelectivePresentation(models.Model):
+    """
+    Présentation avec divulgation sélective (SD-JWT)
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    
+    # Données de la présentation
+    presentation_data = models.JSONField()
+    
+    # Relations
+    holder = models.ForeignKey(DID, on_delete=models.CASCADE, related_name='presentations')
+    credentials = models.ManyToManyField(VerifiableCredential)
+    verifier = models.ForeignKey(
+        DID,
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='verified_presentations'
+    )
+    
+    # Résultat de vérification
+    verified = models.BooleanField(default=False)
+    verified_at = models.DateTimeField(null=True, blank=True)
+    verification_details = models.JSONField(null=True, blank=True)
+    
+    # Métadonnées
+    created_at = models.DateTimeField(auto_now_add=True)
+    purpose = models.TextField(blank=True)
+    
+    # Méthodes
+    def verify(self) -> dict:
+        """
+        Vérifie la présentation complète avec SD-JWT
+        Retourne: {'valid': bool, 'reason': str, 'details': dict}
+        """
+        from .services import PresentationManager
+        return PresentationManager.verify_presentation(str(self.id))
+    
+    def __str__(self):
+        return f"Presentation {self.id} by {self.holder.did}"
+
+
+class PresentationRequest(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'En attente'),
+        ('accepted', 'Acceptée'),
+        ('rejected', 'Rejetée'),
+        ('fulfilled', 'Satisfaite'),
+        ('expired', 'Expirée'),
+    ]
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    
+    verifier = models.ForeignKey(DID, on_delete=models.CASCADE, related_name='presentation_requests')
+    target_holder = models.ForeignKey(DID, on_delete=models.CASCADE, related_name='presentation_requests_received')
+    
+    schema_requirements = models.JSONField()  # {schema_id: [attributes]}
+    purpose = models.TextField()
+    
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    
+    presentation = models.OneToOneField(
+        SelectivePresentation,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='request'
+    )
+    
+    def __str__(self):
+        return f"Request from {self.verifier.did} to {self.target_holder.did}"
+
+
+class RevocationRegistry(models.Model):
+    """
+    Registre de révocation immuable
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    
+    credential = models.OneToOneField(
+        VerifiableCredential,
+        on_delete=models.CASCADE,
+        related_name='revocation_entry'
+    )
+    
+    revoked_at = models.DateTimeField(auto_now_add=True)
+    revoked_by = models.ForeignKey(DID, on_delete=models.CASCADE, related_name='revocations')
+    reason = models.TextField(blank=True, null=True)
+    
+    # Preuve cryptographique de la révocation
+    revocation_proof = models.TextField()
+    
+    def __str__(self):
+        return f"Revocation of {self.credential.id}"
+
+
+class AuditLog(models.Model):
+    """
+    Journal d'audit complet avec haute précision
+    """
+    ACTION_CHOICES = [
+        # Authentification
+        ('LOGIN_APPLICATIVE', 'Connexion applicative (OTP)'),
+        ('LOGIN_SSI', 'Déverrouillage wallet (passphrase)'),
+        ('LOGOUT', 'Déconnexion'),
+        ('FAILED_OTP', 'Échec OTP'),
+        ('FAILED_PASSPHRASE', 'Échec passphrase'),
+        
+        # SSI
+        ('CREATE_DID', 'Création DID'),
+        ('UPDATE_DID', 'Mise à jour DID'),
+        ('CREATE_SCHEMA', 'Création schéma'),
+        ('ISSUE_VC', 'Émission Verifiable Credential'),
+        ('REVOKE_VC', 'Révocation Verifiable Credential'),
+        ('CREATE_PRESENTATION', 'Création présentation sélective'),
+        ('VERIFY_PRESENTATION', 'Vérification présentation'),
+        ('REQUEST_PRESENTATION', 'Demande présentation'),
+        ('FAILED_VERIFICATION', 'Échec vérification'),
+        
+        # Admin
+        ('ADMIN_ACTIVATE_USER', 'Activation utilisateur'),
+        ('ADMIN_DEACTIVATE_USER', 'Désactivation utilisateur'),
+        ('ADMIN_VALIDATE_ISSUER', 'Validation Issuer (trust anchor)'),
+        ('ADMIN_VALIDATE_VERIFIER', 'Validation Verifier (trust anchor)'),
+        ('ADMIN_REVOKE_TRUST', 'Révocation trust anchor'),
+        ('ADMIN_VIEW_AUDIT', 'Consultation audits'),
+        ('ADMIN_SUPERVISION', 'Supervision système'),
+    ]
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    
+    user = models.ForeignKey(
+        'accounts.CustomUser',
+        on_delete=models.SET_NULL,
+        null=True,
+        related_name='audit_logs'
+    )
+    action = models.CharField(max_length=50, choices=ACTION_CHOICES, db_index=True)
+    details = models.TextField()
+    
+    ip_address = models.GenericIPAddressField(null=True, blank=True)
+    user_agent = models.TextField(blank=True)
+    session_id = models.CharField(max_length=100, blank=True, null=True)
+    
+    timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
+    
+    @classmethod
+    def log(cls, user, action, details, request=None):
+        return cls.objects.create(
+            user=user,
+            action=action,
+            details=details,
+            ip_address=request.META.get('REMOTE_ADDR') if request else None,
+            user_agent=request.META.get('HTTP_USER_AGENT', '') if request else '',
+            session_id=request.session.session_key if request else ''
+        )
+    
+    def __str__(self):
+        return f"{self.action} by {self.user} at {self.timestamp}"

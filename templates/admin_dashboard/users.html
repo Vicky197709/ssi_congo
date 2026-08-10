@@ -1,0 +1,207 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1600px; margin-left: auto; margin-right: auto;">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Gestion des Utilisateurs</h1>
+        <p class="dashboard-subtitle">Activez, désactivez et validez les utilisateurs</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid mb-4">
+        <div class="stat-card">
+            <div class="stat-icon primary">
+                <i class="bi bi-people"></i>
+            </div>
+            <div class="stat-value">{{ users.count }}</div>
+            <div class="stat-label">Total Utilisateurs</div>
+            <div class="stat-sublabel">Inscrits</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon success">
+                <i class="bi bi-check-circle"></i>
+            </div>
+            <div class="stat-value">{{ users|dictsort:"is_active"|reverse|slice:":1"|first.is_active|yesno:"1,0" }}</div>
+            <div class="stat-label">Actifs</div>
+            <div class="stat-sublabel">Connectés</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon warning">
+                <i class="bi bi-shield-check"></i>
+            </div>
+            <div class="stat-value">{{ users|dictsort:"is_trust_anchor"|reverse|slice:":1"|first.is_trust_anchor|yesno:"1,0" }}</div>
+            <div class="stat-label">Trust Anchors</div>
+            <div class="stat-sublabel">Validés</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-icon info">
+                <i class="bi bi-person-plus"></i>
+            </div>
+            <div class="stat-value">{{ users.filter(date_joined__gte=today).count }}</div>
+            <div class="stat-label">Nouveaux</div>
+            <div class="stat-sublabel">Aujourd'hui</div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">
+                <i class="bi bi-funnel me-2"></i>
+                Filtres
+            </h3>
+        </div>
+        <div class="card-body">
+            <form method="get" class="row">
+                <div class="col-md-3 mb-2">
+                    <input type="text" name="search" class="form-control" placeholder="Rechercher..." value="{{ request.GET.search }}">
+                </div>
+                <div class="col-md-2 mb-2">
+                    <select name="user_type" class="form-select">
+                        <option value="">Tous types</option>
+                        <option value="holder" {% if request.GET.user_type == 'holder' %}selected{% endif %}>Holder</option>
+                        <option value="issuer" {% if request.GET.user_type == 'issuer' %}selected{% endif %}>Issuer</option>
+                        <option value="verifier" {% if request.GET.user_type == 'verifier' %}selected{% endif %}>Verifier</option>
+                        <option value="admin" {% if request.GET.user_type == 'admin' %}selected{% endif %}>Admin</option>
+                    </select>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <select name="status" class="form-select">
+                        <option value="">Tous statuts</option>
+                        <option value="active" {% if request.GET.status == 'active' %}selected{% endif %}>Actifs</option>
+                        <option value="inactive" {% if request.GET.status == 'inactive' %}selected{% endif %}>Inactifs</option>
+                    </select>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <select name="trust" class="form-select">
+                        <option value="">Tous trust</option>
+                        <option value="trusted" {% if request.GET.trust == 'trusted' %}selected{% endif %}>Trust Anchors</option>
+                        <option value="untrusted" {% if request.GET.trust == 'untrusted' %}selected{% endif %}>Non validés</option>
+                    </select>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-search"></i> Filtrer
+                    </button>
+                </div>
+                <div class="col-md-1 mb-2">
+                    <a href="{% url 'admin_dashboard:manage_users' %}" class="btn btn-outline-secondary w-100">
+                        <i class="bi bi-x"></i>
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Users Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title">
+                <i class="bi bi-people me-2"></i>
+                Liste des Utilisateurs
+            </h3>
+            <span class="badge bg-secondary">{{ users.count }} utilisateurs</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Type</th>
+                            <th>Statut</th>
+                            <th>Trust Anchor</th>
+                            <th>Date inscription</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for user in users %}
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <div class="user-avatar me-2">
+                                        <i class="bi bi-person"></i>
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold">{{ user.username }}</div>
+                                        <small class="text-muted">{{ user.email|default:"Pas d'email" }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge badge-{{ user.user_type }}">
+                                    {{ user.get_user_type_display }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if user.is_active %}
+                                    <span class="badge badge-success">Actif</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">Inactif</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if user.is_trust_anchor %}
+                                    <span class="badge badge-success">Validé</span>
+                                {% else %}
+                                    <span class="badge badge-warning">En attente</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ user.date_joined|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{% url 'admin_dashboard:user_detail' user.id %}" class="btn btn-sm btn-outline-primary">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'admin_dashboard:edit_user' user.id %}" class="btn btn-sm btn-outline-secondary">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form method="post" class="d-inline">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="user_id" value="{{ user.id }}">
+                                        {% if not user.is_active %}
+                                            <button type="submit" name="action" value="activate" class="btn btn-sm btn-success" title="Activer">
+                                                <i class="bi bi-check"></i>
+                                            </button>
+                                        {% else %}
+                                            <button type="submit" name="action" value="deactivate" class="btn btn-sm btn-warning" title="Désactiver">
+                                                <i class="bi bi-x"></i>
+                                            </button>
+                                        {% endif %}
+                                        
+                                        {% if user.user_type == 'issuer' %}
+                                            {% if not user.is_trust_anchor %}
+                                                <button type="submit" name="action" value="validate_issuer" class="btn btn-sm btn-primary" title="Valider Issuer">
+                                                    <i class="bi bi-shield-check"></i>
+                                                </button>
+                                            {% else %}
+                                                <button type="submit" name="action" value="revoke_trust" class="btn btn-sm btn-danger" title="Révoquer Trust">
+                                                    <i class="bi bi-shield-x"></i>
+                                                </button>
+                                            {% endif %}
+                                        {% endif %}
+                                        
+                                        {% if user.user_type == 'verifier' %}
+                                            {% if not user.is_trust_anchor %}
+                                                <button type="submit" name="action" value="validate_verifier" class="btn btn-sm btn-primary" title="Valider Verifier">
+                                                    <i class="bi bi-shield-check"></i>
+                                                </button>
+                                            {% else %}
+                                                <button type="submit" name="action" value="revoke_trust" class="btn btn-sm btn-danger" title="Révoquer Trust">
+                                                    <i class="bi bi-shield-x"></i>
+                                                </button>
+                                            {% endif %}
+                                        {% endif %}
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

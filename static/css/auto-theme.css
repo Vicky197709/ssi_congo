@@ -1,0 +1,123 @@
+/* Auto Theme for SSI Finance Inclusive - Detects system preference */
+
+@media (prefers-color-scheme: dark) {
+    :root {
+        --primary-600: #1a5fb4;
+        --primary-700: #16478b;
+        --primary-800: #123575;
+        --neutral-100: #1e1e1e;
+        --neutral-200: #2d2d2d;
+        --neutral-300: #3d3d3d;
+        --neutral-400: #4d4d4d;
+        --neutral-500: #6e6e6e;
+        --neutral-600: #8e8e8e;
+        --success-500: #26a269;
+        --warning-500: #e66100;
+        --error-500: #c01c28;
+        --info-500: #3584e4;
+    }
+
+    body {
+        background-color: #1e1e1e;
+        color: #f0f0f0;
+    }
+
+    .card {
+        background-color: #2d2d2d;
+        border-color: #3d3d3d;
+        color: #f0f0f0;
+    }
+
+    .card-header {
+        background-color: #3d3d3d;
+        border-color: #4d4d4d;
+        color: #f0f0f0;
+    }
+
+    .table {
+        color: #f0f0f0;
+    }
+
+    .table thead th {
+        background-color: #3d3d3d;
+        border-color: #4d4d4d;
+        color: #f0f0f0;
+    }
+
+    .table tbody tr:hover {
+        background-color: #3d3d3d;
+    }
+
+    .form-control,
+    .form-select {
+        background-color: #2d2d2d;
+        border-color: #4d4d4d;
+        color: #f0f0f0;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        background-color: #3d3d3d;
+        border-color: #1a5fb4;
+        color: #f0f0f0;
+    }
+
+    .navbar-dark {
+        background-color: #123575 !important;
+    }
+
+    .alert {
+        color: #f0f0f0;
+    }
+
+    .btn-close {
+        filter: brightness(0) invert(1);
+    }
+
+    pre {
+        background-color: #2d2d2d;
+        color: #f0f0f0;
+        border-color: #3d3d3d;
+    }
+
+    .badge {
+        color: #f0f0f0;
+    }
+
+    .stat-card {
+        background-color: #2d2d2d;
+        border-color: #3d3d3d;
+    }
+
+    .stat-value {
+        color: #f0f0f0;
+    }
+
+    .stat-label {
+        color: #8e8e8e;
+    }
+
+    .stat-sublabel {
+        color: #6e6e6e;
+    }
+
+    .dashboard-title {
+        color: #f0f0f0;
+    }
+
+    .dashboard-subtitle {
+        color: #8e8e8e;
+    }
+
+    .card-title {
+        color: #f0f0f0;
+    }
+
+    .text-muted {
+        color: #6e6e6e !important;
+    }
+}
+
+@media (prefers-color-scheme: light) {
+    /* Use default light theme - no overrides needed */
+}

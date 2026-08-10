@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <div class="mb-3">
+        <a href="{% url 'help:index' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à l'aide
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Services Financiers</h1>
+        <p class="dashboard-subtitle">Accéder aux prêts, KYC et autres services financiers</p>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">KYC (Know Your Customer)</h5>
+        </div>
+        <div class="card-body">
+            <p>Le KYC est un processus de vérification d'identité requis par les institutions financières :</p>
+            <ul>
+                <li>Valide votre identité avec des credentials vérifiables</li>
+                <li>Permet d'accéder aux services financiers</li>
+                <li>Réduit les risques de fraude</li>
+                <li>Est requis pour les demandes de prêt</li>
+            </ul>
+            <p>Pour créer un KYC :</p>
+            <ol>
+                <li>Accédez au dashboard financier</li>
+                <li>Cliquez sur "Créer KYC"</li>
+                <li>Sélectionnez les credentials à utiliser</li>
+                <li>Soumettez pour vérification</li>
+            </ol>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">Score de Crédit</h5>
+        </div>
+        <div class="card-body">
+            <p>Votre score de crédit est calculé à partir de :</p>
+            <ul>
+                <li>Historique des remboursements</li>
+                <li>Utilisation des crédits</li>
+                <li>Stabilité financière</li>
+                <li>Qualité des credentials</li>
+            </ul>
+            <p class="text-muted">Un score élevé (700+) vous donne accès à de meilleurs taux.</p>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">Demandes de Prêt</h5>
+        </div>
+        <div class="card-body">
+            <p>Pour demander un prêt :</p>
+            <ol>
+                <li>Avoir un KYC validé</li>
+                <li>Accédez au dashboard financier</li>
+                <li>Cliquez sur "Demander un prêt"</li>
+                <li>Remplissez le formulaire avec le montant et la raison</li>
+                <li>Soumettez pour évaluation</li>
+            </ol>
+            <p>Le processus d'évaluation prend en compte :</p>
+            <ul>
+                <li>Votre score de crédit</li>
+                <li>Votre historique KYC</li>
+                <li>Votre capacité de remboursement</li>
+                <li>Le montant demandé</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="card-title">Statuts de Prêt</h5>
+        </div>
+        <div class="card-body">
+            <p>Les demandes de prêt peuvent avoir les statuts suivants :</p>
+            <ul>
+                <li><strong>En attente</strong> : En cours d'évaluation</li>
+                <li><strong>Approuvé</strong> : Prêt accepté, en attente de décaissement</li>
+                <li><strong>Décaissé</strong> : Fonds transférés sur votre compte</li>
+                <li><strong>Remboursé</strong> : Prêt entièrement remboursé</li>
+                <li><strong>Rejeté</strong> : Demande refusée</li>
+                <li><strong>Défaut</strong> : Remboursement en retard</li>
+            </ul>
+        </div>
+    </div>
+</div>
+{% endblock %}

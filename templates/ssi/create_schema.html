@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'ssi:issuer_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Créer un Schéma</h1>
+        <p class="dashboard-subtitle">Définissez la structure des credentials que vous allez émettre</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Nouveau Schéma de Credential</h3>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="name" class="form-label">
+                                <i class="bi bi-file-earmark-text"></i> Nom du schéma
+                            </label>
+                            <input type="text" name="name" class="form-control" required placeholder="Ex: Identité Nationale">
+                        </div>
+                        <div class="form-group">
+                            <label for="version" class="form-label">
+                                <i class="bi bi-tag"></i> Version
+                            </label>
+                            <input type="text" name="version" class="form-control" value="1.0" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="description" class="form-label">
+                                <i class="bi bi-card-text"></i> Description
+                            </label>
+                            <textarea name="description" class="form-control" rows="3" placeholder="Description du schéma..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="bi bi-list-check"></i> Attributs du schéma
+                            </label>
+                            <div class="card">
+                                <div class="card-body">
+                                    <p class="text-muted small mb-3">Sélectionnez les attributs standards ou ajoutez des attributs personnalisés</p>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <h6 class="fw-bold mb-2">Attributs standards</h6>
+                                            <div class="list-group">
+                                                <div class="list-group-item">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="attributes" value="full_name" id="attr_full_name">
+                                                        <label class="form-check-label" for="attr_full_name">
+                                                            <i class="bi bi-person"></i> Nom complet
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="list-group-item">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="attributes" value="date_of_birth" id="attr_dob">
+                                                        <label class="form-check-label" for="attr_dob">
+                                                            <i class="bi bi-calendar"></i> Date de naissance
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="list-group-item">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="attributes" value="national_id" id="attr_nid">
+                                                        <label class="form-check-label" for="attr_nid">
+                                                            <i class="bi bi-card-heading"></i> Numéro d'identité
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="list-group-item">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="attributes" value="address" id="attr_address">
+                                                        <label class="form-check-label" for="attr_address">
+                                                            <i class="bi bi-geo-alt"></i> Adresse
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="list-group-item">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="attributes" value="phone" id="attr_phone">
+                                                        <label class="form-check-label" for="attr_phone">
+                                                            <i class="bi bi-telephone"></i> Téléphone
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="list-group-item">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="attributes" value="email" id="attr_email">
+                                                        <label class="form-check-label" for="attr_email">
+                                                            <i class="bi bi-envelope"></i> Email
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <h6 class="fw-bold mb-2">Attributs financiers</h6>
+                                            <div class="list-group">
+                                                <div class="list-group-item">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="attributes" value="income" id="attr_income">
+                                                        <label class="form-check-label" for="attr_income">
+                                                            <i class="bi bi-cash"></i> Revenus
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="list-group-item">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="attributes" value="employment_status" id="attr_employment">
+                                                        <label class="form-check-label" for="attr_employment">
+                                                            <i class="bi bi-briefcase"></i> Statut d'emploi
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="list-group-item">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="attributes" value="employer" id="attr_employer">
+                                                        <label class="form-check-label" for="attr_employer">
+                                                            <i class="bi bi-building"></i> Employeur
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                                <div class="list-group-item">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" name="attributes" value="credit_score" id="attr_credit">
+                                                        <label class="form-check-label" for="attr_credit">
+                                                            <i class="bi bi-star"></i> Score de crédit
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            
+                                            <h6 class="fw-bold mb-2 mt-3">Attributs personnalisés</h6>
+                                            <div class="input-group mb-2">
+                                                <input type="text" class="form-control" id="custom_attr" placeholder="Nom de l'attribut">
+                                                <button class="btn btn-outline-secondary" type="button" onclick="addCustomAttribute()">
+                                                    <i class="bi bi-plus"></i> Ajouter
+                                                </button>
+                                            </div>
+                                            <div id="custom_attributes_list" class="list-group">
+                                                <!-- Les attributs personnalisés seront ajoutés ici -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="bi bi-plus-circle"></i> Créer le schéma
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function addCustomAttribute() {
+    const input = document.getElementById('custom_attr');
+    const value = input.value.trim();
+    
+    if (value) {
+        const list = document.getElementById('custom_attributes_list');
+        const id = 'custom_' + Date.now();
+        
+        const item = document.createElement('div');
+        item.className = 'list-group-item';
+        item.innerHTML = `
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="attributes" value="${value}" id="${id}" checked>
+                <label class="form-check-label" for="${id}">
+                    <i class="bi bi-tag"></i> ${value}
+                </label>
+            </div>
+        `;
+        
+        list.appendChild(item);
+        input.value = '';
+    }
+}
+
+// Permettre d'ajouter avec la touche Entrée
+document.getElementById('custom_attr').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        addCustomAttribute();
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'financial:credit_score' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Score
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Historique du Score de Crédit</h1>
+        <p class="dashboard-subtitle">Évolution de votre score dans le temps</p>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            {% if credit_scores %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Score</th>
+                                <th>Tendance</th>
+                                <th>Mis à jour le</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for score in credit_scores %}
+                            <tr>
+                                <td>
+                                    <span class="badge {% if score.score >= 700 %}bg-success{% elif score.score >= 500 %}bg-warning{% else %}bg-danger{% endif %}">
+                                        {{ score.score }}/850
+                                    </span>
+                                </td>
+                                <td>{{ score.trend|default:"-" }}</td>
+                                <td>{{ score.updated_at|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'financial:credit_score_details' %}" class="btn btn-sm btn-primary">Détails</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> Aucun historique de score disponible
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

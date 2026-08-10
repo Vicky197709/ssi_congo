@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'financial:loan_detail' loan.id %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour aux Détails
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Remboursement de Crédit</h1>
+        <p class="dashboard-subtitle">{{ loan.purpose }}</p>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="card-title">Informations du Crédit</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Montant total</label>
+                            <div>{{ loan.amount }} USD</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Montant remboursé</label>
+                            <div>{{ loan.amount_repaid|default:0 }} USD</div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Reste à payer</label>
+                            <div class="fw-bold">{{ loan.amount|add:loan.amount_repaid|default:loan.amount }} USD</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Statut</label>
+                            <div>
+                                {% if loan.status == 'disbursed' %}
+                                    <span class="badge bg-primary">Décaissé</span>
+                                {% elif loan.status == 'repaid' %}
+                                    <span class="badge bg-success">Remboursé</span>
+                                {% else %}
+                                    <span class="badge bg-warning">{{ loan.status }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Enregistrer un Remboursement</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <label class="form-label">Montant du remboursement (USD)</label>
+                            <input type="number" name="amount" class="form-control" required min="0.01" step="0.01" placeholder="Ex: 100">
+                            <small class="form-text">Montant minimum: 0.01 USD</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-cash"></i> Enregistrer le Remboursement
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title">Guide de Remboursement</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="fw-bold">Mensualité estimée</h6>
+                        <div class="fs-5">{{ loan.amount|mul:loan.interest_rate|div:100|add:loan.amount|div:loan.duration_months|floatformat:2 }} USD</div>
+                    </div>
+                    <div class="alert alert-info small">
+                        <i class="bi bi-info-circle"></i> Les remboursements réguliers améliorent votre score de crédit
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
