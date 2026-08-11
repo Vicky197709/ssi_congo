@@ -10,8 +10,10 @@ from django.contrib import messages
 from django.views.decorators.http import require_http_methods
 from django.http import JsonResponse
 from django.db.models import Q
-from .models import DID, Schema, VerifiableCredential, SelectivePresentation, PresentationRequest, AuditLog
+from .models import DID, Schema, VerifiableCredential, SelectivePresentation, PresentationRequest, AuditLog, Notification
 from .services import DIDManager, SchemaManager, CredentialManager, PresentationManager
+from .services_extra.notifications import NotificationService
+from .services_extra.analytics import AnalyticsService
 from .crypto import SSICrypto
 from apps.accounts.permissions import require_holder, require_issuer, require_verifier, require_admin
 
@@ -1336,8 +1338,6 @@ def notifications(request):
     """
     Liste des notifications de l'utilisateur
     """
-    from .services.notifications import NotificationService
-    
     notifications = request.user.notifications.all()
     unread_count = NotificationService.get_unread_count(request.user)
     
@@ -1352,9 +1352,6 @@ def mark_notification_read(request, notification_id):
     """
     Marque une notification comme lue
     """
-    from .services.notifications import NotificationService
-    from django.http import JsonResponse
-    
     notification = get_object_or_404(
         Notification,
         id=notification_id,
@@ -1374,9 +1371,6 @@ def mark_all_notifications_read(request):
     """
     Marque toutes les notifications comme lues
     """
-    from .services.notifications import NotificationService
-    from django.http import JsonResponse
-    
     NotificationService.mark_all_as_read(request.user)
     
     return JsonResponse({
@@ -1390,8 +1384,6 @@ def delete_notification(request, notification_id):
     """
     Supprime une notification
     """
-    from django.http import JsonResponse
-    
     notification = get_object_or_404(
         Notification,
         id=notification_id,

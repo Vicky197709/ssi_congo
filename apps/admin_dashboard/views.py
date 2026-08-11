@@ -585,7 +585,7 @@ def analytics_dashboard(request):
     """
     Tableau de bord analytics
     """
-    from apps.ssi.services.analytics import AnalyticsService
+    from apps.ssi.services_extra.analytics import AnalyticsService
     
     # Récupérer toutes les statistiques
     user_stats = AnalyticsService.get_user_statistics()
