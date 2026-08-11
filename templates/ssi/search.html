@@ -2,6 +2,13 @@
 
 {% block content %}
 <div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="javascript:history.back()" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+
     <div class="dashboard-header">
         <h1 class="dashboard-title">Recherche</h1>
         <p class="dashboard-subtitle">Rechercher dans le système SSI</p>
@@ -11,13 +18,13 @@
         <div class="card-body">
             <form method="get">
                 <div class="input-group">
-                    <input type="text" name="q" class="form-control" placeholder="Rechercher..." value="{{ request.GET.q }}">
+                    <input type="text" name="q" class="form-control" placeholder="Rechercher..." value="{{ query }}">
                     <select name="type" class="form-select">
-                        <option value="all">Tout</option>
-                        <option value="credentials">Credentials</option>
-                        <option value="schemas">Schémas</option>
-                        <option value="presentations">Présentations</option>
-                        <option value="users">Utilisateurs</option>
+                        <option value="all" {% if type == 'all' %}selected{% endif %}>Tout</option>
+                        <option value="credentials" {% if type == 'credentials' %}selected{% endif %}>Credentials</option>
+                        <option value="schemas" {% if type == 'schemas' %}selected{% endif %}>Schémas</option>
+                        <option value="presentations" {% if type == 'presentations' %}selected{% endif %}>Présentations</option>
+                        <option value="users" {% if type == 'users' %}selected{% endif %}>Utilisateurs</option>
                     </select>
                     <button class="btn btn-primary" type="submit">
                         <i class="bi bi-search"></i> Rechercher
@@ -29,10 +36,50 @@
 
     <div class="card">
         <div class="card-header">
-            <h3 class="card-title">Résultats</h3>
+            <h3 class="card-title">Résultats {% if query %}pour "{{ query }}"{% endif %}</h3>
         </div>
         <div class="card-body">
-            <p>Aucun résultat pour "{{ request.GET.q }}"</p>
+            {% if query %}
+                {% if results %}
+                    <div class="list-group">
+                        {% for result in results %}
+                        <a href="{{ result.url }}" class="list-group-item list-group-item-action">
+                            <div class="d-flex w-100 justify-content-between">
+                                <h5 class="mb-1">
+                                    {% if result.type == 'credential' %}
+                                        <i class="bi bi-file-earmark-check text-success"></i> Credential
+                                    {% elif result.type == 'schema' %}
+                                        <i class="bi bi-diagram-3 text-info"></i> Schéma
+                                    {% elif result.type == 'user' %}
+                                        <i class="bi bi-person text-primary"></i> Utilisateur
+                                    {% elif result.type == 'presentation' %}
+                                        <i class="bi bi-share text-warning"></i> Présentation
+                                    {% endif %}
+                                    {{ result.name }}
+                                </h5>
+                                <small class="text-muted">{{ result.type|title }}</small>
+                            </div>
+                            {% if result.type == 'credential' %}
+                                <p class="mb-1 text-muted">ID: {{ result.id }}</p>
+                            {% elif result.type == 'user' %}
+                                <p class="mb-1 text-muted">ID: {{ result.id }}</p>
+                            {% endif %}
+                        </a>
+                        {% endfor %}
+                    </div>
+                    <p class="mt-3 text-muted">{{ results|length }} résultat(s) trouvé(s)</p>
+                {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-search" style="font-size: 3rem; color: var(--neutral-400);"></i>
+                        <p class="mt-3 text-muted">Aucun résultat pour "{{ query }}"</p>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-search" style="font-size: 3rem; color: var(--neutral-400);"></i>
+                    <p class="mt-3 text-muted">Entrez un terme de recherche pour commencer</p>
+                </div>
+            {% endif %}
         </div>
     </div>
 </div>

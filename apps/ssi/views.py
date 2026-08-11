@@ -978,16 +978,46 @@ def search(request):
             credentials = VerifiableCredential.objects.filter(
                 schema__name__icontains=query
             )[:20]
-            results.extend([{'type': 'credential', 'id': c.id, 'name': c.schema.name} for c in credentials])
+            for c in credentials:
+                results.append({
+                    'type': 'credential',
+                    'id': c.id,
+                    'name': c.schema.name,
+                    'url': f'/ssi/holder/credential/{c.id}/'
+                })
         
         if search_type in ['all', 'schemas']:
             schemas = Schema.objects.filter(name__icontains=query)[:20]
-            results.extend([{'type': 'schema', 'id': s.id, 'name': s.name} for s in schemas])
+            for s in schemas:
+                results.append({
+                    'type': 'schema',
+                    'id': s.id,
+                    'name': s.name,
+                    'url': f'/ssi/issuer/schema/{s.id}/'
+                })
+        
+        if search_type in ['all', 'presentations']:
+            presentations = SelectivePresentation.objects.filter(
+                id__icontains=query
+            )[:20]
+            for p in presentations:
+                results.append({
+                    'type': 'presentation',
+                    'id': p.id,
+                    'name': f'Présentation {p.id}',
+                    'url': f'/ssi/holder/presentation/{p.id}/'
+                })
         
         if search_type in ['all', 'users']:
             from apps.accounts.models import CustomUser
             users = CustomUser.objects.filter(username__icontains=query)[:20]
-            results.extend([{'type': 'user', 'id': u.id, 'name': u.username} for u in users])
+            for u in users:
+                results.append({
+                    'type': 'user',
+                    'id': u.id,
+                    'name': u.username,
+                    'url': f'/admin_dashboard/users/{u.id}/'
+                })
     
     return render(request, 'ssi/search.html', {'results': results, 'query': query, 'type': search_type})
 
