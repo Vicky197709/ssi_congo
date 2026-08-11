@@ -18,6 +18,9 @@ class AdminService:
     def get_system_stats() -> dict:
         """Récupère les statistiques système actuelles"""
         from apps.ssi.models import Schema
+        from django.db.models import Count
+        from django.utils import timezone
+        from datetime import timedelta
         
         stats = {
             'total_users': CustomUser.objects.count(),
@@ -29,6 +32,14 @@ class AdminService:
             'total_presentations': SelectivePresentation.objects.count(),
             'total_schemas': Schema.objects.count(),
         }
+        
+        # Évolution des credentials sur les 7 derniers jours
+        credential_evolution = []
+        for i in range(7, 0, -1):
+            date = timezone.now() - timedelta(days=i)
+            count = VerifiableCredential.objects.filter(issued_at__date=date.date()).count()
+            credential_evolution.append(count)
+        stats['credential_evolution'] = credential_evolution
         
         # Enregistrer les stats (seulement les champs qui existent dans le modèle)
         SystemStats.objects.create(
