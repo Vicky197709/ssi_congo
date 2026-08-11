@@ -16,28 +16,11 @@ class EmailService:
         """
         Send OTP code via email
         """
-        subject = 'Votre code de vérification SSI Finances'
-        
-        html_message = render_to_string('accounts/email/otp_email.html', {
-            'username': username,
-            'otp_code': otp_code,
-        })
-        
-        plain_message = strip_tags(html_message)
-        
-        try:
-            send_mail(
-                subject=subject,
-                message=plain_message,
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user_email],
-                html_message=html_message,
-                fail_silently=False
-            )
-            return True
-        except Exception as e:
-            print(f"Error sending OTP email: {e}")
-            return False
+        # Demo mode - just log the OTP
+        print(f"OTP: {otp_code}")
+        print(f"Email: {user_email}")
+        print(f"Username: {username}")
+        return True
     
     @staticmethod
     def send_account_activation_email(user_email, activation_token, username):

@@ -29,4 +29,5 @@ urlpatterns = [
     path('settings/notifications/', views.notification_settings, name='notification_settings'),
     path('logs/', views.system_logs, name='system_logs'),
     path('logs/clear/', views.clear_logs, name='clear_logs'),
+    path('analytics/', views.analytics_dashboard, name='analytics'),
 ]

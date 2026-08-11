@@ -9,7 +9,6 @@ app_name = 'ssi'
 urlpatterns = [
     # Holder URLs (6 cas)
     path('holder/', views.holder_dashboard, name='holder_dashboard'),
-    path('holder/create-did/', views.create_did, name='create_did'),
     path('holder/unlock-wallet/', views.unlock_wallet, name='unlock_wallet'),
     path('holder/wallet/', views.wallet, name='wallet'),
     path('holder/credential/<uuid:credential_id>/', views.credential_detail, name='credential_detail'),
@@ -41,6 +40,7 @@ urlpatterns = [
     path('verifier/history/', views.verification_history, name='verification_history'),
     
     # DID Management URLs
+    path('did/create-did/', views.create_did, name='create_did'),
     path('did/my-did/', views.my_did, name='my_did'),
     path('did/qrcode/', views.generate_qrcode, name='generate_qrcode'),
     path('did/verify/', views.verify_did, name='verify_did'),
@@ -85,6 +85,7 @@ urlpatterns = [
     path('presentations/<uuid:presentation_id>/verify/', views.presentation_verify, name='presentation_verify'),
     path('presentations/<uuid:presentation_id>/delete/', views.presentation_delete, name='presentation_delete'),
     path('presentations/<uuid:presentation_id>/update/', views.presentation_update, name='presentation_update'),
+    path('presentations/verify-status/', views.presentation_verify_status, name='presentation_verify_status'),
     
     # API endpoints
     path('api/resolve/<str:did_value>/', views.api_resolve_did, name='api_resolve_did'),
@@ -102,5 +103,10 @@ urlpatterns = [
     path('contact/', views.contact, name='contact'),
     path('privacy/', views.privacy, name='privacy'),
     path('terms/', views.terms, name='terms'),
+    
+    # Notifications
     path('notifications/', views.notifications, name='notifications'),
+    path('notifications/<uuid:notification_id>/read/', views.mark_notification_read, name='mark_notification_read'),
+    path('notifications/mark-all-read/', views.mark_all_notifications_read, name='mark_all_notifications_read'),
+    path('notifications/<uuid:notification_id>/delete/', views.delete_notification, name='delete_notification'),
 ]

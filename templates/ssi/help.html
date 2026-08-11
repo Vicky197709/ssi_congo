@@ -2,6 +2,13 @@
 
 {% block content %}
 <div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="javascript:history.back()" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+
     <div class="dashboard-header">
         <h1 class="dashboard-title">Aide</h1>
         <p class="dashboard-subtitle">Documentation et support</p>
@@ -14,7 +21,7 @@
                     <i class="bi bi-book" style="font-size: 3rem; color: var(--primary-400);"></i>
                     <h4 class="mt-3">Guide Utilisateur</h4>
                     <p class="text-muted">Guide complet pour les utilisateurs</p>
-                    <a href="#" class="btn btn-primary">Lire</a>
+                    <a href="#guide" class="btn btn-primary" data-bs-toggle="collapse">Lire</a>
                 </div>
             </div>
         </div>
@@ -24,7 +31,7 @@
                     <i class="bi bi-shield-check" style="font-size: 3rem; color: var(--success-400);"></i>
                     <h4 class="mt-3">Sécurité</h4>
                     <p class="text-muted">Conseils de sécurité</p>
-                    <a href="#" class="btn btn-success">Lire</a>
+                    <a href="#security" class="btn btn-success" data-bs-toggle="collapse">Lire</a>
                 </div>
             </div>
         </div>
@@ -34,9 +41,141 @@
                     <i class="bi bi-question-circle" style="font-size: 3rem; color: var(--warning-400);"></i>
                     <h4 class="mt-3">FAQ</h4>
                     <p class="text-muted">Questions fréquentes</p>
-                    <a href="#" class="btn btn-warning">Lire</a>
+                    <a href="#faq" class="btn btn-warning" data-bs-toggle="collapse">Lire</a>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Guide Utilisateur -->
+    <div class="card mt-4 collapse" id="guide">
+        <div class="card-header">
+            <h3 class="card-title">Guide Utilisateur</h3>
+        </div>
+        <div class="card-body">
+            <h5>Création de Compte</h5>
+            <p>Pour créer un compte, allez sur la page d'inscription et entrez votre numéro de téléphone. Vous recevrez un code OTP par SMS (affiché dans le terminal en développement).</p>
+            
+            <h5>Création de DID</h5>
+            <p>Après la connexion, cliquez sur "Créer mon DID". Entrez une passphrase d'au moins 12 caractères. Cette passphrase servira à déverrouiller votre portefeuille SSI.</p>
+            
+            <h5>Émission de Credentials (Issuer)</h5>
+            <p>En tant qu'Issuer, vous pouvez créer des schémas de credentials et les émettre aux Holders. Les credentials sont signés avec votre clé privée DID.</p>
+            
+            <h5>Présentation de Credentials (Holder)</h5>
+            <p>En tant que Holder, vous pouvez présenter vos credentials aux Verifiers. Vous pouvez choisir quels attributs révéler grâce à la divulgation sélective SD-JWT.</p>
+            
+            <h5>Vérification de Credentials (Verifier)</h5>
+            <p>En tant que Verifier, vous pouvez demander des présentations aux Holders et vérifier la validité des credentials (signature, expiration, révocation).</p>
+        </div>
+    </div>
+
+    <!-- Sécurité -->
+    <div class="card mt-4 collapse" id="security">
+        <div class="card-header">
+            <h3 class="card-title">Conseils de Sécurité</h3>
+        </div>
+        <div class="card-body">
+            <h5>Passphrase</h5>
+            <p>Conservez votre passphrase de portefeuille en lieu sûr. Elle ne sera jamais stockée en base de données. Si vous la perdez, vous ne pourrez plus accéder à votre portefeuille.</p>
+            
+            <h5>OTP</h5>
+            <p>Le code OTP est utilisé uniquement pour l'authentification applicative. Ne le partagez jamais avec personne.</p>
+            
+            <h5>Clés Privées</h5>
+            <p>Vos clés privées sont chiffrées avec AES-256-GCM. Elles ne sont jamais exposées en clair.</p>
+            
+            <h5>Session</h5>
+            <p>Votre session expire automatiquement après 30 minutes d'inactivité pour des raisons de sécurité.</p>
+            
+            <h5>HTTPS</h5>
+            <p>En production, utilisez toujours HTTPS pour chiffrer toutes les communications.</p>
+        </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="card mt-4 collapse" id="faq">
+        <div class="card-header">
+            <h3 class="card-title">Questions Fréquentes</h3>
+        </div>
+        <div class="card-body">
+            <div class="accordion" id="faqAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq1">
+                            Qu'est-ce qu'un DID ?
+                        </button>
+                    </h2>
+                    <div id="faq1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            Un DID (Decentralized Identifier) est un identifiant décentralisé conforme au standard W3C DID Core. Il est généré à partir de votre clé publique et vous permet de prouver votre identité sans dépendre d'une autorité centrale.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq2">
+                            Qu'est-ce qu'un Verifiable Credential ?
+                        </button>
+                    </h2>
+                    <div id="faq2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            Un Verifiable Credential est un certificat numérique conforme au standard W3C Verifiable Credentials. Il contient des informations sur vous (nom, date de naissance, etc.) émises par une autorité de confiance (Issuer) et signées numériquement.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq3">
+                            Qu'est-ce que la divulgation sélective ?
+                        </button>
+                    </h2>
+                    <div id="faq3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            La divulgation sélective (SD-JWT) vous permet de choisir quels attributs révéler lors de la présentation d'un credential. Par exemple, vous pouvez prouver que vous êtes majeur sans révéler votre date de naissance exacte.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq4">
+                            Comment récupérer ma passphrase perdue ?
+                        </button>
+                    </h2>
+                    <div id="faq4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            Malheureusement, il est impossible de récupérer une passphrase perdue car elle n'est jamais stockée en base de données. Vous devrez créer un nouveau DID. Nous recommandons fortement de conserver votre passphrase en lieu sûr.
+                        </div>
+                    </div>
+                </div>
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq5">
+                            Qu'est-ce qu'un Trust Anchor ?
+                        </button>
+                    </h2>
+                    <div id="faq5" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body">
+                            Un Trust Anchor est une autorité de confiance (Issuer ou Verifier) validée par l'administrateur du système. Les Trust Anchors sont reconnus comme émetteurs de credentials fiables et vérificateurs de confiance.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contact -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h3 class="card-title">Contact</h3>
+        </div>
+        <div class="card-body">
+            <p>Pour toute question ou problème, vous pouvez :</p>
+            <ul>
+                <li>Consulter la documentation technique dans le README.md</li>
+                <li>Contacter l'administrateur du système</li>
+                <li>Créer une issue dans le repository GitHub</li>
+            </ul>
         </div>
     </div>
 </div>

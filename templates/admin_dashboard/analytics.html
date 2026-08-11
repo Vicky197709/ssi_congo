@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'admin_dashboard:dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Dashboard
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Tableau de Bord Analytics</h1>
+        <p class="dashboard-subtitle">Statistiques et tendances d'utilisation</p>
+    </div>
+
+    <!-- User Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="card-title">{{ user_stats.total }}</h3>
+                    <p class="card-text text-muted">Total Utilisateurs</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <h3 class="card-title">{{ user_stats.active }}</h3>
+                    <p class="card-text">Utilisateurs Actifs</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-info text-white">
+                <div class="card-body">
+                    <h3 class="card-title">{{ user_stats.new_users_today }}</h3>
+                    <p class="card-text">Nouveaux Aujourd'hui</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-warning text-white">
+                <div class="card-body">
+                    <h3 class="card-title">{{ user_stats.trust_anchors }}</h3>
+                    <p class="card-text">Trust Anchors</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- User Type Distribution -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">Distribution par Type d'Utilisateur</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="list-group">
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Holders
+                            <span class="badge bg-primary rounded-pill">{{ user_stats.by_type.holder|default:0 }}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Issuers
+                            <span class="badge bg-success rounded-pill">{{ user_stats.by_type.issuer|default:0 }}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Verifiers
+                            <span class="badge bg-info rounded-pill">{{ user_stats.by_type.verifier|default:0 }}</span>
+                        </div>
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            Admins
+                            <span class="badge bg-danger rounded-pill">{{ user_stats.by_type.admin|default:0 }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Credential Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="card-title">{{ credential_stats.total }}</h3>
+                    <p class="card-text text-muted">Total Credentials</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <h3 class="card-title">{{ credential_stats.active }}</h3>
+                    <p class="card-text">Credentials Actifs</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-danger text-white">
+                <div class="card-body">
+                    <h3 class="card-title">{{ credential_stats.revoked }}</h3>
+                    <p class="card-text">Credentials Révoqués</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-center bg-warning text-white">
+                <div class="card-body">
+                    <h3 class="card-title">{{ credential_stats.credentials_issued_week }}</h3>
+                    <p class="card-text">Émis cette semaine</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DID Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="card-title">{{ did_stats.total }}</h3>
+                    <p class="card-text text-muted">Total DIDs</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <h3 class="card-title">{{ did_stats.active }}</h3>
+                    <p class="card-text">DIDs Actifs</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center bg-info text-white">
+                <div class="card-body">
+                    <h3 class="card-title">{{ did_stats.dids_created_week }}</h3>
+                    <p class="card-text">Créés cette semaine</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Presentation Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3 class="card-title">{{ presentation_stats.total }}</h3>
+                    <p class="card-text text-muted">Total Présentations</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center bg-success text-white">
+                <div class="card-body">
+                    <h3 class="card-title">{{ presentation_stats.valid }}</h3>
+                    <p class="card-text">Présentations Validées</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center bg-info text-white">
+                <div class="card-body">
+                    <h3 class="card-title">{{ presentation_stats.presentations_week }}</h3>
+                    <p class="card-text">Cette semaine</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Security Alerts -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title mb-0">Alertes de Sécurité Récentes</h3>
+            <span class="badge bg-danger">{{ security_alerts.suspicious_actions }} actions suspectes</span>
+        </div>
+        <div class="card-body">
+            {% if security_alerts.recent_logs %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Utilisateur</th>
+                                <th>Action</th>
+                                <th>Détails</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in security_alerts.recent_logs %}
+                            <tr>
+                                <td>{{ log.user.username }}</td>
+                                <td>{{ log.action }}</td>
+                                <td>{{ log.details }}</td>
+                                <td>{{ log.timestamp|date:"d/m/Y H:i" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <p class="text-muted">Aucune alerte récente</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Usage Trends -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Tendances d'Utilisation (30 jours)</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <h5>Nouveaux Utilisateurs</h5>
+                    <ul class="list-group">
+                        {% for item in usage_trends.new_users|slice:":5" %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ item.date }}
+                            <span class="badge bg-primary rounded-pill">{{ item.count }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-muted">Aucune donnée</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Credentials Émis</h5>
+                    <ul class="list-group">
+                        {% for item in usage_trends.credentials_issued|slice:":5" %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ item.date }}
+                            <span class="badge bg-success rounded-pill">{{ item.count }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-muted">Aucune donnée</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                <div class="col-md-4">
+                    <h5>Présentations</h5>
+                    <ul class="list-group">
+                        {% for item in usage_trends.presentations|slice:":5" %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ item.date }}
+                            <span class="badge bg-info rounded-pill">{{ item.count }}</span>
+                        </li>
+                        {% empty %}
+                        <li class="list-group-item text-muted">Aucune donnée</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

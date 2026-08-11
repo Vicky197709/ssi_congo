@@ -44,6 +44,8 @@ def manage_users(request):
     Cas d'utilisation 1: Admin - Gérer les utilisateurs
     """
     users = CustomUser.objects.all().order_by('-date_joined')
+    today = timezone.now().date()
+    new_users_today = users.filter(date_joined__gte=today).count()
     
     if request.method == 'POST':
         action = request.POST.get('action')
@@ -116,7 +118,11 @@ def manage_users(request):
         
         return redirect('admin_dashboard:manage_users')
     
-    return render(request, 'admin_dashboard/users.html', {'users': users})
+    return render(request, 'admin_dashboard/users.html', {
+        'users': users,
+        'new_users_today': new_users_today,
+        'today': today
+    })
 
 
 @login_required
@@ -229,6 +235,9 @@ def security_alerts(request):
     Gérer les alertes de sécurité
     """
     alerts = AdminService.get_security_alerts()
+    open_alerts = alerts.filter(status='open').count()
+    resolved_alerts = alerts.filter(status='resolved').count()
+    closed_alerts = alerts.filter(status='closed').count()
     
     if request.method == 'POST':
         action = request.POST.get('action')
@@ -255,7 +264,10 @@ def security_alerts(request):
         return redirect('admin_dashboard:security_alerts')
     
     return render(request, 'admin_dashboard/security_alerts.html', {
-        'alerts': alerts
+        'alerts': alerts,
+        'open_alerts': open_alerts,
+        'resolved_alerts': resolved_alerts,
+        'closed_alerts': closed_alerts
     })
 
 
@@ -565,5 +577,29 @@ def clear_logs(request):
         
         messages.success(request, f'{deleted_count} logs supprimés')
         return redirect('admin_dashboard:system_logs')
+
+
+@login_required
+@require_admin
+def analytics_dashboard(request):
+    """
+    Tableau de bord analytics
+    """
+    from apps.ssi.services.analytics import AnalyticsService
     
-    return render(request, 'admin_dashboard/clear_logs.html')
+    # Récupérer toutes les statistiques
+    user_stats = AnalyticsService.get_user_statistics()
+    credential_stats = AnalyticsService.get_credential_statistics()
+    did_stats = AnalyticsService.get_did_statistics()
+    presentation_stats = AnalyticsService.get_presentation_statistics()
+    usage_trends = AnalyticsService.get_usage_trends(days=30)
+    security_alerts = AnalyticsService.get_security_alerts()
+    
+    return render(request, 'admin_dashboard/analytics.html', {
+        'user_stats': user_stats,
+        'credential_stats': credential_stats,
+        'did_stats': did_stats,
+        'presentation_stats': presentation_stats,
+        'usage_trends': usage_trends,
+        'security_alerts': security_alerts
+    })

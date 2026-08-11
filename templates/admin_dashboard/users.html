@@ -37,7 +37,7 @@
             <div class="stat-icon info">
                 <i class="bi bi-person-plus"></i>
             </div>
-            <div class="stat-value">{{ users.filter(date_joined__gte=today).count }}</div>
+            <div class="stat-value">{{ new_users_today }}</div>
             <div class="stat-label">Nouveaux</div>
             <div class="stat-sublabel">Aujourd'hui</div>
         </div>

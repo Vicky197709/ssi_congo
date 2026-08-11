@@ -40,28 +40,38 @@
                         <strong>Important:</strong> La passphrase servira à déverrouiller votre portefeuille SSI. 
                         Elle ne sera jamais stockée en base de données. Conservez-la précieusement!
                     </div>
-                    <form method="post">
+                    <form method="post" id="create-did-form" novalidate>
                         {% csrf_token %}
-                        <div class="form-group">
+                        <div class="form-group mb-3">
                             <label for="passphrase" class="form-label">
                                 <i class="bi bi-key"></i> Passphrase (min. 12 caractères)
                             </label>
-                            <input type="password" name="passphrase" class="form-control" required minlength="12" placeholder="••••••••••••">
+                            <input type="password" name="passphrase" class="form-control" id="passphrase" required minlength="12" placeholder="••••••••••••">
+                            <div class="invalid-feedback">
+                                La passphrase doit faire au moins 12 caractères
+                            </div>
+                            <div class="form-text" id="passphrase-strength"></div>
                         </div>
-                        <div class="form-group">
+                        <div class="form-group mb-3">
                             <label for="passphrase_confirm" class="form-label">
                                 <i class="bi bi-key"></i> Confirmer la passphrase
                             </label>
-                            <input type="password" name="passphrase_confirm" class="form-control" required minlength="12" placeholder="••••••••••••">
+                            <input type="password" name="passphrase_confirm" class="form-control" id="passphrase_confirm" required minlength="12" placeholder="••••••••••••">
+                            <div class="invalid-feedback">
+                                Les passphrases ne correspondent pas
+                            </div>
                         </div>
-                        <div class="form-group">
+                        <div class="form-group mb-3">
                             <label for="service_endpoint" class="form-label">
                                 <i class="bi bi-link-45deg"></i> Service Endpoint (optionnel)
                             </label>
-                            <input type="url" name="service_endpoint" class="form-control" placeholder="https://...">
+                            <input type="url" name="service_endpoint" class="form-control" id="service_endpoint" placeholder="https://...">
+                            <div class="invalid-feedback">
+                                URL invalide
+                            </div>
                             <small class="form-text">URL de votre service de résolution DID</small>
                         </div>
-                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                        <button type="submit" class="btn btn-primary btn-lg w-100" id="submit-btn" disabled>
                             <i class="bi bi-shield-check"></i> Créer mon DID
                         </button>
                     </form>
@@ -70,4 +80,77 @@
         </div>
     </div>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('create-did-form');
+    const passphrase = document.getElementById('passphrase');
+    const passphraseConfirm = document.getElementById('passphrase_confirm');
+    const serviceEndpoint = document.getElementById('service_endpoint');
+    const submitBtn = document.getElementById('submit-btn');
+    const strengthIndicator = document.getElementById('passphrase-strength');
+
+    function checkFormValidity() {
+        let isValid = true;
+
+        // Check passphrase length
+        if (passphrase.value.length < 12) {
+            passphrase.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            passphrase.classList.remove('is-invalid');
+        }
+
+        // Check passphrase match
+        if (passphrase.value !== passphraseConfirm.value || passphraseConfirm.value.length < 12) {
+            passphraseConfirm.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            passphraseConfirm.classList.remove('is-invalid');
+        }
+
+        // Check service endpoint format (if provided)
+        if (serviceEndpoint.value && !isValidURL(serviceEndpoint.value)) {
+            serviceEndpoint.classList.add('is-invalid');
+            isValid = false;
+        } else {
+            serviceEndpoint.classList.remove('is-invalid');
+        }
+
+        submitBtn.disabled = !isValid;
+    }
+
+    function isValidURL(string) {
+        try {
+            new URL(string);
+            return true;
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function checkPasswordStrength(password) {
+        let strength = 0;
+        if (password.length >= 12) strength += 1;
+        if (password.length >= 16) strength += 1;
+        if (/[A-Z]/.test(password)) strength += 1;
+        if (/[a-z]/.test(password)) strength += 1;
+        if (/[0-9]/.test(password)) strength += 1;
+        if (/[^A-Za-z0-9]/.test(password)) strength += 1;
+
+        const levels = ['Très faible', 'Faible', 'Moyen', 'Fort', 'Très fort', 'Excellent'];
+        const colors = ['#dc3545', '#dc3545', '#ffc107', '#ffc107', '#198754', '#198754'];
+        
+        strengthIndicator.innerHTML = `<span style="color: ${colors[strength]}">${levels[strength] || 'Très faible'}</span>`;
+    }
+
+    passphrase.addEventListener('input', function() {
+        checkFormValidity();
+        checkPasswordStrength(this.value);
+    });
+
+    passphraseConfirm.addEventListener('input', checkFormValidity);
+    serviceEndpoint.addEventListener('input', checkFormValidity);
+});
+</script>
 {% endblock %}

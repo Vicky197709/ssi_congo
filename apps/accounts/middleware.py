@@ -74,22 +74,18 @@ class RBACMiddleware:
         if not request.user.is_authenticated:
             return self.get_response(request)
         
-        # Définir les restrictions par rôle
+        # Définir les restrictions par rôle (seulement les préfixes bloqués)
         role_restrictions = {
             'holder': {
-                'allowed_prefixes': ['/ssi/holder/', '/financial/', '/accounts/profile/', '/help/'],
                 'blocked_prefixes': ['/ssi/issuer/', '/ssi/verifier/', '/admin_dashboard/'],
             },
             'issuer': {
-                'allowed_prefixes': ['/ssi/issuer/', '/accounts/profile/', '/help/'],
                 'blocked_prefixes': ['/ssi/holder/', '/ssi/verifier/', '/admin_dashboard/', '/financial/'],
             },
             'verifier': {
-                'allowed_prefixes': ['/ssi/verifier/', '/accounts/profile/', '/help/'],
                 'blocked_prefixes': ['/ssi/holder/', '/ssi/issuer/', '/admin_dashboard/', '/financial/'],
             },
             'admin': {
-                'allowed_prefixes': ['/admin_dashboard/', '/accounts/profile/', '/admin/', '/help/'],
                 'blocked_prefixes': ['/ssi/holder/', '/ssi/issuer/', '/ssi/verifier/', '/financial/'],
             },
         }

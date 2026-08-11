@@ -103,51 +103,7 @@
     </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
 <script>
-function generateQRCode() {
-    const container = document.getElementById('qrcode-container');
-    container.innerHTML = '';
-    
-    const didValue = '{{ did.did }}';
-    
-    // Afficher un message de chargement
-    container.innerHTML = '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Chargement...</span></div>';
-    
-    QRCode.toCanvas(didValue, { 
-        width: 200,
-        margin: 2,
-        color: {
-            dark: '#0066cc',
-            light: '#ffffff'
-        }
-    }, function(error, canvas) {
-        if (error) {
-            console.error(error);
-            container.innerHTML = '<div class="alert alert-danger">Erreur lors de la génération du QR code</div>';
-            return;
-        }
-        container.innerHTML = '';
-        canvas.style.border = '1px solid #ddd';
-        canvas.style.borderRadius = '8px';
-        canvas.style.padding = '10px';
-        canvas.style.backgroundColor = '#ffffff';
-        container.appendChild(canvas);
-        
-        // Ajouter un bouton pour télécharger le QR code
-        const downloadBtn = document.createElement('button');
-        downloadBtn.className = 'btn btn-sm btn-outline-primary mt-2';
-        downloadBtn.innerHTML = '<i class="bi bi-download"></i> Télécharger QR Code';
-        downloadBtn.onclick = function() {
-            const link = document.createElement('a');
-            link.download = `qrcode_did_${didValue.split(':').slice(-1)[0]}.png`;
-            link.href = canvas.toDataURL();
-            link.click();
-        };
-        container.appendChild(downloadBtn);
-    });
-}
-
 function downloadKey() {
     const publicKey = `{{ did.public_key }}`;
     const did = '{{ did.did }}';
@@ -164,10 +120,5 @@ function downloadKey() {
     document.body.removeChild(a);
     window.URL.revokeObjectURL(url);
 }
-
-// Générer le QR code automatiquement au chargement de la page
-document.addEventListener('DOMContentLoaded', function() {
-    generateQRCode();
-});
 </script>
 {% endblock %}

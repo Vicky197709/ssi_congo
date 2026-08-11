@@ -21,7 +21,7 @@
             <div class="stat-icon warning">
                 <i class="bi bi-exclamation-circle"></i>
             </div>
-            <div class="stat-value">{{ alerts.filter(status='open').count }}</div>
+            <div class="stat-value">{{ open_alerts }}</div>
             <div class="stat-label">Ouvertes</div>
             <div class="stat-sublabel">En attente</div>
         </div>
@@ -29,7 +29,7 @@
             <div class="stat-icon success">
                 <i class="bi bi-check-circle"></i>
             </div>
-            <div class="stat-value">{{ alerts.filter(status='resolved').count }}</div>
+            <div class="stat-value">{{ resolved_alerts }}</div>
             <div class="stat-label">Résolues</div>
             <div class="stat-sublabel">Traitées</div>
         </div>
@@ -37,7 +37,7 @@
             <div class="stat-icon secondary">
                 <i class="bi bi-archive"></i>
             </div>
-            <div class="stat-value">{{ alerts.filter(status='closed').count }}</div>
+            <div class="stat-value">{{ closed_alerts }}</div>
             <div class="stat-label">Fermées</div>
             <div class="stat-sublabel">Archivées</div>
         </div>

@@ -307,3 +307,81 @@ class AuditLog(models.Model):
     
     def __str__(self):
         return f"{self.action} by {self.user} at {self.timestamp}"
+
+
+class Notification(models.Model):
+    """Notification push pour les utilisateurs"""
+    NOTIFICATION_TYPES = [
+        ('credential', 'Nouveau Credential'),
+        ('revocation', 'Révocation'),
+        ('expiration', 'Expiration'),
+        ('presentation', 'Présentation'),
+        ('system', 'Système'),
+        ('security', 'Sécurité'),
+    ]
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey('accounts.CustomUser', on_delete=models.CASCADE, related_name='notifications')
+    title = models.CharField(max_length=255)
+    message = models.TextField()
+    notification_type = models.CharField(max_length=50, choices=NOTIFICATION_TYPES, default='system')
+    
+    # Relation optionnelle avec un credential
+    related_credential = models.ForeignKey(
+        'VerifiableCredential',
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='notifications'
+    )
+    
+    # Statut
+    is_read = models.BooleanField(default=False)
+    read_at = models.DateTimeField(null=True, blank=True)
+    
+    # Métadonnées
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    action_url = models.CharField(max_length=255, blank=True, help_text="URL vers laquelle rediriger l'utilisateur")
+    
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = 'Notification'
+        verbose_name_plural = 'Notifications'
+    
+    def mark_as_read(self):
+        """Marque la notification comme lue"""
+        self.is_read = True
+        self.read_at = timezone.now()
+        self.save()
+    
+    def __str__(self):
+        return f"{self.title} - {self.user.username}"
+
+
+class AnalyticsMetric(models.Model):
+    """Métrique analytics pour le tableau de bord admin"""
+    METRIC_TYPES = [
+        ('count', 'Comptage'),
+        ('percentage', 'Pourcentage'),
+        ('average', 'Moyenne'),
+        ('sum', 'Somme'),
+    ]
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    metric_name = models.CharField(max_length=100, db_index=True)
+    metric_value = models.FloatField()
+    metric_type = models.CharField(max_length=50, choices=METRIC_TYPES, default='count')
+    dimension = models.CharField(max_length=50, blank=True, help_text="Pour filtrer (ex: user_type)")
+    recorded_at = models.DateTimeField(auto_now_add=True, db_index=True)
+    
+    class Meta:
+        ordering = ['-recorded_at']
+        verbose_name = 'Métrique Analytics'
+        verbose_name_plural = 'Métriques Analytics'
+        indexes = [
+            models.Index(fields=['metric_name', '-recorded_at']),
+            models.Index(fields=['dimension', '-recorded_at']),
+        ]
+    
+    def __str__(self):
+        return f"{self.metric_name}: {self.metric_value} ({self.recorded_at})"

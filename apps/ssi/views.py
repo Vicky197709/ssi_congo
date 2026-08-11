@@ -58,7 +58,8 @@ def create_did(request):
     Création d'un DID avec passphrase dédiée
     Accessible aux holders, issuers et verifiers
     """
-    if hasattr(request.user, 'did'):
+    try:
+        did = request.user.did
         messages.warning(request, 'Vous avez déjà un DID')
         if request.user.user_type == 'holder':
             return redirect('ssi:holder_dashboard')
@@ -68,6 +69,8 @@ def create_did(request):
             return redirect('ssi:verifier_dashboard')
         else:
             return redirect('home')
+    except DID.DoesNotExist:
+        pass  # L'utilisateur n'a pas encore de DID, continuer
     
     if request.method == 'POST':
         passphrase = request.POST.get('passphrase')
@@ -1287,3 +1290,86 @@ def presentation_update(request, presentation_id):
         # Logique de mise à jour
         pass
     return render(request, 'ssi/presentation_update.html')
+
+@login_required
+def presentation_verify_status(request):
+    """
+    Statut de vérification des présentations
+    """
+    return render(request, 'ssi/presentation_verify_status.html')
+
+
+# ==================== Notifications ====================
+
+@login_required
+def notifications(request):
+    """
+    Liste des notifications de l'utilisateur
+    """
+    from .services.notifications import NotificationService
+    
+    notifications = request.user.notifications.all()
+    unread_count = NotificationService.get_unread_count(request.user)
+    
+    return render(request, 'ssi/notifications.html', {
+        'notifications': notifications,
+        'unread_count': unread_count
+    })
+
+
+@login_required
+def mark_notification_read(request, notification_id):
+    """
+    Marque une notification comme lue
+    """
+    from .services.notifications import NotificationService
+    from django.http import JsonResponse
+    
+    notification = get_object_or_404(
+        Notification,
+        id=notification_id,
+        user=request.user
+    )
+    
+    notification.mark_as_read()
+    
+    return JsonResponse({
+        'success': True,
+        'unread_count': NotificationService.get_unread_count(request.user)
+    })
+
+
+@login_required
+def mark_all_notifications_read(request):
+    """
+    Marque toutes les notifications comme lues
+    """
+    from .services.notifications import NotificationService
+    from django.http import JsonResponse
+    
+    NotificationService.mark_all_as_read(request.user)
+    
+    return JsonResponse({
+        'success': True,
+        'unread_count': 0
+    })
+
+
+@login_required
+def delete_notification(request, notification_id):
+    """
+    Supprime une notification
+    """
+    from django.http import JsonResponse
+    
+    notification = get_object_or_404(
+        Notification,
+        id=notification_id,
+        user=request.user
+    )
+    
+    notification.delete()
+    
+    return JsonResponse({
+        'success': True
+    })

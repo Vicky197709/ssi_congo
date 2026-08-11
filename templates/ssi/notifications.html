@@ -2,40 +2,195 @@
 
 {% block content %}
 <div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="javascript:history.back()" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+
     <div class="dashboard-header">
         <h1 class="dashboard-title">Notifications</h1>
         <p class="dashboard-subtitle">Vos notifications et alertes</p>
     </div>
 
     <div class="card">
-        <div class="card-header">
-            <h3 class="card-title">Notifications récentes</h3>
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title mb-0">Notifications récentes</h3>
+            <div>
+                {% if unread_count > 0 %}
+                    <span class="badge bg-primary">{{ unread_count }} non lue(s)</span>
+                    <button onclick="markAllAsRead()" class="btn btn-sm btn-outline-primary ms-2">
+                        <i class="bi bi-check-all"></i> Tout marquer comme lu
+                    </button>
+                {% endif %}
+            </div>
         </div>
         <div class="card-body">
-            <div class="list-group">
-                <div class="list-group-item">
-                    <div class="d-flex w-100 justify-content-between">
-                        <h5 class="mb-1">Nouveau credential reçu</h5>
-                        <small>Il y a 2 heures</small>
+            {% if notifications %}
+                <div class="list-group" id="notifications-list">
+                    {% for notification in notifications %}
+                    <div class="list-group-item {% if not notification.is_read %}list-group-item-primary{% endif %}" 
+                         data-notification-id="{{ notification.id }}">
+                        <div class="d-flex w-100 justify-content-between align-items-start">
+                            <div class="flex-grow-1">
+                                <h5 class="mb-1">
+                                    {% if notification.notification_type == 'credential' %}
+                                        <i class="bi bi-file-earmark-check text-success"></i>
+                                    {% elif notification.notification_type == 'revocation' %}
+                                        <i class="bi bi-exclamation-triangle text-danger"></i>
+                                    {% elif notification.notification_type == 'expiration' %}
+                                        <i class="bi bi-clock text-warning"></i>
+                                    {% elif notification.notification_type == 'presentation' %}
+                                        <i class="bi bi-share text-info"></i>
+                                    {% elif notification.notification_type == 'security' %}
+                                        <i class="bi bi-shield-lock text-danger"></i>
+                                    {% else %}
+                                        <i class="bi bi-info-circle text-secondary"></i>
+                                    {% endif %}
+                                    {{ notification.title }}
+                                </h5>
+                                <p class="mb-1">{{ notification.message }}</p>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock"></i> {{ notification.created_at|timesince }} ago
+                                </small>
+                            </div>
+                            <div class="ms-3">
+                                {% if notification.action_url %}
+                                <a href="{{ notification.action_url }}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-arrow-right"></i> Voir
+                                </a>
+                                {% endif %}
+                                <button onclick="markAsRead('{{ notification.id }}')" 
+                                        class="btn btn-sm btn-outline-secondary ms-1"
+                                        {% if notification.is_read %}disabled{% endif %}>
+                                    <i class="bi bi-check"></i>
+                                </button>
+                                <button onclick="deleteNotification('{{ notification.id }}')" 
+                                        class="btn btn-sm btn-outline-danger ms-1">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
                     </div>
-                    <p class="mb-1">Vous avez reçu un nouveau credential d'identité.</p>
+                    {% endfor %}
                 </div>
-                <div class="list-group-item">
-                    <div class="d-flex w-100 justify-content-between">
-                        <h5 class="mb-1">Présentation vérifiée</h5>
-                        <small>Il y a 1 jour</small>
-                    </div>
-                    <p class="mb-1">Votre présentation a été vérifiée avec succès.</p>
+            {% else %}
+                <div class="text-center py-5">
+                    <i class="bi bi-bell-slash" style="font-size: 3rem; color: var(--neutral-400);"></i>
+                    <p class="mt-3 text-muted">Aucune notification</p>
                 </div>
-                <div class="list-group-item">
-                    <div class="d-flex w-100 justify-content-between">
-                        <h5 class="mb-1">Mise à jour de sécurité</h5>
-                        <small>Il y a 3 jours</small>
-                    </div>
-                    <p class="mb-1">Une mise à jour de sécurité est disponible.</p>
-                </div>
-            </div>
+            {% endif %}
         </div>
     </div>
 </div>
+
+<script>
+function markAsRead(notificationId) {
+    fetch(`/ssi/notifications/${notificationId}/read/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const element = document.querySelector(`[data-notification-id="${notificationId}"]`);
+            element.classList.remove('list-group-item-primary');
+            const button = element.querySelector('button[onclick^="markAsRead"]');
+            button.disabled = true;
+            
+            // Update unread count badge
+            const badge = document.querySelector('.badge.bg-primary');
+            if (badge && data.unread_count === 0) {
+                badge.remove();
+            } else if (badge) {
+                badge.textContent = `${data.unread_count} non lue(s)`;
+            }
+        }
+    });
+}
+
+function markAllAsRead() {
+    fetch('/ssi/notifications/mark-all-read/', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Remove all primary classes
+            document.querySelectorAll('.list-group-item-primary').forEach(el => {
+                el.classList.remove('list-group-item-primary');
+            });
+            
+            // Disable all mark as read buttons
+            document.querySelectorAll('button[onclick^="markAsRead"]').forEach(btn => {
+                btn.disabled = true;
+            });
+            
+            // Remove badge
+            const badge = document.querySelector('.badge.bg-primary');
+            if (badge) {
+                badge.remove();
+            }
+            
+            showToast('success', 'Toutes les notifications ont été marquées comme lues');
+        }
+    });
+}
+
+function deleteNotification(notificationId) {
+    if (!confirm('Êtes-vous sûr de vouloir supprimer cette notification ?')) {
+        return;
+    }
+    
+    fetch(`/ssi/notifications/${notificationId}/delete/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': getCookie('csrftoken'),
+            'Content-Type': 'application/json',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const element = document.querySelector(`[data-notification-id="${notificationId}"]`);
+            element.remove();
+            
+            // Check if no more notifications
+            if (document.querySelectorAll('#notifications-list .list-group-item').length === 0) {
+                document.getElementById('notifications-list').innerHTML = `
+                    <div class="text-center py-5">
+                        <i class="bi bi-bell-slash" style="font-size: 3rem; color: var(--neutral-400);"></i>
+                        <p class="mt-3 text-muted">Aucune notification</p>
+                    </div>
+                `;
+            }
+            
+            showToast('success', 'Notification supprimée');
+        }
+    });
+}
+
+function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+</script>
 {% endblock %}
