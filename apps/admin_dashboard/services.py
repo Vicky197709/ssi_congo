@@ -17,6 +17,8 @@ class AdminService:
     @staticmethod
     def get_system_stats() -> dict:
         """Récupère les statistiques système actuelles"""
+        from apps.ssi.models import Schema
+        
         stats = {
             'total_users': CustomUser.objects.count(),
             'active_users': CustomUser.objects.filter(is_active=True).count(),
@@ -25,6 +27,7 @@ class AdminService:
             'active_credentials': VerifiableCredential.objects.filter(status='active').count(),
             'revoked_credentials': VerifiableCredential.objects.filter(status='revoked').count(),
             'total_presentations': SelectivePresentation.objects.count(),
+            'total_schemas': Schema.objects.count(),
         }
         
         # Enregistrer les stats (seulement les champs qui existent dans le modèle)
@@ -49,12 +52,38 @@ class AdminService:
             'issuers': CustomUser.objects.filter(user_type='issuer').count(),
             'verifiers': CustomUser.objects.filter(user_type='verifier').count(),
             'trust_anchors': CustomUser.objects.filter(is_trust_anchor=True).count(),
+            'pending_validations': CustomUser.objects.filter(is_trust_anchor=False, is_active=True).count(),
         }
     
     @staticmethod
     def get_recent_activity(limit: int = 50) -> list:
         """Activité récente du système"""
-        return AuditLog.objects.order_by('-timestamp')[:limit]
+        activities = []
+        audit_logs = AuditLog.objects.order_by('-timestamp')[:limit]
+        
+        for log in audit_logs:
+            # Déterminer l'icône selon l'action
+            icon_map = {
+                'create': 'plus-circle',
+                'update': 'pencil',
+                'delete': 'trash',
+                'verify': 'check-circle',
+                'revoke': 'x-circle',
+                'issue': 'file-earmark-plus',
+                'present': 'share',
+                'login': 'box-arrow-in-right',
+                'logout': 'box-arrow-right',
+            }
+            icon = icon_map.get(log.action.split('_')[0].lower(), 'activity')
+            
+            activities.append({
+                'action': f"{log.action} - {log.user.username if log.user else 'System'}",
+                'timestamp': log.timestamp,
+                'icon': icon,
+                'details': log.details
+            })
+        
+        return activities
     
     @staticmethod
     def get_audit_logs(filters: dict = None) -> list:
