@@ -13,7 +13,7 @@
             <div class="stat-icon danger">
                 <i class="bi bi-exclamation-triangle"></i>
             </div>
-            <div class="stat-value">{{ alerts|dictsort:"severity"|reverse|slice:":1"|first.severity|default:"-" }}</div>
+            <div class="stat-value">{{ critical_severity }}</div>
             <div class="stat-label">Critique</div>
             <div class="stat-sublabel">Plus haute sévérité</div>
         </div>

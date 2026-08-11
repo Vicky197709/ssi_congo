@@ -21,7 +21,7 @@
             <div class="stat-icon success">
                 <i class="bi bi-check-circle"></i>
             </div>
-            <div class="stat-value">{{ users|dictsort:"is_active"|reverse|slice:":1"|first.is_active|yesno:"1,0" }}</div>
+            <div class="stat-value">{{ active_users }}</div>
             <div class="stat-label">Actifs</div>
             <div class="stat-sublabel">Connectés</div>
         </div>
@@ -29,7 +29,7 @@
             <div class="stat-icon warning">
                 <i class="bi bi-shield-check"></i>
             </div>
-            <div class="stat-value">{{ users|dictsort:"is_trust_anchor"|reverse|slice:":1"|first.is_trust_anchor|yesno:"1,0" }}</div>
+            <div class="stat-value">{{ trust_anchors }}</div>
             <div class="stat-label">Trust Anchors</div>
             <div class="stat-sublabel">Validés</div>
         </div>

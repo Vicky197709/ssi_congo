@@ -46,6 +46,8 @@ def manage_users(request):
     users = CustomUser.objects.all().order_by('-date_joined')
     today = timezone.now().date()
     new_users_today = users.filter(date_joined__gte=today).count()
+    active_users = users.filter(is_active=True).count()
+    trust_anchors = users.filter(is_trust_anchor=True).count()
     
     if request.method == 'POST':
         action = request.POST.get('action')
@@ -121,6 +123,8 @@ def manage_users(request):
     return render(request, 'admin_dashboard/users.html', {
         'users': users,
         'new_users_today': new_users_today,
+        'active_users': active_users,
+        'trust_anchors': trust_anchors,
         'today': today
     })
 
@@ -239,6 +243,10 @@ def security_alerts(request):
     resolved_alerts = alerts.filter(status='resolved').count()
     closed_alerts = alerts.filter(status='closed').count()
     
+    # Récupérer la sévérité critique la plus haute
+    critical_alert = alerts.filter(status='open').order_by('-severity').first()
+    critical_severity = critical_alert.severity if critical_alert else '-'
+    
     if request.method == 'POST':
         action = request.POST.get('action')
         alert_id = request.POST.get('alert_id')
@@ -267,7 +275,8 @@ def security_alerts(request):
         'alerts': alerts,
         'open_alerts': open_alerts,
         'resolved_alerts': resolved_alerts,
-        'closed_alerts': closed_alerts
+        'closed_alerts': closed_alerts,
+        'critical_severity': critical_severity
     })
 
 
