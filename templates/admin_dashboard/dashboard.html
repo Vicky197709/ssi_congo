@@ -134,7 +134,7 @@
     <div class="row mb-4">
         <!-- Security Alerts -->
         <div class="col-lg-6">
-            <div class="card h-100">
+            <div class="card" style="max-height: 300px; overflow-y: auto;">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h3 class="card-title">
                         <i class="bi bi-exclamation-triangle me-2"></i>
@@ -147,7 +147,7 @@
                 <div class="card-body">
                     {% if security_alerts %}
                         <div class="list-group list-group-flush">
-                            {% for alert in security_alerts %}
+                            {% for alert in security_alerts|slice:":5" %}
                             <div class="list-group-item d-flex justify-content-between align-items-center">
                                 <div>
                                     <span class="badge badge-{{ alert.severity }} me-2">{{ alert.severity|title }}</span>
@@ -169,7 +169,7 @@
 
         <!-- Recent Activity -->
         <div class="col-lg-6">
-            <div class="card h-100">
+            <div class="card" style="max-height: 300px; overflow-y: auto;">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h3 class="card-title">
                         <i class="bi bi-clock-history me-2"></i>
@@ -182,7 +182,7 @@
                 <div class="card-body">
                     {% if recent_activity %}
                         <div class="list-group list-group-flush">
-                            {% for activity in recent_activity %}
+                            {% for activity in recent_activity|slice:":5" %}
                             <div class="list-group-item d-flex justify-content-between align-items-center">
                                 <div>
                                     <i class="bi bi-{{ activity.icon }} me-2"></i>
