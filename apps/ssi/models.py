@@ -7,6 +7,30 @@ from django.utils import timezone
 from django.core.exceptions import ValidationError
 
 
+class CredentialFolder(models.Model):
+    """
+    Dossier pour organiser les credentials du holder
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    
+    name = models.CharField(max_length=100)
+    description = models.TextField(blank=True)
+    
+    # Relation avec le holder
+    holder = models.ForeignKey(
+        'ssi.DID',
+        on_delete=models.CASCADE,
+        related_name='credential_folders'
+    )
+    
+    # Métadonnées
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    def __str__(self):
+        return f"Folder {self.name} for {self.holder.did}"
+
+
 class DID(models.Model):
     """
     DID conforme W3C DID Core
@@ -115,6 +139,16 @@ class VerifiableCredential(models.Model):
     issued_at = models.DateTimeField(auto_now_add=True)
     expires_at = models.DateTimeField()
     
+    # Organisation (dossiers et tags)
+    folder = models.ForeignKey(
+        CredentialFolder,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='credentials'
+    )
+    tags = models.JSONField(default=list, blank=True)  # Liste de tags: ["important", "expire bientôt"]
+    
     # Méthodes
     def is_valid(self) -> bool:
         if self.status != 'active':
@@ -213,12 +247,64 @@ class PresentationRequest(models.Model):
         SelectivePresentation,
         on_delete=models.SET_NULL,
         null=True,
-        blank=True,
-        related_name='request'
+        related_name='presentation_request'
     )
     
+    def is_valid(self) -> bool:
+        """Vérifie si la demande est encore valide"""
+        return self.status == 'pending' and timezone.now() < self.expires_at
+    
     def __str__(self):
-        return f"Request from {self.verifier.did} to {self.target_holder.did}"
+        return f"PresentationRequest {self.id} by {self.verifier.did}"
+
+
+class CredentialRequest(models.Model):
+    """
+    Demande de credential par un holder
+    Le holder demande à un issuer d'émettre un credential
+    """
+    STATUS_CHOICES = [
+        ('pending', 'En attente'),
+        ('approved', 'Approuvé'),
+        ('rejected', 'Rejeté'),
+        ('expired', 'Expiré'),
+    ]
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    
+    # Relations
+    holder = models.ForeignKey(DID, on_delete=models.CASCADE, related_name='credential_requests')
+    issuer = models.ForeignKey(DID, on_delete=models.CASCADE, related_name='credential_requests_received')
+    schema = models.ForeignKey(Schema, on_delete=models.CASCADE)
+    
+    # Données de la demande
+    requested_data = models.JSONField()  # Données fournies par le holder
+    purpose = models.TextField(blank=True)
+    
+    # Statut
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    rejection_reason = models.TextField(blank=True, null=True)
+    
+    # Dates
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    reviewed_at = models.DateTimeField(null=True, blank=True)
+    
+    # Credential émis (si approuvé)
+    issued_credential = models.OneToOneField(
+        VerifiableCredential,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='credential_request'
+    )
+    
+    def is_valid(self) -> bool:
+        """Vérifie si la demande est encore valide"""
+        return self.status == 'pending' and timezone.now() < self.expires_at
+    
+    def __str__(self):
+        return f"CredentialRequest {self.id} by {self.holder.did}"
 
 
 class RevocationRegistry(models.Model):
