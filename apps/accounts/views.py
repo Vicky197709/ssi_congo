@@ -141,6 +141,10 @@ def verify_otp(request):
                 request=request
             )
             
+            # Réinitialiser les échecs de connexion
+            from apps.admin_dashboard.security_service import SecurityService
+            SecurityService.clear_failed_login_attempts(user, get_client_ip(request))
+            
             messages.success(request, 'Connexion réussie')
             
             # Redirection selon le type d'utilisateur
@@ -155,6 +159,10 @@ def verify_otp(request):
             else:
                 return redirect('home')
         else:
+            # Détecter les échecs de connexion
+            from apps.admin_dashboard.security_service import SecurityService
+            SecurityService.detect_failed_login_attempts(user, get_client_ip(request))
+            
             if OTPManager.has_too_many_attempts(user):
                 OTPManager.reset_otp(user)
                 messages.error(request, 'Trop de tentatives. Veuillez redemander un OTP.')

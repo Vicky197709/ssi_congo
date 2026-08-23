@@ -10,6 +10,20 @@ class NotificationService:
     """Service pour la gestion des notifications"""
     
     @staticmethod
+    def notify_credential_requested(credential_request):
+        """
+        Notifie l'issuer d'une nouvelle demande de credential
+        """
+        if credential_request.issuer and hasattr(credential_request.issuer, 'user'):
+            Notification.objects.create(
+                user=credential_request.issuer.user,
+                type='CREDENTIAL_REQUEST',
+                message=f'Nouvelle demande de credential: {credential_request.schema.name} de la part de {credential_request.holder.did|slice:":20"}...',
+                link=f'/ssi/requests-received/',
+                read=False
+            )
+    
+    @staticmethod
     def notify_credential_issued(credential):
         """
         Notifie le holder qu'un credential a été émis

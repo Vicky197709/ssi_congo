@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'ssi:wallet' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour au Portefeuille
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Supprimer le Dossier</h1>
+        <p class="dashboard-subtitle">Cette action est irréversible</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="card-title">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Attention
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <h5><i class="bi bi-exclamation-circle"></i> Êtes-vous sûr de vouloir supprimer ce dossier ?</h5>
+                        <p class="mb-0">Les credentials contenus dans ce dossier ne seront pas supprimés, mais ne seront plus organisés dans ce dossier.</p>
+                    </div>
+
+                    <div class="card bg-light mb-3">
+                        <div class="card-body">
+                            <h6 class="card-title">Informations du dossier</h6>
+                            <table class="table table-sm mb-0">
+                                <tr>
+                                    <th>Nom:</th>
+                                    <td>{{ folder.name }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Description:</th>
+                                    <td>{{ folder.description|default:"Non renseignée" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Créé le:</th>
+                                    <td>{{ folder.created_at|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Nombre de credentials:</th>
+                                    <td>{{ folder.credentials.count }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-trash"></i> Confirmer la suppression
+                        </button>
+                    </form>
+                    <a href="{% url 'ssi:wallet' %}" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-x-circle"></i> Annuler
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

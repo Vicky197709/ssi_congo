@@ -46,17 +46,67 @@
         </div>
     </div>
     
-    <div class="card">
-        <div class="card-header">
-            <h3 class="card-title">Mes Credentials</h3>
+    <!-- Folders Section -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title">
+                <i class="bi bi-folder me-2"></i> Mes Dossiers
+            </h3>
+            <a href="{% url 'ssi:create_folder' %}" class="btn btn-sm btn-primary">
+                <i class="bi bi-plus"></i> Nouveau dossier
+            </a>
         </div>
         <div class="card-body">
             <div class="row">
+                {% for folder in did.credential_folders.all %}
+                <div class="col-md-3 mb-3">
+                    <div class="card h-100 folder-card">
+                        <div class="card-body text-center">
+                            <i class="bi bi-folder2" style="font-size: 2rem; color: var(--primary-color);"></i>
+                            <h6 class="mt-2">{{ folder.name }}</h6>
+                            <small class="text-muted">{{ folder.credentials.count }} credentials</small>
+                        </div>
+                        <div class="card-footer">
+                            <a href="?folder={{ folder.id }}" class="btn btn-sm btn-outline-primary w-100">Voir</a>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Aucun dossier. Créez-en un pour organiser vos credentials.
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Credentials Section -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h3 class="card-title">
+                <i class="bi bi-wallet2 me-2"></i> Mes Credentials
+            </h3>
+            <div class="btn-group">
+                <select id="folder-filter" class="form-select form-select-sm" onchange="filterByFolder()">
+                    <option value="">Tous les dossiers</option>
+                    {% for folder in did.credential_folders.all %}
+                    <option value="{{ folder.id }}">{{ folder.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row" id="credentials-container">
                 {% for credential in credentials %}
-                <div class="col-md-4 mb-3">
+                <div class="col-md-4 mb-3 credential-card" data-folder="{{ credential.folder.id|default:'' }}">
                     <div class="card h-100">
-                        <div class="card-header">
+                        <div class="card-header d-flex justify-content-between align-items-start">
                             <strong>{{ credential.schema.name }} v{{ credential.schema.version }}</strong>
+                            {% if credential.folder %}
+                            <span class="badge bg-secondary">{{ credential.folder.name }}</span>
+                            {% endif %}
                         </div>
                         <div class="card-body">
                             <p class="mb-1"><small>Émetteur:</small> <code>{{ credential.issuer.did|slice:":20" }}...</code></p>
@@ -70,9 +120,27 @@
                                 {% endif %}
                             </p>
                             <p class="mb-1"><small>Expiration:</small> {{ credential.expires_at|date:"d/m/Y" }}</p>
+                            {% if credential.tags %}
+                            <div class="mb-1">
+                                <small>Tags:</small>
+                                {% for tag in credential.tags %}
+                                <span class="badge bg-info">{{ tag }}</span>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
                         </div>
                         <div class="card-footer">
-                            <a href="{% url 'ssi:credential_detail' credential.id %}" class="btn btn-sm btn-primary w-100">Voir détails</a>
+                            <div class="btn-group w-100" role="group">
+                                <a href="{% url 'ssi:credential_detail' credential.id %}" class="btn btn-sm btn-primary">Détails</a>
+                                {% if credential.folder %}
+                                <a href="{% url 'ssi:remove_credential_from_folder' credential.id %}" class="btn btn-sm btn-outline-secondary" title="Retirer du dossier">
+                                    <i class="bi bi-folder-x"></i>
+                                </a>
+                                {% endif %}
+                                <a href="{% url 'ssi:delete_credential' credential.id %}" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                                    <i class="bi bi-trash"></i>
+                                </a>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -87,4 +155,20 @@
         </div>
     </div>
 </div>
+
+<script>
+function filterByFolder() {
+    const folderId = document.getElementById('folder-filter').value;
+    const cards = document.querySelectorAll('.credential-card');
+    
+    cards.forEach(card => {
+        const cardFolder = card.getAttribute('data-folder');
+        if (folderId === '' || cardFolder === folderId) {
+            card.style.display = '';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+</script>
 {% endblock %}

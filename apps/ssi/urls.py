@@ -98,6 +98,9 @@ urlpatterns = [
     path('api/verify/presentation/', views.api_verify_presentation, name='api_verify_presentation'),
     path('api/revocation/check/', views.api_check_revocation, name='api_check_revocation'),
     
+    # Public API (no authentication required)
+    path('public/did/<str:did_value>/', views.public_api_resolve_did, name='public_api_resolve_did'),
+    
     # Search & Help (Modules 7-11)
     path('search/', views.search, name='search'),
     path('help/', views.help, name='help'),
@@ -112,4 +115,25 @@ urlpatterns = [
     path('notifications/<uuid:notification_id>/read/', views.mark_notification_read, name='mark_notification_read'),
     path('notifications/mark-all-read/', views.mark_all_notifications_read, name='mark_all_notifications_read'),
     path('notifications/<uuid:notification_id>/delete/', views.delete_notification, name='delete_notification'),
+    
+    # Folder Management
+    path('folders/create/', views.create_folder, name='create_folder'),
+    path('folders/<uuid:folder_id>/edit/', views.edit_folder, name='edit_folder'),
+    path('folders/<uuid:folder_id>/delete/', views.delete_folder, name='delete_folder'),
+    path('credentials/<uuid:credential_id>/add-to-folder/<uuid:folder_id>/', views.add_credential_to_folder, name='add_credential_to_folder'),
+    path('credentials/<uuid:credential_id>/remove-from-folder/', views.remove_credential_from_folder, name='remove_credential_from_folder'),
+    
+    # Tag Management
+    path('credentials/<uuid:credential_id>/add-tag/', views.add_tag_to_credential, name='add_tag_to_credential'),
+    path('credentials/<uuid:credential_id>/remove-tag/<str:tag>/', views.remove_tag_from_credential, name='remove_tag_from_credential'),
+    
+    # Credential Deletion
+    path('credentials/<uuid:credential_id>/delete/', views.delete_credential, name='delete_credential'),
+    
+    # Credential Requests
+    path('request-credential/', views.request_credential, name='request_credential'),
+    path('my-requests/', views.my_credential_requests, name='my_credential_requests'),
+    path('requests-received/', views.credential_requests_received, name='credential_requests_received'),
+    path('requests/<uuid:request_id>/approve/', views.approve_credential_request, name='approve_credential_request'),
+    path('requests/<uuid:request_id>/reject/', views.reject_credential_request, name='reject_credential_request'),
 ]

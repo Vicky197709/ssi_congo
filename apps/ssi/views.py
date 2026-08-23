@@ -8,6 +8,7 @@ from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.views.decorators.http import require_http_methods
+from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.db.models import Q
 from .models import DID, Schema, VerifiableCredential, SelectivePresentation, PresentationRequest, AuditLog, Notification
@@ -122,10 +123,9 @@ def create_did(request):
 
 
 @login_required
-@require_holder
 def unlock_wallet(request):
     """
-    Déverrouille le wallet avec la passphrase
+    Déverrouiller le wallet avec la passphrase
     """
     if request.method == 'POST':
         passphrase = request.POST.get('passphrase')
@@ -133,30 +133,43 @@ def unlock_wallet(request):
         try:
             did = request.user.did
             
-            # Vérifier que la passphrase est correcte
-            private_key = SSICrypto.decrypt_private_key(did.private_key_encrypted, passphrase)
+            # Vérifier la passphrase
+            private_key = did.get_private_key(passphrase)
             
-            # Stocker la passphrase en session
-            request.session['wallet_passphrase'] = passphrase
-            request.session['wallet_unlocked'] = True
-            
-            AuditLog.log(
-                user=request.user,
-                action='LOGIN_SSI',
-                details='Déverrouillage du wallet SSI',
-                request=request
-            )
-            
-            messages.success(request, 'Wallet déverrouillé avec succès')
-            return redirect(request.GET.get('next', 'ssi:holder_dashboard'))
-        except Exception:
-            AuditLog.log(
-                user=request.user,
-                action='FAILED_PASSPHRASE',
-                details='Tentative de déverrouillage wallet',
-                request=request
-            )
-            messages.error(request, 'Passphrase incorrecte')
+            if private_key:
+                request.session['wallet_unlocked'] = True
+                request.session['wallet_unlocked_at'] = timezone.now().timestamp()
+                messages.success(request, 'Wallet déverrouillé')
+                
+                # Log de succès
+                AuditLog.log(
+                    user=request.user,
+                    action='WALLET_UNLOCK',
+                    details='Wallet déverrouillé avec succès',
+                    request=request
+                )
+                
+                # Réinitialiser les échecs
+                from apps.admin_dashboard.security_service import SecurityService
+                SecurityService.clear_failed_login_attempts(request.user, get_client_ip(request))
+                
+                return redirect(request.GET.get('next', 'ssi:wallet'))
+            else:
+                # Échec de déverrouillage
+                messages.error(request, 'Passphrase incorrecte')
+                
+                # Détecter les échecs répétés
+                from apps.admin_dashboard.security_service import SecurityService
+                SecurityService.detect_multiple_failed_wallet_unlocks(request.user)
+                
+                AuditLog.log(
+                    user=request.user,
+                    action='WALLET_UNLOCK_FAILED',
+                    details='Échec de déverrouillage du wallet',
+                    request=request
+                )
+        except Exception as e:
+            messages.error(request, f'Erreur: {str(e)}')
     
     return render(request, 'ssi/unlock_wallet.html')
 
@@ -629,7 +642,7 @@ def verification_result(request, presentation_id):
 @login_required
 def api_resolve_did(request, did_value):
     """
-    API pour résoudre un DID
+    API pour résoudre un DID (authentifié)
     """
     did_document = DIDManager.resolve_did(did_value)
     
@@ -645,6 +658,41 @@ def api_resolve_did(request, did_value):
             "error": "DID not found",
             "resolved": False
         }, status=404)
+
+
+@csrf_exempt
+def public_api_resolve_did(request, did_value):
+    """
+    API publique pour résoudre un DID (sans authentification)
+    Conforme à la spécification W3C DID Resolution
+    """
+    if request.method != 'GET':
+        return JsonResponse({
+            "error": "Method not allowed"
+        }, status=405)
+    
+    did_document = DIDManager.resolve_did(did_value)
+    
+    if did_document:
+        return JsonResponse({
+            "did": did_value,
+            "didDocument": did_document,
+            "didResolutionMetadata": {
+                "contentType": "application/did+ld+json",
+                "updated": timezone.now().isoformat()
+            },
+            "resolved": True
+        }, content_type="application/did+ld+json")
+    else:
+        return JsonResponse({
+            "did": did_value,
+            "didResolutionMetadata": {
+                "error": "notFound",
+                "errorMessage": "DID not found"
+            },
+            "didDocument": None,
+            "resolved": False
+        }, status=404, content_type="application/did+ld+json")
 
 
 @login_required
@@ -876,6 +924,434 @@ def archive_schema(request, schema_id):
     except Schema.DoesNotExist:
         messages.error(request, 'Schéma introuvable')
         return redirect('ssi:list_schemas')
+
+
+# ============ FOLDER MANAGEMENT VIEWS ============
+
+@login_required
+def create_folder(request):
+    """
+    Créer un dossier pour organiser les credentials
+    """
+    if not hasattr(request.user, 'did'):
+        messages.warning(request, 'Vous devez créer un DID d\'abord')
+        return redirect('ssi:create_did')
+    
+    did = request.user.did
+    
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        description = request.POST.get('description', '')
+        
+        if not name:
+            messages.error(request, 'Le nom du dossier est obligatoire')
+            return render(request, 'ssi/create_folder.html')
+        
+        try:
+            from apps.ssi.models import CredentialFolder
+            folder = CredentialFolder.objects.create(
+                holder=did,
+                name=name,
+                description=description
+            )
+            messages.success(request, f'Dossier {name} créé')
+            return redirect('ssi:wallet')
+        except Exception as e:
+            messages.error(request, f'Erreur: {str(e)}')
+    
+    return render(request, 'ssi/create_folder.html')
+
+
+@login_required
+def edit_folder(request, folder_id):
+    """
+    Modifier un dossier
+    """
+    if not hasattr(request.user, 'did'):
+        messages.warning(request, 'Vous devez créer un DID d\'abord')
+        return redirect('ssi:create_did')
+    
+    did = request.user.did
+    
+    try:
+        from apps.ssi.models import CredentialFolder
+        folder = CredentialFolder.objects.get(id=folder_id, holder=did)
+    except CredentialFolder.DoesNotExist:
+        messages.error(request, 'Dossier introuvable')
+        return redirect('ssi:wallet')
+    
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        description = request.POST.get('description', '')
+        
+        if not name:
+            messages.error(request, 'Le nom du dossier est obligatoire')
+            return render(request, 'ssi/edit_folder.html', {'folder': folder})
+        
+        try:
+            folder.name = name
+            folder.description = description
+            folder.save()
+            messages.success(request, f'Dossier {name} modifié')
+            return redirect('ssi:wallet')
+        except Exception as e:
+            messages.error(request, f'Erreur: {str(e)}')
+    
+    return render(request, 'ssi/edit_folder.html', {'folder': folder})
+
+
+@login_required
+def delete_folder(request, folder_id):
+    """
+    Supprimer un dossier avec confirmation
+    """
+    if not hasattr(request.user, 'did'):
+        messages.warning(request, 'Vous devez créer un DID d\'abord')
+        return redirect('ssi:create_did')
+    
+    did = request.user.did
+    
+    try:
+        from apps.ssi.models import CredentialFolder
+        folder = CredentialFolder.objects.get(id=folder_id, holder=did)
+    except CredentialFolder.DoesNotExist:
+        messages.error(request, 'Dossier introuvable')
+        return redirect('ssi:wallet')
+    
+    if request.method == 'POST':
+        # Les credentials dans ce dossier ne seront plus associés
+        folder.credentials.all().update(folder=None)
+        folder.delete()
+        messages.success(request, f'Dossier {folder.name} supprimé')
+        return redirect('ssi:wallet')
+    
+    return render(request, 'ssi/delete_folder_confirm.html', {'folder': folder})
+
+
+@login_required
+def add_credential_to_folder(request, credential_id, folder_id):
+    """
+    Ajouter un credential à un dossier
+    """
+    if not hasattr(request.user, 'did'):
+        messages.warning(request, 'Vous devez créer un DID d\'abord')
+        return redirect('ssi:create_did')
+    
+    did = request.user.did
+    
+    try:
+        from apps.ssi.models import CredentialFolder, VerifiableCredential
+        credential = VerifiableCredential.objects.get(id=credential_id, holder=did)
+        folder = CredentialFolder.objects.get(id=folder_id, holder=did)
+        
+        credential.folder = folder
+        credential.save()
+        messages.success(request, f'Credential ajouté au dossier {folder.name}')
+    except CredentialFolder.DoesNotExist:
+        messages.error(request, 'Dossier introuvable')
+    except VerifiableCredential.DoesNotExist:
+        messages.error(request, 'Credential introuvable')
+    
+    return redirect('ssi:wallet')
+
+
+@login_required
+def remove_credential_from_folder(request, credential_id):
+    """
+    Retirer un credential de son dossier
+    """
+    if not hasattr(request.user, 'did'):
+        messages.warning(request, 'Vous devez créer un DID d\'abord')
+        return redirect('ssi:create_did')
+    
+    did = request.user.did
+    
+    try:
+        credential = VerifiableCredential.objects.get(id=credential_id, holder=did)
+        credential.folder = None
+        credential.save()
+        messages.success(request, 'Credential retiré du dossier')
+    except VerifiableCredential.DoesNotExist:
+        messages.error(request, 'Credential introuvable')
+    
+    return redirect('ssi:wallet')
+
+
+# ============ TAG MANAGEMENT VIEWS ============
+
+@login_required
+def add_tag_to_credential(request, credential_id):
+    """
+    Ajouter un tag à un credential
+    """
+    if not hasattr(request.user, 'did'):
+        messages.warning(request, 'Vous devez créer un DID d\'abord')
+        return redirect('ssi:create_did')
+    
+    did = request.user.did
+    
+    if request.method == 'POST':
+        tag = request.POST.get('tag')
+        
+        if not tag:
+            messages.error(request, 'Le tag est obligatoire')
+            return redirect('ssi:credential_detail', credential_id=credential_id)
+        
+        try:
+            credential = VerifiableCredential.objects.get(id=credential_id, holder=did)
+            
+            if credential.tags is None:
+                credential.tags = []
+            
+            if tag not in credential.tags:
+                credential.tags.append(tag)
+                credential.save()
+                messages.success(request, f'Tag {tag} ajouté')
+            else:
+                messages.warning(request, 'Ce tag existe déjà')
+        except VerifiableCredential.DoesNotExist:
+            messages.error(request, 'Credential introuvable')
+    
+    return redirect('ssi:credential_detail', credential_id=credential_id)
+
+
+@login_required
+def remove_tag_from_credential(request, credential_id, tag):
+    """
+    Supprimer un tag d'un credential
+    """
+    if not hasattr(request.user, 'did'):
+        messages.warning(request, 'Vous devez créer un DID d\'abord')
+        return redirect('ssi:create_did')
+    
+    did = request.user.did
+    
+    try:
+        credential = VerifiableCredential.objects.get(id=credential_id, holder=did)
+        
+        if credential.tags and tag in credential.tags:
+            credential.tags.remove(tag)
+            credential.save()
+            messages.success(request, f'Tag {tag} supprimé')
+        else:
+            messages.warning(request, 'Tag introuvable')
+    except VerifiableCredential.DoesNotExist:
+        messages.error(request, 'Credential introuvable')
+    
+    return redirect('ssi:credential_detail', credential_id=credential_id)
+
+
+# ============ CREDENTIAL DELETION VIEW ============
+
+@login_required
+def delete_credential(request, credential_id):
+    """
+    Supprimer un credential avec confirmation
+    """
+    if not hasattr(request.user, 'did'):
+        messages.warning(request, 'Vous devez créer un DID d\'abord')
+        return redirect('ssi:create_did')
+    
+    did = request.user.did
+    
+    try:
+        credential = VerifiableCredential.objects.get(id=credential_id, holder=did)
+    except VerifiableCredential.DoesNotExist:
+        messages.error(request, 'Credential introuvable')
+        return redirect('ssi:wallet')
+    
+    if request.method == 'POST':
+        credential_id_str = str(credential.id)
+        credential.delete()
+        
+        AuditLog.log(
+            user=request.user,
+            action='DELETE_CREDENTIAL',
+            details=f'Suppression du credential {credential_id_str}',
+            request=request
+        )
+        
+        messages.success(request, 'Credential supprimé')
+        return redirect('ssi:wallet')
+    
+    return render(request, 'ssi/delete_credential_confirm.html', {'credential': credential})
+
+
+# ============ CREDENTIAL REQUEST VIEWS ============
+
+@login_required
+@require_holder
+def request_credential(request):
+    """
+    Demander un credential à un issuer
+    """
+    if not hasattr(request.user, 'did'):
+        messages.warning(request, 'Vous devez créer un DID d\'abord')
+        return redirect('ssi:create_did')
+    
+    did = request.user.did
+    
+    # Récupérer tous les schémas actifs
+    from apps.ssi.models import Schema
+    schemas = Schema.objects.filter(is_active=True).order_by('name')
+    
+    if request.method == 'POST':
+        schema_id = request.POST.get('schema')
+        issuer_did = request.POST.get('issuer_did')
+        purpose = request.POST.get('purpose', '')
+        
+        if not schema_id or not issuer_did:
+            messages.error(request, 'Veuillez sélectionner un schéma et un issuer')
+            return render(request, 'ssi/request_credential.html', {'schemas': schemas})
+        
+        try:
+            from apps.ssi.models import CredentialRequest, DID
+            schema = Schema.objects.get(id=schema_id)
+            issuer = DID.objects.get(did=issuer_did)
+            
+            # Créer la demande avec les données du schéma
+            requested_data = {}
+            for attr in schema.attributes:
+                requested_data[attr] = request.POST.get(attr, '')
+            
+            credential_request = CredentialRequest.objects.create(
+                holder=did,
+                issuer=issuer,
+                schema=schema,
+                requested_data=requested_data,
+                purpose=purpose,
+                expires_at=timezone.now() + timezone.timedelta(days=30)
+            )
+            
+            # Notifier l'issuer
+            from apps.ssi.services_extra import NotificationService
+            if hasattr(issuer, 'user'):
+                NotificationService.notify_credential_requested(credential_request)
+            
+            messages.success(request, f'Demande de credential envoyée à {issuer.did|slice:":20"}...')
+            return redirect('ssi:my_credential_requests')
+            
+        except Schema.DoesNotExist:
+            messages.error(request, 'Schéma introuvable')
+        except DID.DoesNotExist:
+            messages.error(request, 'Issuer introuvable')
+        except Exception as e:
+            messages.error(request, f'Erreur: {str(e)}')
+    
+    return render(request, 'ssi/request_credential.html', {'schemas': schemas})
+
+
+@login_required
+@require_holder
+def my_credential_requests(request):
+    """
+    Lister les demandes de credentials du holder
+    """
+    if not hasattr(request.user, 'did'):
+        messages.warning(request, 'Vous devez créer un DID d\'abord')
+        return redirect('ssi:create_did')
+    
+    did = request.user.did
+    
+    from apps.ssi.models import CredentialRequest
+    requests = CredentialRequest.objects.filter(holder=did).order_by('-created_at')
+    
+    return render(request, 'ssi/my_credential_requests.html', {'requests': requests})
+
+
+@login_required
+@require_issuer
+def credential_requests_received(request):
+    """
+    Lister les demandes de credentials reçues par l'issuer
+    """
+    did = request.user.did
+    
+    from apps.ssi.models import CredentialRequest
+    requests = CredentialRequest.objects.filter(issuer=did, status='pending').order_by('-created_at')
+    
+    return render(request, 'ssi/credential_requests_received.html', {'requests': requests})
+
+
+@login_required
+@require_issuer
+def approve_credential_request(request, request_id):
+    """
+    Approuver une demande de credential
+    """
+    did = request.user.did
+    
+    try:
+        from apps.ssi.models import CredentialRequest
+        credential_request = CredentialRequest.objects.get(id=request_id, issuer=did)
+        
+        if credential_request.status != 'pending':
+            messages.warning(request, 'Cette demande n\'est plus en attente')
+            return redirect('ssi:credential_requests_received')
+        
+        # Émettre le credential
+        from apps.ssi.services import CredentialManager
+        credential = CredentialManager.issue_credential(
+            issuer_did=did,
+            holder_did=credential_request.holder.did,
+            schema_id=credential_request.schema.id,
+            credential_subject=credential_request.requested_data,
+            validity_days=365
+        )
+        
+        # Mettre à jour la demande
+        credential_request.status = 'approved'
+        credential_request.reviewed_at = timezone.now()
+        credential_request.issued_credential = credential
+        credential_request.save()
+        
+        # Notifier le holder
+        from apps.ssi.services_extra import NotificationService
+        NotificationService.notify_credential_issued(credential)
+        
+        messages.success(request, f'Credential émis pour {credential_request.holder.did|slice:":20"}...')
+        return redirect('ssi:credential_requests_received')
+        
+    except CredentialRequest.DoesNotExist:
+        messages.error(request, 'Demande introuvable')
+        return redirect('ssi:credential_requests_received')
+    except Exception as e:
+        messages.error(request, f'Erreur: {str(e)}')
+        return redirect('ssi:credential_requests_received')
+
+
+@login_required
+@require_issuer
+def reject_credential_request(request, request_id):
+    """
+    Rejeter une demande de credential
+    """
+    did = request.user.did
+    
+    if request.method == 'POST':
+        rejection_reason = request.POST.get('rejection_reason', '')
+        
+        try:
+            from apps.ssi.models import CredentialRequest
+            credential_request = CredentialRequest.objects.get(id=request_id, issuer=did)
+            
+            if credential_request.status != 'pending':
+                messages.warning(request, 'Cette demande n\'est plus en attente')
+                return redirect('ssi:credential_requests_received')
+            
+            credential_request.status = 'rejected'
+            credential_request.rejection_reason = rejection_reason
+            credential_request.reviewed_at = timezone.now()
+            credential_request.save()
+            
+            messages.success(request, 'Demande rejetée')
+            return redirect('ssi:credential_requests_received')
+            
+        except CredentialRequest.DoesNotExist:
+            messages.error(request, 'Demande introuvable')
+            return redirect('ssi:credential_requests_received')
+    
+    return render(request, 'ssi/reject_credential_request.html', {'request_id': request_id})
 
 
 @login_required
