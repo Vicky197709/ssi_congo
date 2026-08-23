@@ -19,6 +19,9 @@ urlpatterns = [
     path('holder/history/', views.history, name='history'),
     path('holder/presentations/', views.my_presentations, name='my_presentations'),
     path('holder/requests/', views.presentation_requests, name='presentation_requests'),
+    path('holder/requests/<uuid:request_id>/', views.respond_presentation_request, name='respond_presentation_request'),
+    path('holder/requests/<uuid:request_id>/accept/', views.accept_presentation_request, name='accept_presentation_request'),
+    path('holder/requests/<uuid:request_id>/reject/', views.reject_presentation_request, name='reject_presentation_request'),
     
     # Issuer URLs (5 cas)
     path('issuer/', views.issuer_dashboard, name='issuer_dashboard'),

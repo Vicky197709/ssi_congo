@@ -38,15 +38,29 @@
                                 <td>
                                     {% if request.status == 'pending' %}
                                         <span class="badge bg-warning">En attente</span>
-                                    {% elif request.status == 'completed' %}
-                                        <span class="badge bg-success">Complétée</span>
+                                    {% elif request.status == 'accepted' %}
+                                        <span class="badge bg-success">Acceptée</span>
+                                    {% elif request.status == 'rejected' %}
+                                        <span class="badge bg-danger">Rejetée</span>
+                                    {% elif request.status == 'expired' %}
+                                        <span class="badge bg-secondary">Expirée</span>
                                     {% else %}
                                         <span class="badge bg-secondary">{{ request.status }}</span>
                                     {% endif %}
                                 </td>
                                 <td>{{ request.created_at|date:"d/m/Y H:i" }}</td>
                                 <td>
-                                    <a href="{% url 'ssi:present_credential %}" class="btn btn-sm btn-primary">Répondre</a>
+                                    {% if request.status == 'pending' %}
+                                        <a href="{% url 'ssi:respond_presentation_request' request.id %}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-reply"></i> Répondre
+                                        </a>
+                                    {% elif request.status == 'accepted' and request.presentation %}
+                                        <a href="{% url 'ssi:presentation_detail' request.presentation.id %}" class="btn btn-sm btn-info">
+                                            <i class="bi bi-eye"></i> Voir présentation
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
                                 </td>
                             </tr>
                             {% endfor %}

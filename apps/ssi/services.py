@@ -255,6 +255,10 @@ class CredentialManager:
             details=f"Émission du credential {credential.id} pour {holder_did.did}"
         )
         
+        # 9. Notifier le holder
+        from apps.ssi.services_extra import NotificationService
+        NotificationService.notify_credential_issued(credential)
+        
         return credential
     
     @staticmethod
@@ -302,6 +306,10 @@ class CredentialManager:
             action='REVOKE_VC',
             details=f"Révocation du credential {credential.id}: {reason}"
         )
+        
+        # Notifier le holder
+        from apps.ssi.services_extra import NotificationService
+        NotificationService.notify_credential_revoked(credential, reason)
         
         return credential
     

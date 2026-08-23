@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+    <!-- Back Button -->
+    <div class="mb-3">
+        <a href="{% url 'admin_dashboard:manage_users' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Retour à la gestion des utilisateurs
+        </a>
+    </div>
+
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Confirmation de Suppression</h1>
+        <p class="dashboard-subtitle">Cette action est irréversible</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="card-title">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        Attention
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <h5><i class="bi bi-exclamation-circle"></i> Êtes-vous sûr de vouloir supprimer cet utilisateur ?</h5>
+                        <p class="mb-0">Cette action est <strong>irréversible</strong>. Toutes les données associées à cet utilisateur seront définitivement supprimées, y compris :</p>
+                        <ul class="mb-0 mt-2">
+                            <li>Le compte utilisateur</li>
+                            <li>Le DID et les clés cryptographiques</li>
+                            <li>Tous les credentials détenus</li>
+                            <li>Toutes les présentations</li>
+                            <li>L'historique des activités</li>
+                        </ul>
+                    </div>
+
+                    <div class="card bg-light mb-3">
+                        <div class="card-body">
+                            <h6 class="card-title">Informations de l'utilisateur</h6>
+                            <table class="table table-sm mb-0">
+                                <tr>
+                                    <th>Nom d'utilisateur:</th>
+                                    <td>{{ user.username }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Email:</th>
+                                    <td>{{ user.email|default:"Non renseigné" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Téléphone:</th>
+                                    <td>{{ user.phone|default:"Non renseigné" }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Type:</th>
+                                    <td>{{ user.get_user_type_display }}</td>
+                                </tr>
+                                <tr>
+                                    <th>Statut:</th>
+                                    <td>
+                                        {% if user.is_active %}
+                                            <span class="badge bg-success">Actif</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">Inactif</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Trust Anchor:</th>
+                                    <td>
+                                        {% if user.is_trust_anchor %}
+                                            <span class="badge bg-primary">Oui</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary">Non</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>Date d'inscription:</th>
+                                    <td>{{ user.date_joined|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    <form method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-lg">
+                            <i class="bi bi-trash"></i> Confirmer la suppression
+                        </button>
+                    </form>
+                    <a href="{% url 'admin_dashboard:manage_users' %}" class="btn btn-secondary btn-lg">
+                        <i class="bi bi-x-circle"></i> Annuler
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

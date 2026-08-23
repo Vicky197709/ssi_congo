@@ -7,6 +7,7 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.utils import timezone
+from django.db.models import Q
 from datetime import datetime, timedelta
 from apps.ssi.models import AuditLog
 from .services import AdminService
@@ -44,6 +45,32 @@ def manage_users(request):
     Cas d'utilisation 1: Admin - Gérer les utilisateurs
     """
     users = CustomUser.objects.all().order_by('-date_joined')
+    
+    # Appliquer les filtres
+    search = request.GET.get('search', '')
+    user_type = request.GET.get('user_type', '')
+    status = request.GET.get('status', '')
+    trust = request.GET.get('trust', '')
+    
+    if search:
+        users = users.filter(
+            Q(username__icontains=search) |
+            Q(email__icontains=search)
+        )
+    
+    if user_type:
+        users = users.filter(user_type=user_type)
+    
+    if status == 'active':
+        users = users.filter(is_active=True)
+    elif status == 'inactive':
+        users = users.filter(is_active=False)
+    
+    if trust == 'trusted':
+        users = users.filter(is_trust_anchor=True)
+    elif trust == 'untrusted':
+        users = users.filter(is_trust_anchor=False)
+    
     today = timezone.now().date()
     new_users_today = users.filter(date_joined__gte=today).count()
     active_users = users.filter(is_active=True).count()
@@ -342,7 +369,7 @@ def edit_user(request, user_id):
 @require_admin
 def delete_user(request, user_id):
     """
-    Supprimer un utilisateur
+    Supprimer un utilisateur avec confirmation
     """
     try:
         user = CustomUser.objects.get(id=user_id)
@@ -351,18 +378,22 @@ def delete_user(request, user_id):
             messages.error(request, "Vous ne pouvez pas supprimer votre propre compte")
             return redirect('admin_dashboard:manage_users')
         
-        username = user.username
-        user.delete()
+        if request.method == 'POST':
+            username = user.username
+            user.delete()
+            
+            AuditLog.log(
+                user=request.user,
+                action='ADMIN_DELETE_USER',
+                details=f"Suppression du compte {username}",
+                request=request
+            )
+            
+            messages.success(request, f'Compte {username} supprimé')
+            return redirect('admin_dashboard:manage_users')
         
-        AuditLog.log(
-            user=request.user,
-            action='ADMIN_DELETE_USER',
-            details=f"Suppression du compte {username}",
-            request=request
-        )
-        
-        messages.success(request, f'Compte {username} supprimé')
-        return redirect('admin_dashboard:manage_users')
+        # GET request - afficher la page de confirmation
+        return render(request, 'admin_dashboard/delete_user_confirm.html', {'user': user})
         
     except CustomUser.DoesNotExist:
         messages.error(request, "Utilisateur introuvable")

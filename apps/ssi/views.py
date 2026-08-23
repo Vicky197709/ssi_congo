@@ -472,6 +472,12 @@ def revoke_credential(request, credential_id):
         reason = request.POST.get('reason', '')
         issuer_passphrase = request.POST.get('issuer_passphrase')
         
+        if not reason:
+            messages.error(request, 'Veuillez fournir une raison pour la révocation')
+            return render(request, 'ssi/revoke_credential.html', {
+                'credential': credential
+            })
+        
         try:
             CredentialManager.revoke_credential(
                 credential_id=credential_id,
@@ -503,7 +509,13 @@ def verifier_dashboard(request):
     except DID.DoesNotExist:
         did = None
     
-    presentations = SelectivePresentation.objects.filter(verifier=did).order_by('-created_at') if did else []
+    # Récupérer les demandes de présentation créées par ce verifier
+    presentation_requests = PresentationRequest.objects.filter(verifier=did).order_by('-created_at') if did else []
+    
+    # Récupérer les présentations reçues (liées aux demandes acceptées)
+    presentations = SelectivePresentation.objects.filter(
+        holder__in=[req.target_holder for req in presentation_requests]
+    ).order_by('-created_at') if did else []
     
     # Calculer les statistiques
     verifications_count = len(presentations)
@@ -511,17 +523,18 @@ def verifier_dashboard(request):
     rejected_count = sum(1 for p in presentations if not p.verified and p.verification_details and p.verification_details.get('valid') == False)
     reputation_score = min(100, verifications_count * 10)
     
-    # Récupérer les vérifications récentes
-    recent_verifications = presentations[:10]
+    # Récupérer les demandes récentes
+    recent_requests = presentation_requests[:10]
     
     return render(request, 'ssi/verifier_dashboard.html', {
         'did': did,
+        'presentation_requests': presentation_requests,
         'presentations': presentations,
+        'recent_requests': recent_requests,
         'verifications_count': verifications_count,
         'verified_count': verified_count,
         'rejected_count': rejected_count,
-        'reputation_score': reputation_score,
-        'recent_verifications': recent_verifications
+        'reputation_score': reputation_score
     })
 
 
@@ -686,10 +699,153 @@ def presentation_requests(request):
     """
     try:
         did = request.user.did
-        requests = PresentationRequest.objects.filter(holder=did).order_by('-created_at')
+        requests = PresentationRequest.objects.filter(target_holder=did).order_by('-created_at')
         return render(request, 'ssi/presentation_requests.html', {'requests': requests})
     except DID.DoesNotExist:
         return render(request, 'ssi/presentation_requests.html', {'requests': []})
+
+
+@login_required
+def respond_presentation_request(request, request_id):
+    """
+    Répondre à une demande de présentation
+    Holder peut accepter ou rejeter la demande
+    """
+    try:
+        did = request.user.did
+        presentation_request = PresentationRequest.objects.get(id=request_id, target_holder=did)
+        
+        # Vérifier que la demande est toujours valide
+        if presentation_request.status != 'pending':
+            messages.warning(request, 'Cette demande n\'est plus en attente')
+            return redirect('ssi:presentation_requests')
+        
+        if presentation_request.expires_at < timezone.now():
+            presentation_request.status = 'expired'
+            presentation_request.save()
+            messages.warning(request, 'Cette demande a expiré')
+            return redirect('ssi:presentation_requests')
+        
+        # Récupérer les credentials disponibles du holder qui correspondent aux schémas demandés
+        from apps.ssi.models import VerifiableCredential, Schema
+        available_credentials = []
+        
+        for schema_id, attrs in presentation_request.schema_requirements.items():
+            try:
+                schema = Schema.objects.get(id=schema_id)
+                credentials = VerifiableCredential.objects.filter(
+                    holder=did,
+                    schema=schema,
+                    status='active'
+                )
+                for cred in credentials:
+                    available_credentials.append({
+                        'credential': cred,
+                        'schema': schema,
+                        'required_attrs': attrs
+                    })
+            except Schema.DoesNotExist:
+                continue
+        
+        return render(request, 'ssi/respond_presentation_request.html', {
+            'request': presentation_request,
+            'available_credentials': available_credentials
+        })
+        
+    except PresentationRequest.DoesNotExist:
+        messages.error(request, 'Demande introuvable')
+        return redirect('ssi:presentation_requests')
+    except DID.DoesNotExist:
+        messages.error(request, 'Vous devez avoir un DID pour répondre aux demandes')
+        return redirect('ssi:create_did')
+
+
+@login_required
+def accept_presentation_request(request, request_id):
+    """
+    Accepter une demande de présentation et créer la présentation sélective
+    """
+    if request.method != 'POST':
+        return redirect('ssi:presentation_requests')
+    
+    try:
+        did = request.user.did
+        presentation_request = PresentationRequest.objects.get(id=request_id, target_holder=did)
+        
+        if presentation_request.status != 'pending':
+            messages.warning(request, 'Cette demande n\'est plus en attente')
+            return redirect('ssi:presentation_requests')
+        
+        # Récupérer les credentials sélectionnés
+        credential_ids = request.POST.getlist('credentials')
+        if not credential_ids:
+            messages.error(request, 'Vous devez sélectionner au moins un credential')
+            return redirect('ssi:respond_presentation_request', request_id=request_id)
+        
+        # Vérifier que le wallet est déverrouillé
+        if not request.session.get('wallet_unlocked'):
+            messages.warning(request, 'Vous devez déverrouiller votre wallet')
+            return redirect('ssi:unlock_wallet')
+        
+        passphrase = request.session.get('wallet_passphrase')
+        if not passphrase:
+            messages.error(request, 'Session wallet expirée')
+            return redirect('ssi:unlock_wallet')
+        
+        # Créer la présentation sélective
+        from apps.ssi.services import PresentationManager
+        presentation = PresentationManager.create_presentation(
+            holder_did=did,
+            holder_passphrase=passphrase,
+            credential_ids=credential_ids
+        )
+        
+        # Lier la présentation à la demande
+        presentation_request.presentation = presentation
+        presentation_request.status = 'accepted'
+        presentation_request.save()
+        
+        # Notifier le verifier
+        from apps.ssi.services_extra import NotificationService
+        NotificationService.notify_presentation_verified(presentation)
+        
+        messages.success(request, 'Présentation créée et envoyée avec succès')
+        return redirect('ssi:presentation_detail', presentation_id=presentation.id)
+        
+    except PresentationRequest.DoesNotExist:
+        messages.error(request, 'Demande introuvable')
+        return redirect('ssi:presentation_requests')
+    except Exception as e:
+        messages.error(request, f'Erreur lors de la création de la présentation: {str(e)}')
+        return redirect('ssi:presentation_requests')
+
+
+@login_required
+def reject_presentation_request(request, request_id):
+    """
+    Rejeter une demande de présentation
+    """
+    if request.method != 'POST':
+        return redirect('ssi:presentation_requests')
+    
+    try:
+        did = request.user.did
+        presentation_request = PresentationRequest.objects.get(id=request_id, target_holder=did)
+        
+        if presentation_request.status != 'pending':
+            messages.warning(request, 'Cette demande n\'est plus en attente')
+            return redirect('ssi:presentation_requests')
+        
+        presentation_request.status = 'rejected'
+        presentation_request.save()
+        
+        messages.success(request, 'Demande rejetée')
+        return redirect('ssi:presentation_requests')
+        
+    except PresentationRequest.DoesNotExist:
+        messages.error(request, 'Demande introuvable')
+        return redirect('ssi:presentation_requests')
+
 
 
 @login_required

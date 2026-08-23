@@ -149,15 +149,15 @@
             </div>
         </div>
 
-        <!-- Recent Verifications -->
+        <!-- Recent Requests -->
         <div class="card">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h3 class="card-title">
                     <i class="bi bi-clock-history me-2"></i>
-                    Vérifications Récentes
+                    Demandes de Présentation Récentes
                 </h3>
-                <a href="{% url 'ssi:verification_history' %}" class="btn btn-sm btn-outline-primary">
-                    <i class="bi bi-list"></i> Voir tout
+                <a href="{% url 'ssi:request_presentation' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-plus-circle"></i> Nouvelle demande
                 </a>
             </div>
             <div class="card-body">
@@ -173,25 +173,37 @@
                             </tr>
                         </thead>
                         <tbody>
-                            {% for verification in recent_verifications %}
+                            {% for req in recent_requests %}
                             <tr>
-                                <td><code>{{ verification.holder.did|slice:":15" }}...</code></td>
-                                <td>{{ verification.purpose|default:"Non spécifié" }}</td>
+                                <td><code>{{ req.target_holder.did|slice:":15" }}...</code></td>
+                                <td>{{ req.purpose|default:"Non spécifié" }}</td>
                                 <td>
-                                    {% if verification.verified %}
-                                        <span class="badge bg-success">Validé</span>
+                                    {% if req.status == 'pending' %}
+                                        <span class="badge bg-warning">En attente</span>
+                                    {% elif req.status == 'accepted' %}
+                                        <span class="badge bg-success">Acceptée</span>
+                                    {% elif req.status == 'rejected' %}
+                                        <span class="badge bg-danger">Rejetée</span>
+                                    {% elif req.status == 'expired' %}
+                                        <span class="badge bg-secondary">Expirée</span>
                                     {% else %}
-                                        <span class="badge bg-danger">Invalide</span>
+                                        <span class="badge bg-secondary">{{ req.status }}</span>
                                     {% endif %}
                                 </td>
-                                <td>{{ verification.created_at|date:"d/m/Y H:i" }}</td>
+                                <td>{{ req.created_at|date:"d/m/Y H:i" }}</td>
                                 <td>
-                                    <a href="{% url 'ssi:verification_result' verification.id %}" class="btn btn-sm btn-primary">Voir</a>
+                                    {% if req.status == 'accepted' and req.presentation %}
+                                        <a href="{% url 'ssi:verify_presentation' req.presentation.id %}" class="btn btn-sm btn-primary">
+                                            <i class="bi bi-shield-check"></i> Vérifier
+                                        </a>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
                                 </td>
                             </tr>
                             {% empty %}
                             <tr>
-                                <td colspan="5" class="text-center">Aucune vérification récente</td>
+                                <td colspan="5" class="text-center">Aucune demande récente</td>
                             </tr>
                             {% endfor %}
                         </tbody>

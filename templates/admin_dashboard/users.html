@@ -126,6 +126,9 @@
                                     <div>
                                         <div class="fw-bold">{{ user.username }}</div>
                                         <small class="text-muted">{{ user.email|default:"Pas d'email" }}</small>
+                                        {% if user.phone %}
+                                        <br><small class="text-muted"><i class="bi bi-telephone"></i> {{ user.phone }}</small>
+                                        {% endif %}
                                     </div>
                                 </div>
                             </td>
