@@ -625,21 +625,9 @@ def analytics_dashboard(request):
     """
     Tableau de bord analytics
     """
-    from apps.ssi.services_extra.analytics import AnalyticsService
+    from .analytics_service import AnalyticsService
     
     # Récupérer toutes les statistiques
-    user_stats = AnalyticsService.get_user_statistics()
-    credential_stats = AnalyticsService.get_credential_statistics()
-    did_stats = AnalyticsService.get_did_statistics()
-    presentation_stats = AnalyticsService.get_presentation_statistics()
-    usage_trends = AnalyticsService.get_usage_trends(days=30)
-    security_alerts = AnalyticsService.get_security_alerts()
+    dashboard_data = AnalyticsService.get_dashboard_data()
     
-    return render(request, 'admin_dashboard/analytics.html', {
-        'user_stats': user_stats,
-        'credential_stats': credential_stats,
-        'did_stats': did_stats,
-        'presentation_stats': presentation_stats,
-        'usage_trends': usage_trends,
-        'security_alerts': security_alerts
-    })
+    return render(request, 'admin_dashboard/analytics.html', dashboard_data)

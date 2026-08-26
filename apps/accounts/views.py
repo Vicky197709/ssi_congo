@@ -601,6 +601,39 @@ def update_preferences(request):
 
 
 @login_required
+def register_device_token(request):
+    """
+    Enregistrer le device token pour les notifications push
+    """
+    if request.method == 'POST':
+        device_token = request.POST.get('device_token')
+        platform = request.POST.get('platform', 'unknown')  # ios, android, web
+        
+        if device_token:
+            request.user.device_token = device_token
+            request.user.push_notifications = request.POST.get('push_enabled', 'true') == 'true'
+            request.user.save()
+            
+            from django.http import JsonResponse
+            return JsonResponse({
+                'success': True,
+                'message': 'Device token enregistré avec succès'
+            })
+        else:
+            from django.http import JsonResponse
+            return JsonResponse({
+                'success': False,
+                'message': 'Device token manquant'
+            }, status=400)
+    
+    from django.http import JsonResponse
+    return JsonResponse({
+        'success': False,
+        'message': 'Méthode non autorisée'
+    }, status=405)
+
+
+@login_required
 def delete_account(request):
     """
     Supprimer le compte utilisateur

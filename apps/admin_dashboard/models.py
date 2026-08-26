@@ -68,3 +68,34 @@ class SecurityAlert(models.Model):
     
     def __str__(self):
         return f"{self.title} ({self.severity})"
+
+
+class AnalyticsMetric(models.Model):
+    """
+    Métrique analytics pour le tableau de bord
+    """
+    METRIC_TYPE_CHOICES = [
+        ('count', 'Comptage'),
+        ('percentage', 'Pourcentage'),
+        ('average', 'Moyenne'),
+        ('sum', 'Somme')
+    ]
+    
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    
+    metric_name = models.CharField(max_length=100)
+    metric_value = models.FloatField()
+    metric_type = models.CharField(max_length=50, choices=METRIC_TYPE_CHOICES)
+    dimension = models.CharField(max_length=50, blank=True)  # Pour filtrer (ex: user_type)
+    
+    # Métadonnées
+    recorded_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        indexes = [
+            models.Index(fields=['metric_name', 'recorded_at']),
+            models.Index(fields=['dimension', 'recorded_at']),
+        ]
+    
+    def __str__(self):
+        return f"{self.metric_name}: {self.metric_value} ({self.metric_type})"

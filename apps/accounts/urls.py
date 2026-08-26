@@ -18,6 +18,7 @@ urlpatterns = [
     path('update-notifications/', views.update_notifications, name='update_notifications'),
     path('update-privacy/', views.update_privacy, name='update_privacy'),
     path('update-preferences/', views.update_preferences, name='update_preferences'),
+    path('register-device-token/', views.register_device_token, name='register_device_token'),
     path('delete-account/', views.delete_account, name='delete_account'),
     path('activity-history/', views.activity_history, name='activity_history'),
     path('password-reset/', views.password_reset_request, name='password_reset'),

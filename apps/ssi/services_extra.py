@@ -4,6 +4,7 @@ Notifications, alertes, et autres fonctionnalités auxiliaires
 """
 from django.utils import timezone
 from apps.ssi.models import Notification, AuditLog
+from apps.ssi.services_push import PushNotificationService
 
 
 class NotificationService:
@@ -22,6 +23,8 @@ class NotificationService:
                 link=f'/ssi/requests-received/',
                 read=False
             )
+            # Envoyer notification push
+            PushNotificationService.notify_credential_requested(credential_request)
     
     @staticmethod
     def notify_credential_issued(credential):
@@ -35,6 +38,14 @@ class NotificationService:
                 message=f'Vous avez reçu un nouveau credential: {credential.schema.name}',
                 link=f'/ssi/credential/{credential.id}/',
                 read=False
+            )
+            # Envoyer notification push
+            PushNotificationService.send_push_notification(
+                user=credential.holder.user,
+                title="Nouveau Credential Reçu",
+                message=f"Vous avez reçu un nouveau credential: {credential.schema.name}",
+                notification_type='credential',
+                link=f'/ssi/credential/{credential.id}/'
             )
     
     @staticmethod
@@ -50,6 +61,8 @@ class NotificationService:
                 link=f'/ssi/credential/{credential.id}/',
                 read=False
             )
+            # Envoyer notification push
+            PushNotificationService.notify_credential_revoked(credential, reason)
     
     @staticmethod
     def notify_presentation_request(presentation_request):
@@ -64,6 +77,8 @@ class NotificationService:
                 link=f'/ssi/presentation-request/{presentation_request.id}/respond/',
                 read=False
             )
+            # Envoyer notification push
+            PushNotificationService.notify_presentation_request(presentation_request)
     
     @staticmethod
     def notify_presentation_received(presentation):
@@ -78,6 +93,8 @@ class NotificationService:
                 link=f'/ssi/verify-presentation/{presentation.id}/',
                 read=False
             )
+            # Envoyer notification push
+            PushNotificationService.notify_presentation_received(presentation)
     
     @staticmethod
     def notify_kyc_verified(kyc_record):
@@ -91,6 +108,14 @@ class NotificationService:
                 message=f'Votre KYC a été vérifié avec succès',
                 link=f'/financial/kyc/{kyc_record.id}/',
                 read=False
+            )
+            # Envoyer notification push
+            PushNotificationService.send_push_notification(
+                user=kyc_record.holder_did.user,
+                title="KYC Vérifié",
+                message="Votre KYC a été vérifié avec succès",
+                notification_type='system',
+                link=f'/financial/kyc/{kyc_record.id}/'
             )
     
     @staticmethod
@@ -112,4 +137,12 @@ class NotificationService:
                 message=f'Votre demande de prêt de {loan_request.amount} USD a été {status_text}',
                 link=f'/financial/loan/{loan_request.id}/',
                 read=False
+            )
+            # Envoyer notification push
+            PushNotificationService.send_push_notification(
+                user=loan_request.holder_did.user,
+                title="Statut de Prêt",
+                message=f'Votre demande de prêt de {loan_request.amount} USD a été {status_text}',
+                notification_type='system',
+                link=f'/financial/loan/{loan_request.id}/'
             )

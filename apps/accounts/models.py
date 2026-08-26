@@ -43,6 +43,8 @@ class CustomUser(AbstractUser):
     sms_notifications = models.BooleanField(default=False)
     credential_notifications = models.BooleanField(default=True)
     presentation_notifications = models.BooleanField(default=True)
+    push_notifications = models.BooleanField(default=True)
+    device_token = models.CharField(max_length=255, blank=True, null=True)  # Token pour notifications push
     
     # Confidentialité
     profile_visible = models.BooleanField(default=False)

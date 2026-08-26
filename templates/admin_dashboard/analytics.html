@@ -33,15 +33,15 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-center bg-info text-white">
+            <div class="card text-center bg-warning text-white">
                 <div class="card-body">
-                    <h3 class="card-title">{{ user_stats.new_users_today }}</h3>
-                    <p class="card-text">Nouveaux Aujourd'hui</p>
+                    <h3 class="card-title">{{ user_stats.inactive }}</h3>
+                    <p class="card-text">Utilisateurs Inactifs</p>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card text-center bg-warning text-white">
+            <div class="card text-center bg-info text-white">
                 <div class="card-body">
                     <h3 class="card-title">{{ user_stats.trust_anchors }}</h3>
                     <p class="card-text">Trust Anchors</p>
@@ -57,7 +57,7 @@
         </div>
         <div class="card-body">
             <div class="row">
-                <div class="col-md-3">
+                <div class="col-md-6">
                     <div class="list-group">
                         <div class="list-group-item d-flex justify-content-between align-items-center">
                             Holders
@@ -76,6 +76,9 @@
                             <span class="badge bg-danger rounded-pill">{{ user_stats.by_type.admin|default:0 }}</span>
                         </div>
                     </div>
+                </div>
+                <div class="col-md-6">
+                    <canvas id="userTypeChart"></canvas>
                 </div>
             </div>
         </div>
@@ -110,8 +113,8 @@
         <div class="col-md-3">
             <div class="card text-center bg-warning text-white">
                 <div class="card-body">
-                    <h3 class="card-title">{{ credential_stats.credentials_issued_week }}</h3>
-                    <p class="card-text">Émis cette semaine</p>
+                    <h3 class="card-title">{{ credential_stats.expired }}</h3>
+                    <p class="card-text">Credentials Expirés</p>
                 </div>
             </div>
         </div>
@@ -136,10 +139,10 @@
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card text-center bg-info text-white">
+            <div class="card text-center bg-danger text-white">
                 <div class="card-body">
-                    <h3 class="card-title">{{ did_stats.dids_created_week }}</h3>
-                    <p class="card-text">Créés cette semaine</p>
+                    <h3 class="card-title">{{ did_stats.deactivated }}</h3>
+                    <p class="card-text">DIDs Désactivés</p>
                 </div>
             </div>
         </div>
@@ -158,100 +161,73 @@
         <div class="col-md-4">
             <div class="card text-center bg-success text-white">
                 <div class="card-body">
-                    <h3 class="card-title">{{ presentation_stats.valid }}</h3>
+                    <h3 class="card-title">{{ presentation_stats.verified }}</h3>
                     <p class="card-text">Présentations Validées</p>
                 </div>
             </div>
         </div>
         <div class="col-md-4">
-            <div class="card text-center bg-info text-white">
+            <div class="card text-center bg-danger text-white">
                 <div class="card-body">
-                    <h3 class="card-title">{{ presentation_stats.presentations_week }}</h3>
-                    <p class="card-text">Cette semaine</p>
+                    <h3 class="card-title">{{ presentation_stats.failed }}</h3>
+                    <p class="card-text">Présentations Échouées</p>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Security Alerts -->
+    <!-- Performance Metrics -->
     <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title mb-0">Alertes de Sécurité Récentes</h3>
-            <span class="badge bg-danger">{{ security_alerts.suspicious_actions }} actions suspectes</span>
+        <div class="card-header">
+            <h3 class="card-title">Métriques de Performance</h3>
         </div>
         <div class="card-body">
-            {% if security_alerts.recent_logs %}
-                <div class="table-responsive">
-                    <table class="table table-striped">
-                        <thead>
-                            <tr>
-                                <th>Utilisateur</th>
-                                <th>Action</th>
-                                <th>Détails</th>
-                                <th>Date</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for log in security_alerts.recent_logs %}
-                            <tr>
-                                <td>{{ log.user.username }}</td>
-                                <td>{{ log.action }}</td>
-                                <td>{{ log.details }}</td>
-                                <td>{{ log.timestamp|date:"d/m/Y H:i" }}</td>
-                            </tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
+            <div class="row">
+                <div class="col-md-6">
+                    <h5>Taux de Succès de Vérification</h5>
+                    <div class="progress mb-3">
+                        <div class="progress-bar bg-success" role="progressbar" style="width: {{ performance_metrics.verification_success_rate }}%;" aria-valuenow="{{ performance_metrics.verification_success_rate }}" aria-valuemin="0" aria-valuemax="100">
+                            {{ performance_metrics.verification_success_rate }}%
+                        </div>
+                    </div>
                 </div>
-            {% else %}
-                <p class="text-muted">Aucune alerte récente</p>
-            {% endif %}
+                <div class="col-md-6">
+                    <h5>Total Présentations</h5>
+                    <p class="display-4">{{ performance_metrics.total_presentations }}</p>
+                </div>
+            </div>
         </div>
     </div>
 
-    <!-- Usage Trends -->
-    <div class="card">
+    <!-- Usage Trends Chart -->
+    <div class="card mb-4">
         <div class="card-header">
             <h3 class="card-title">Tendances d'Utilisation (30 jours)</h3>
         </div>
         <div class="card-body">
+            <canvas id="usageTrendsChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Credential Schema Distribution -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Distribution des Credentials par Schéma</h3>
+        </div>
+        <div class="card-body">
             <div class="row">
-                <div class="col-md-4">
-                    <h5>Nouveaux Utilisateurs</h5>
-                    <ul class="list-group">
-                        {% for item in usage_trends.new_users|slice:":5" %}
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            {{ item.date }}
-                            <span class="badge bg-primary rounded-pill">{{ item.count }}</span>
-                        </li>
-                        {% empty %}
-                        <li class="list-group-item text-muted">Aucune donnée</li>
-                        {% endfor %}
-                    </ul>
+                <div class="col-md-6">
+                    <canvas id="schemaChart"></canvas>
                 </div>
-                <div class="col-md-4">
-                    <h5>Credentials Émis</h5>
+                <div class="col-md-6">
                     <ul class="list-group">
-                        {% for item in usage_trends.credentials_issued|slice:":5" %}
+                        {% for schema_name, count in credential_stats.by_schema.items %}
                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                            {{ item.date }}
-                            <span class="badge bg-success rounded-pill">{{ item.count }}</span>
+                            {{ schema_name }}
+                            <span class="badge bg-primary rounded-pill">{{ count }}</span>
                         </li>
                         {% empty %}
-                        <li class="list-group-item text-muted">Aucune donnée</li>
-                        {% endfor %}
-                    </ul>
-                </div>
-                <div class="col-md-4">
-                    <h5>Présentations</h5>
-                    <ul class="list-group">
-                        {% for item in usage_trends.presentations|slice:":5" %}
-                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                            {{ item.date }}
-                            <span class="badge bg-info rounded-pill">{{ item.count }}</span>
-                        </li>
-                        {% empty %}
-                        <li class="list-group-item text-muted">Aucune donnée</li>
+                        <li class="list-group-item text-muted">Aucun credential</li>
                         {% endfor %}
                     </ul>
                 </div>
@@ -259,4 +235,104 @@
         </div>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// User Type Distribution Chart
+const userTypeCtx = document.getElementById('userTypeChart').getContext('2d');
+new Chart(userTypeCtx, {
+    type: 'doughnut',
+    data: {
+        labels: ['Holders', 'Issuers', 'Verifiers', 'Admins'],
+        datasets: [{
+            data: [
+                {{ user_stats.by_type.holder|default:0 }},
+                {{ user_stats.by_type.issuer|default:0 }},
+                {{ user_stats.by_type.verifier|default:0 }},
+                {{ user_stats.by_type.admin|default:0 }}
+            ],
+            backgroundColor: ['#0d6efd', '#198754', '#0dcaf0', '#dc3545']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Usage Trends Chart
+const usageTrendsCtx = document.getElementById('usageTrendsChart').getContext('2d');
+const labels = {{ usage_trends.new_users|map:"date"|safe }};
+const newUsersData = {{ usage_trends.new_users|map:"count"|safe }};
+const credentialsIssuedData = {{ usage_trends.credentials_issued|map:"count"|safe }};
+const presentationsData = {{ usage_trends.presentations|map:"count"|safe }};
+
+new Chart(usageTrendsCtx, {
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [
+            {
+                label: 'Nouveaux Utilisateurs',
+                data: newUsersData,
+                borderColor: '#0d6efd',
+                backgroundColor: 'rgba(13, 110, 253, 0.1)',
+                fill: true
+            },
+            {
+                label: 'Credentials Émis',
+                data: credentialsIssuedData,
+                borderColor: '#198754',
+                backgroundColor: 'rgba(25, 135, 84, 0.1)',
+                fill: true
+            },
+            {
+                label: 'Présentations',
+                data: presentationsData,
+                borderColor: '#0dcaf0',
+                backgroundColor: 'rgba(13, 202, 240, 0.1)',
+                fill: true
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        },
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Schema Distribution Chart
+const schemaCtx = document.getElementById('schemaChart').getContext('2d');
+new Chart(schemaCtx, {
+    type: 'pie',
+    data: {
+        labels: [{% for schema_name in credential_stats.by_schema.keys %}'{{ schema_name }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+        datasets: [{
+            data: [{% for count in credential_stats.by_schema.values %}{{ count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+            backgroundColor: ['#0d6efd', '#198754', '#0dcaf0', '#ffc107', '#dc3545', '#6c757d']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+</script>
 {% endblock %}
