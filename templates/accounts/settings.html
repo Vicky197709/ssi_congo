@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="container-fluid dashboard-container">
     <!-- Back Button -->
     <div class="mb-3">
         <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">
@@ -89,7 +92,7 @@
                         </div>
                         <div class="card-body">
                             <div class="text-center mb-3">
-                                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px; background: linear-gradient(135deg, var(--primary-400) 0%, var(--secondary-400) 100%); font-size: 3rem; color: white;">
+                                <div class="rounded-circle d-inline-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px; background: linear-gradient(135deg, var(--color-primary-container) 0%, var(--color-secondary) 100%); font-size: 3rem; color: var(--color-on-primary);">
                                     <i class="bi bi-person-circle"></i>
                                 </div>
                             </div>

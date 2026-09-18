@@ -1,0 +1,58 @@
+{% load static %}
+<!-- Offline-First Indicator Component -->
+<div class="offline-badge" id="offline-indicator" style="display: none;">
+    <i class="bi bi-wifi-off"></i>
+    <span>Mode Hors-Ligne</span>
+</div>
+
+<script>
+// Offline detection and indicator toggle
+function updateOnlineStatus() {
+    const indicator = document.getElementById('offline-indicator');
+    if (navigator.onLine) {
+        indicator.style.display = 'none';
+    } else {
+        indicator.style.display = 'flex';
+    }
+}
+
+// Listen for online/offline events
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+
+// Initial check
+updateOnlineStatus();
+</script>
+
+<style>
+.offline-badge {
+    background-color: #fef3c7;
+    color: #b45309;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: var(--radius-full);
+    position: fixed;
+    top: 80px;
+    right: 1rem;
+    z-index: 999;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid #fcd34d;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-body);
+    animation: slideIn 0.3s ease;
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+</style>

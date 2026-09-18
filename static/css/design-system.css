@@ -1,63 +1,109 @@
 /* 
  * SSI Finance Inclusive - Design System
- * Professional UI/UX for Financial Inclusion in DRC
+ * Professional UI/UX based on The Digital Vault specifications
+ * Ethos Identity Color Palette
  */
+
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
 
 /* ============================================
    CSS VARIABLES - DESIGN TOKENS
+   Ethos Identity Palette
    ============================================ */
 
 :root {
-    /* Primary Colors - Trust and Security */
-    --primary-900: #0A1628;
-    --primary-800: #132240;
-    --primary-700: #1B2F4F;
-    --primary-600: #24406B;
-    --primary-500: #2D5190;
-    --primary-400: #4A7AD4;
-    --primary-300: #7BA3E0;
-    --primary-200: #B0C8F0;
-    --primary-100: #D8E5F8;
+    /* Typographie */
+    --font-headline: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
 
-    /* Secondary Colors - Innovation and Modernity */
-    --secondary-900: #0D1F2D;
-    --secondary-800: #163A4A;
-    --secondary-700: #1E4F63;
-    --secondary-600: #26687A;
-    --secondary-500: #2E8B9A;
-    --secondary-400: #5CACB8;
-    --secondary-300: #8CC8D1;
-    --secondary-200: #BBDFE5;
-    --secondary-100: #E3F2F5;
+    /* Palette Ethos Identity - Light Mode */
+    --color-primary: #003178;
+    --color-primary-container: #0d47a1;
+    --color-primary-fixed: #d9e2ff;
+    --color-primary-fixed-dim: #b0c6ff;
+    --color-on-primary: #ffffff;
+    --color-on-primary-container: #a1bbff;
 
-    /* Neutral Colors - Readability */
-    --neutral-900: #121212;
-    --neutral-800: #1E1E1E;
-    --neutral-700: #2D2D2D;
-    --neutral-600: #4A4A4A;
-    --neutral-500: #737373;
-    --neutral-400: #A3A3A3;
-    --neutral-300: #C4C4C4;
-    --neutral-200: #E5E5E5;
-    --neutral-100: #F5F5F5;
-    --neutral-50: #FAFAFA;
+    --color-secondary: #14696d;
+    --color-secondary-container: #a3ecf0;
+    --color-secondary-fixed: #a6eff3;
+    --color-on-secondary: #ffffff;
+    --color-on-secondary-container: #1b6d71;
 
-    /* Semantic Colors - Feedback */
-    --success-500: #2E7D32;
-    --success-100: #E8F5E9;
-    --warning-500: #F57C00;
-    --warning-100: #FFF3E0;
-    --error-500: #C62828;
-    --error-100: #FFEBEE;
-    --info-500: #1565C0;
-    --info-100: #E3F2FD;
+    --color-tertiary: #005914;
+    --color-tertiary-container: #003f0b;
+    --color-tertiary-fixed: #a3f69c;
+    --color-on-tertiary: #ffffff;
+
+    --color-error: #ba1a1a;
+    --color-error-container: #ffdad6;
+    --color-on-error: #ffffff;
+    --color-on-error-container: #93000a;
+
+    --color-background: #faf8ff;
+    --color-surface: #faf8ff;
+    --color-surface-bright: #faf8ff;
+    --color-surface-dim: #d9d9e1;
+    --color-surface-container-lowest: #ffffff;
+    --color-surface-container-low: #f3f3fb;
+    --color-surface-container: #ededf5;
+    --color-surface-container-high: #e8e7f0;
+    --color-surface-container-highest: #e2e2ea;
+
+    --color-on-surface: #1a1b21;
+    --color-on-surface-variant: #434652;
+    --color-outline: #737783;
+    --color-outline-variant: #c3c6d4;
+
+    /* Legacy variables for compatibility */
+    --primary-900: #003178;
+    --primary-800: #002152;
+    --primary-700: #0d47a1;
+    --primary-600: #003178;
+    --primary-500: #0d47a1;
+    --primary-400: #b0c6ff;
+    --primary-300: #d9e2ff;
+    --primary-200: #e8e7f0;
+    --primary-100: #f3f3fb;
+
+    --secondary-900: #00373a;
+    --secondary-800: #004f53;
+    --secondary-700: #14696d;
+    --secondary-600: #1b6d71;
+    --secondary-500: #8ad3d7;
+    --secondary-400: #a3ecf0;
+    --secondary-300: #a6eff3;
+    --secondary-200: #c3c6d4;
+    --secondary-100: #e2e2ea;
+
+    --neutral-900: #1a1b21;
+    --neutral-800: #282a2f;
+    --neutral-700: #434652;
+    --neutral-600: #737783;
+    --neutral-500: #8e9099;
+    --neutral-400: #c4c6d0;
+    --neutral-300: #c3c6d4;
+    --neutral-200: #e8e7f0;
+    --neutral-100: #f3f3fb;
+    --neutral-50: #faf8ff;
+
+    --success-500: #166534;
+    --success-100: #dcfce7;
+    --warning-500: #f59e0b;
+    --warning-100: #fef3c7;
+    --error-500: #ba1a1a;
+    --error-100: #fee2e2;
+    --info-500: #0d47a1;
+    --info-100: #d9e2ff;
 
     /* Gradients */
-    --gradient-primary: linear-gradient(135deg, #0A1628 0%, #2D5190 100%);
-    --gradient-secondary: linear-gradient(135deg, #1B2F4F 0%, #2E8B9A 100%);
-    --gradient-success: linear-gradient(135deg, #2E7D32 0%, #66BB6A 100%);
-    --gradient-warning: linear-gradient(135deg, #F57C00 0%, #FFB74D 100%);
-    --gradient-error: linear-gradient(135deg, #C62828 0%, #EF5350 100%);
+    --gradient-primary: linear-gradient(135deg, #003178 0%, #0d47a1 100%);
+    --gradient-secondary: linear-gradient(135deg, #14696d 0%, #1b6d71 100%);
+    --gradient-success: linear-gradient(135deg, #166534 0%, #22c55e 100%);
+    --gradient-warning: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+    --gradient-error: linear-gradient(135deg, #ba1a1a 0%, #dc2626 100%);
 
     /* Typography Scale */
     --heading-1xl: 3.5rem;
@@ -91,16 +137,19 @@
     --space-11: 3.5rem;
     --space-12: 4rem;
 
-    /* Border Radius */
-    --radius-sm: 4px;
-    --radius-md: 8px;
-    --radius-lg: 12px;
-    --radius-xl: 16px;
-    --radius-2xl: 24px;
+    /* Rayons et Élévations */
+    --radius-sm: 0.375rem;   /* 6px */
+    --radius-md: 0.5rem;     /* 8px */
+    --radius-lg: 0.75rem;    /* 12px */
+    --radius-xl: 1rem;       /* 16px */
+    --radius-2xl: 1.5rem;    /* 24px */
     --radius-full: 9999px;
 
-    /* Shadows */
-    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-card: 0 4px 20px -2px rgba(26, 27, 33, 0.05);
+    --shadow-float: 0 8px 32px 0 rgba(26, 27, 33, 0.08);
+    --shadow-glow-primary: 0 8px 24px -4px rgba(13, 71, 161, 0.25);
+    --shadow-glow-error: 0 8px 24px -4px rgba(186, 26, 26, 0.25);
     --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06);
     --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.08);
     --shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.12);
@@ -123,13 +172,12 @@
 }
 
 body {
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-family: var(--font-body);
     font-size: var(--body-md);
     line-height: 1.6;
-    color: var(--neutral-900);
-    background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
+    color: var(--color-on-surface);
+    background: var(--color-background);
     min-height: 100vh;
-    background-attachment: fixed;
     padding-top: 72px; /* Compenser la navbar fixe */
 }
 
@@ -138,19 +186,23 @@ body {
    ============================================ */
 
 .navbar {
-    background: var(--primary-900);
+    background: rgba(250, 248, 255, 0.82);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     height: 72px;
     padding: 0 var(--space-6);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
     position: fixed;
     top: 0;
     left: 0;
     right: 0;
     z-index: 1000;
+    border-bottom: 1px solid rgba(195, 198, 212, 0.25);
 }
 
 .navbar-brand {
-    color: #FFFFFF;
+    color: var(--color-primary);
+    font-family: var(--font-headline);
     font-size: 1.5rem;
     font-weight: 800;
     display: flex;
@@ -160,26 +212,29 @@ body {
 }
 
 .navbar-brand i {
-    color: var(--primary-400);
+    color: var(--color-primary);
     font-size: 1.75rem;
 }
 
 .nav-link {
-    color: var(--neutral-200);
+    color: var(--color-on-surface-variant);
     font-weight: 500;
     padding: var(--space-2) var(--space-4);
     transition: all var(--transition-base);
     text-decoration: none;
     border-radius: var(--radius-md);
+    position: relative;
 }
 
 .nav-link:hover {
-    color: #FFFFFF;
-    background: rgba(255, 255, 255, 0.1);
+    color: var(--color-primary);
+    background: rgba(0, 49, 120, 0.08);
+    transform: translateY(-1px);
 }
 
 .nav-link.active {
-    color: #FFFFFF;
+    color: var(--color-primary);
+    background: rgba(0, 49, 120, 0.12);
     position: relative;
 }
 
@@ -190,8 +245,9 @@ body {
     left: var(--space-4);
     right: var(--space-4);
     height: 2px;
-    background: var(--primary-400);
+    background: var(--gradient-primary);
     border-radius: 2px;
+    animation: slideIn 0.3s ease;
 }
 
 /* ============================================
@@ -216,13 +272,30 @@ body {
 .btn-primary {
     background: var(--gradient-primary);
     color: #FFFFFF;
-    box-shadow: 0 2px 4px rgba(45, 81, 144, 0.3);
+    box-shadow: 0 4px 15px rgba(45, 81, 144, 0.4);
+    position: relative;
+    overflow: hidden;
+}
+
+.btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn-primary:hover::before {
+    left: 100%;
 }
 
 .btn-primary:hover {
     background: var(--primary-600);
     transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(45, 81, 144, 0.4);
+    box-shadow: 0 6px 20px rgba(45, 81, 144, 0.5);
 }
 
 .btn-secondary {
@@ -282,12 +355,14 @@ body {
    ============================================ */
 
 .card {
-    background: #FFFFFF;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border-radius: var(--radius-xl);
     box-shadow: var(--shadow-md);
     padding: var(--space-4);
     transition: all var(--transition-slow);
-    border: none;
+    border: 1px solid rgba(255, 255, 255, 0.8);
     position: relative;
     overflow: hidden;
 }
@@ -311,6 +386,7 @@ body {
 .card:hover {
     transform: translateY(-6px);
     box-shadow: var(--shadow-2xl);
+    background: rgba(255, 255, 255, 0.98);
 }
 
 .card-header {
@@ -423,13 +499,17 @@ body {
     border-radius: var(--radius-md);
     font-size: var(--body-md);
     transition: all var(--transition-base);
-    background: #FFFFFF;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
 }
 
 .form-control:focus {
     outline: none;
     border-color: var(--primary-400);
-    box-shadow: 0 0 0 4px rgba(45, 81, 144, 0.1);
+    box-shadow: 0 0 0 4px rgba(45, 81, 144, 0.15), 0 4px 12px rgba(45, 81, 144, 0.1);
+    background: rgba(255, 255, 255, 0.98);
+    transform: translateY(-1px);
 }
 
 .form-control::placeholder {
@@ -879,6 +959,21 @@ body {
     position: relative;
 }
 
+/* Responsive padding for dashboard-container */
+@media (min-width: 768px) {
+    .dashboard-container {
+        padding-left: var(--space-6);
+        padding-right: var(--space-6);
+    }
+}
+
+@media (min-width: 1200px) {
+    .dashboard-container {
+        padding-left: var(--space-8);
+        padding-right: var(--space-8);
+    }
+}
+
 .dashboard-container::before {
     content: '';
     position: absolute;
@@ -925,26 +1020,38 @@ body {
 }
 
 .stat-card {
-    background: #FFFFFF;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
     border-radius: var(--radius-xl);
     padding: var(--space-4);
     box-shadow: var(--shadow-sm);
     transition: all var(--transition-slow);
     position: relative;
     overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.8);
 }
 
 .stat-card::before {
-    display: none;
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: opacity var(--transition-base);
 }
 
 .stat-card:hover::before {
-    transform: scaleX(1);
+    opacity: 1;
 }
 
 .stat-card:hover {
     transform: translateY(-4px);
     box-shadow: var(--shadow-lg);
+    background: rgba(255, 255, 255, 0.98);
 }
 
 .stat-icon {
@@ -1216,6 +1323,153 @@ body {
 }
 
 /* ============================================
+   BADGES & INDICATEURS CRYPTOGRAPHIQUES
+   ============================================ */
+
+/* Badge DID & Statut Ledger */
+.badge-did {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.625rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    border-radius: var(--radius-full);
+    background-color: var(--color-surface-container-low);
+    color: var(--color-primary);
+    border: 1px solid rgba(195, 198, 212, 0.5);
+}
+
+/* Badge Statut ZKP Validé */
+.badge-zkp-verified {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: var(--success-100);
+    color: var(--success-500);
+    border-radius: var(--radius-full);
+}
+
+/* Badge Statut Révoqué */
+.badge-revoked {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    background-color: var(--error-100);
+    color: var(--error-500);
+    border-radius: var(--radius-full);
+}
+
+/* ============================================
+   CARTES VERIFIABLE CREDENTIAL
+   Style Carte Plastifiée / Wallet
+   ============================================ */
+
+.card-credential {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-2xl);
+    padding: 1.5rem;
+    background: linear-gradient(135deg, var(--color-primary-container) 0%, var(--primary-800) 100%);
+    color: var(--color-on-primary);
+    box-shadow: 0 10px 25px -5px rgba(0, 49, 120, 0.3);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card-credential:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 28px -4px rgba(0, 49, 120, 0.4);
+}
+
+.card-credential.is-revoked::after {
+    content: "RÉVOQUÉ";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) rotate(-15deg);
+    font-family: var(--font-headline);
+    font-size: 2.75rem;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: rgba(220, 38, 38, 0.85);
+    border: 4px solid rgba(220, 38, 38, 0.85);
+    padding: 0.5rem 1.75rem;
+    border-radius: 0.75rem;
+    pointer-events: none;
+    background: rgba(254, 226, 226, 0.25);
+    backdrop-filter: blur(2px);
+}
+
+/* ============================================
+   CONSOLE TERMINAL / LOGS CRYPTOGRAPHIQUES
+   ============================================ */
+
+.terminal-window {
+    background-color: var(--neutral-900);
+    color: var(--neutral-100);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    border-radius: var(--radius-xl);
+    padding: 1.25rem;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.terminal-line-crit {
+    color: #ffb4ab;
+    font-weight: 600;
+}
+
+.terminal-line-success {
+    color: #88d982;
+}
+
+.terminal-line-dim {
+    color: var(--neutral-600);
+}
+
+/* ============================================
+   OFFLINE-FIRST INDICATOR
+   ============================================ */
+
+.offline-badge {
+    background-color: #fef3c7;
+    color: #b45309;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    border-radius: var(--radius-full);
+    position: fixed;
+    top: 80px;
+    right: 1rem;
+    z-index: 999;
+    box-shadow: var(--shadow-sm);
+}
+
+/* ============================================
+   MATERIAL SYMBOLS ICONS
+   ============================================ */
+
+.icon-fill {
+    font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+.icon-outlined {
+    font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+}
+
+/* ============================================
    RESPONSIVE
    ============================================ */
 
@@ -1252,5 +1506,14 @@ body {
 
     .stats-grid {
         grid-template-columns: 1fr;
+    }
+
+    .card-credential {
+        padding: 1rem;
+    }
+
+    .terminal-window {
+        font-size: 0.75rem;
+        padding: 1rem;
     }
 }

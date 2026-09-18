@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 1600px; margin-left: auto; margin-right: auto;">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="container-fluid dashboard-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Dashboard Finance Inclusive</h1>
         <p class="dashboard-subtitle">Gérez vos KYC, demandes de prêt et score de crédit</p>

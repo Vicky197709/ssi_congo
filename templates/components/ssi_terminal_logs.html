@@ -1,0 +1,202 @@
+{% load static %}
+<!-- Terminal Logs Component - Cryptographic Audit Logs -->
+<div class="terminal-window">
+    <div class="terminal-header">
+        <div class="terminal-title">
+            <i class="bi bi-terminal"></i>
+            <span>Audit Ledger - Logs Cryptographiques</span>
+        </div>
+        <div class="terminal-status">
+            <span class="status-dot status-online"></span>
+            <span class="status-text">Connected to Indy Pool</span>
+        </div>
+    </div>
+    
+    <div class="terminal-body">
+        {% for log in logs %}
+        <div class="terminal-line {{ log.level_class }}">
+            <span class="terminal-timestamp">{{ log.timestamp|date:"H:i:s" }}</span>
+            <span class="terminal-level">[{{ log.level }}]</span>
+            <span class="terminal-message">{{ log.message }}</span>
+            {% if log.hash %}
+            <span class="terminal-hash">{{ log.hash|slice:":16" }}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    
+    <div class="terminal-footer">
+        <div class="terminal-stats">
+            <span>Total: {{ logs|length }} entries</span>
+            <span>TPS: {{ tps }}</span>
+            <span>Latency: {{ latency }}ms</span>
+        </div>
+    </div>
+</div>
+
+<style>
+.terminal-window {
+    background-color: var(--neutral-900);
+    color: var(--neutral-100);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    border-radius: var(--radius-xl);
+    padding: 1.25rem;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    margin-bottom: 1.5rem;
+}
+
+.terminal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.75rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.terminal-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--neutral-100);
+}
+
+.terminal-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--success-500);
+}
+
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: var(--success-500);
+    animation: pulse 2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.terminal-body {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-bottom: 0.75rem;
+}
+
+.terminal-body::-webkit-scrollbar {
+    width: 6px;
+}
+
+.terminal-body::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.terminal-body::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 3px;
+}
+
+.terminal-line {
+    padding: 0.25rem 0;
+    word-break: break-all;
+}
+
+.terminal-timestamp {
+    color: var(--neutral-600);
+    opacity: 0.6;
+    margin-right: 0.5rem;
+}
+
+.terminal-level {
+    color: var(--neutral-400);
+    margin-right: 0.5rem;
+}
+
+.terminal-message {
+    color: var(--neutral-100);
+    margin-right: 0.5rem;
+}
+
+.terminal-hash {
+    color: var(--neutral-500);
+    opacity: 0.7;
+}
+
+.terminal-line-crit {
+    color: #ffb4ab;
+    font-weight: 600;
+}
+
+.terminal-line-error {
+    color: #ff6b6b;
+    font-weight: 600;
+}
+
+.terminal-line-warning {
+    color: #ffd93d;
+}
+
+.terminal-line-success {
+    color: #88d982;
+}
+
+.terminal-line-dim {
+    color: var(--neutral-600);
+}
+
+.terminal-line-info {
+    color: #74c0fc;
+}
+
+.terminal-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 0.75rem;
+    margin-top: 0.75rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.terminal-stats {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.75rem;
+    color: var(--neutral-500);
+}
+
+/* Responsive styles for terminal logs */
+@media (max-width: 576px) {
+    .terminal-container {
+        padding: 0.75rem;
+    }
+    
+    .terminal-header {
+        font-size: 0.875rem;
+        gap: 0.5rem;
+    }
+    
+    .terminal-content {
+        font-size: 0.6875rem;
+        padding: 0.75rem;
+    }
+    
+    .terminal-footer {
+        flex-direction: column;
+        gap: 0.5rem;
+        align-items: flex-start;
+    }
+    
+    .terminal-stats {
+        gap: 1rem;
+    }
+}
+</style>

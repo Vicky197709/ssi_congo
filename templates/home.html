@@ -1,13 +1,18 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="container-fluid dashboard-container">
     <div class="row">
-        <div class="col-md-12 text-center">
-            <h1 class="mb-3">SSI Finances - Identité Auto-Souveraine</h1>
-            <p class="lead mb-4">Contrôlez vos données, sécurisez vos accès, transformez votre avenir financier en RDC</p>
+        <div class="col-md-12 text-center py-5">
+            <div class="hero-section mb-5">
+                <h1 class="hero-title">SSI Finances - Identité Auto-Souveraine</h1>
+                <p class="hero-subtitle">Contrôlez vos données, sécurisez vos accès, transformez votre avenir financier en RDC</p>
+            </div>
             
-            <div class="d-flex justify-content-center gap-3 mb-4">
+            <div class="d-flex justify-content-center gap-3 mb-5">
                 <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">
                     <i class="bi bi-person-plus"></i> Créer un compte
                 </a>
@@ -16,31 +21,37 @@
                 </a>
             </div>
             
-            <div class="row mt-3">
-                <div class="col-md-4">
-                    <div class="card h-100">
+            <div class="row mt-4">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 feature-card">
                         <div class="card-body text-center">
-                            <i class="bi bi-fingerprint" style="font-size: 2rem; color: var(--primary-color);"></i>
-                            <h5 class="mt-2">Identité Décentralisée</h5>
-                            <p class="text-muted">Contrôlez complètement votre identité numérique</p>
+                            <div class="feature-icon primary">
+                                <i class="bi bi-fingerprint"></i>
+                            </div>
+                            <h5 class="mt-3">Identité Décentralisée</h5>
+                            <p class="text-muted">Contrôlez parfaitement votre identité numérique avec la technologie SSI</p>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="card h-100">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 feature-card">
                         <div class="card-body text-center">
-                            <i class="bi bi-shield-check" style="font-size: 2rem; color: var(--success-color);"></i>
-                            <h5 class="mt-2">Sécurité Maximale</h5>
-                            <p class="text-muted">Protection avancée avec OTP et chiffrement</p>
+                            <div class="feature-icon success">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+                            <h5 class="mt-3">Sécurité Maximale</h5>
+                            <p class="text-muted">Protection avancée avec OTP, ZKP et chiffrement de bout en bout</p>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <div class="card h-100">
+                <div class="col-md-4 mb-4">
+                    <div class="card h-100 feature-card">
                         <div class="card-body text-center">
-                            <i class="bi bi-bank" style="font-size: 2rem; color: var(--warning-color);"></i>
-                            <h5 class="mt-2">Inclusion Financière</h5>
-                            <p class="text-muted">Accédez aux services financiers facilement</p>
+                            <div class="feature-icon warning">
+                                <i class="bi bi-bank"></i>
+                            </div>
+                            <h5 class="mt-3">Inclusion Financière</h5>
+                            <p class="text-muted">Accédez aux services financiers et micro-crédits facilement</p>
                         </div>
                     </div>
                 </div>
@@ -48,4 +59,61 @@
         </div>
     </div>
 </div>
+
+<style>
+.hero-section {
+    padding: 3rem 0;
+}
+
+.hero-title {
+    font-family: var(--font-headline);
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--color-primary);
+    margin-bottom: 1rem;
+}
+
+.hero-subtitle {
+    font-family: var(--font-body);
+    font-size: 1.25rem;
+    color: var(--color-on-surface-variant);
+    max-width: 700px;
+    margin: 0 auto;
+}
+
+.feature-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.feature-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--radius-xl);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    font-size: 2rem;
+}
+
+.feature-icon.primary {
+    background: var(--color-primary-container);
+    color: var(--color-on-primary);
+}
+
+.feature-icon.success {
+    background: var(--success-100);
+    color: var(--success-500);
+}
+
+.feature-icon.warning {
+    background: var(--warning-100);
+    color: var(--warning-500);
+}
+</style>
 {% endblock %}

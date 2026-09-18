@@ -41,34 +41,34 @@
         <div class="progress-bar"></div>
     </div>
     <!-- Navigation -->
-    <nav class="navbar navbar-expand-lg navbar-dark" style="background: var(--primary-600); box-shadow: 0 2px 8px rgba(0,0,0,0.1);" role="navigation" aria-label="Navigation principale">
+    <nav class="navbar navbar-expand-lg navbar-dark" role="navigation" aria-label="Navigation principale">
         <div class="container">
-            <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'home' %}" style="font-size: 1.5rem; color: white !important;" aria-label="SSI Finances - Accueil">
+            <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'home' %}" aria-label="SSI Finances - Accueil">
                 <img src="{% static 'img/logo.svg' %}" alt="SSI Finances Logo" width="32" height="32" class="me-2">
                 SSI Finances
             </a>
             
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" style="border-color: rgba(255,255,255,0.3);" aria-controls="navbarNav" aria-expanded="false" aria-label="Basculer la navigation">
-                <span class="navbar-toggler-icon" style="filter: brightness(0) invert(1);"></span>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Basculer la navigation">
+                <span class="navbar-toggler-icon"></span>
             </button>
             
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto" role="menubar">
                     {% if user.is_authenticated %}
                         <li class="nav-item" role="none">
-                            <a class="nav-link" href="{% url 'home' %}" style="color: rgba(255,255,255,0.9) !important; font-weight: 500;" role="menuitem">
+                            <a class="nav-link" href="{% url 'home' %}" role="menuitem">
                                 <i class="bi bi-house"></i> Accueil
                             </a>
                         </li>
                         
                         {% if user.user_type == 'holder' %}
                             <li class="nav-item" role="none">
-                                <a class="nav-link" href="{% url 'ssi:holder_dashboard' %}" style="color: rgba(255,255,255,0.9) !important; font-weight: 500;" role="menuitem">
+                                <a class="nav-link" href="{% url 'ssi:holder_dashboard' %}" role="menuitem">
                                     <i class="bi bi-wallet2"></i> Wallet
                                 </a>
                             </li>
                             <li class="nav-item" role="none">
-                                <a class="nav-link" href="{% url 'financial:dashboard' %}" style="color: rgba(255,255,255,0.9) !important; font-weight: 500;" role="menuitem">
+                                <a class="nav-link" href="{% url 'financial:dashboard' %}" role="menuitem">
                                     <i class="bi bi-bank"></i> Finance
                                 </a>
                             </li>
@@ -76,7 +76,7 @@
                         
                         {% if user.user_type == 'issuer' %}
                             <li class="nav-item" role="none">
-                                <a class="nav-link" href="{% url 'ssi:issuer_dashboard' %}" style="color: rgba(255,255,255,0.9) !important; font-weight: 500;" role="menuitem">
+                                <a class="nav-link" href="{% url 'ssi:issuer_dashboard' %}" role="menuitem">
                                     <i class="bi bi-file-earmark-check"></i> Émission
                                 </a>
                             </li>
@@ -84,7 +84,7 @@
                         
                         {% if user.user_type == 'verifier' %}
                             <li class="nav-item" role="none">
-                                <a class="nav-link" href="{% url 'ssi:verifier_dashboard' %}" style="color: rgba(255,255,255,0.9) !important; font-weight: 500;" role="menuitem">
+                                <a class="nav-link" href="{% url 'ssi:verifier_dashboard' %}" role="menuitem">
                                     <i class="bi bi-shield-check"></i> Vérification
                                 </a>
                             </li>
@@ -92,7 +92,7 @@
                         
                         {% if user.is_superuser or user.user_type == 'admin' %}
                             <li class="nav-item" role="none">
-                                <a class="nav-link" href="{% url 'admin_dashboard:dashboard' %}" style="color: rgba(255,255,255,0.9) !important; font-weight: 500;" role="menuitem">
+                                <a class="nav-link" href="{% url 'admin_dashboard:dashboard' %}" role="menuitem">
                                     <i class="bi bi-gear"></i> Admin
                                 </a>
                             </li>
@@ -103,7 +103,7 @@
                 <ul class="navbar-nav" role="menubar">
                     {% if user.is_authenticated %}
                         <li class="nav-item dropdown" role="none">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" style="color: white !important; font-weight: 600;" aria-expanded="false">
+                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="bi bi-person-circle"></i> {{ user.username }}
                                 <span class="badge badge-{{ user.user_type }} ms-1">{{ user.get_user_type_display }}</span>
                             </a>
@@ -115,12 +115,12 @@
                         </li>
                     {% else %}
                         <li class="nav-item" role="none">
-                            <a class="nav-link" href="{% url 'accounts:login' %}" style="color: white !important; font-weight: 500;" role="menuitem">
+                            <a class="nav-link" href="{% url 'accounts:login' %}" role="menuitem">
                                 <i class="bi bi-box-arrow-in-right"></i> Connexion
                             </a>
                         </li>
                         <li class="nav-item" role="none">
-                            <a class="nav-link btn btn-light ms-2" href="{% url 'accounts:register' %}" style="color: var(--primary-600) !important; font-weight: 600; padding: 0.5rem 1rem;" role="menuitem">
+                            <a class="nav-link btn btn-light ms-2" href="{% url 'accounts:register' %}" role="menuitem">
                                 <i class="bi bi-person-plus"></i> Inscription
                             </a>
                         </li>

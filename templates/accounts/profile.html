@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="container-fluid dashboard-container">
     <!-- Back Button -->
     <div class="mb-3">
         {% if user.user_type == 'holder' %}
@@ -28,7 +31,7 @@
     </div>
 
     <!-- Profile Cover -->
-    <div class="position-relative mb-5" style="height: 300px; background: linear-gradient(135deg, var(--primary-600) 0%, var(--secondary-500) 100%); border-radius: var(--radius-xl); overflow: hidden;">
+    <div class="position-relative mb-5" style="height: 300px; background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%); border-radius: var(--radius-xl); overflow: hidden;">
         <div class="position-absolute top-0 left-0 w-100 h-100" style="background: radial-gradient(circle at 30% 70%, rgba(255,255,255,0.1) 0%, transparent 50%);"></div>
         <div class="position-absolute bottom-0 left-0 w-100 h-100" style="background: linear-gradient(to top, rgba(0,0,0,0.3) 0%, transparent 50%);"></div>
         
@@ -46,27 +49,27 @@
             <div class="card text-center" style="margin-top: -80px; position: relative; z-index: 10;">
                 <div class="card-body">
                     <div class="position-relative d-inline-block mb-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px; background: linear-gradient(135deg, var(--primary-400) 0%, var(--secondary-400) 100%); font-size: 3rem; color: white;">
+                        <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px; background: linear-gradient(135deg, var(--color-primary-container) 0%, var(--color-secondary) 100%); font-size: 3rem; color: var(--color-on-primary);">
                             <i class="bi bi-person-circle"></i>
                         </div>
                         <button class="btn btn-light rounded-circle position-absolute bottom-0 end-0" style="width: 36px; height: 36px; padding: 0;">
                             <i class="bi bi-camera"></i>
                         </button>
                     </div>
-                    <h3 class="fw-bold mb-1">{{ user.username }}</h3>
+                    <h3 class="fw-bold mb-1" style="font-family: var(--font-headline);">{{ user.username }}</h3>
                     <p class="text-muted mb-2">{{ user.get_user_type_display }}</p>
                     <div class="d-flex justify-content-center gap-2 mb-3">
                         {% if user.is_active %}
-                            <span class="badge bg-success">
+                            <span class="badge badge-zkp-verified">
                                 <i class="bi bi-check-circle"></i> Actif
                             </span>
                         {% else %}
-                            <span class="badge bg-warning">
+                            <span class="badge badge-warning">
                                 <i class="bi bi-clock"></i> Inactif
                             </span>
                         {% endif %}
                         {% if user.is_trust_anchor %}
-                            <span class="badge bg-primary">
+                            <span class="badge badge-did">
                                 <i class="bi bi-shield-check"></i> Trust Anchor
                             </span>
                         {% endif %}

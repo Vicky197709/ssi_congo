@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="container-fluid dashboard-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Dashboard Issuer</h1>
         <p class="dashboard-subtitle">Gérez vos schémas et émettez des credentials</p>
@@ -150,7 +153,7 @@
         </div>
 
         <!-- Recent Schemas -->
-        <div class="card">
+        <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h3 class="card-title">
                     <i class="bi bi-diagram-3 me-2"></i>
@@ -197,6 +200,21 @@
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+
+        <!-- Cryptographic Audit Logs -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-terminal me-2"></i>
+                    Logs Cryptographiques
+                </h3>
+            </div>
+            <div class="card-body">
+                {% with logs=audit_logs tps=ledger_tps latency=ledger_latency %}
+                {% include 'components/ssi_terminal_logs.html' %}
+                {% endwith %}
             </div>
         </div>
     {% else %}

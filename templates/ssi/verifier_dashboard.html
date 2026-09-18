@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="container-fluid dashboard-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Dashboard Verifier</h1>
         <p class="dashboard-subtitle">Vérifiez les présentations et validez les credentials</p>
@@ -150,7 +153,7 @@
         </div>
 
         <!-- Recent Requests -->
-        <div class="card">
+        <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h3 class="card-title">
                     <i class="bi bi-clock-history me-2"></i>
@@ -193,11 +196,7 @@
                                 <td>{{ req.created_at|date:"d/m/Y H:i" }}</td>
                                 <td>
                                     {% if req.status == 'accepted' and req.presentation %}
-                                        <a href="{% url 'ssi:verify_presentation' req.presentation.id %}" class="btn btn-sm btn-primary">
-                                            <i class="bi bi-shield-check"></i> Vérifier
-                                        </a>
-                                    {% else %}
-                                        <span class="text-muted">-</span>
+                                        <a href="{% url 'ssi:verify_presentation' req.presentation.id %}" class="btn btn-sm btn-primary">Vérifier</a>
                                     {% endif %}
                                 </td>
                             </tr>
@@ -211,6 +210,25 @@
                 </div>
             </div>
         </div>
+
+        <!-- ZKP Verification Results -->
+        {% if recent_verifications %}
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-shield-check me-2"></i>
+                    Résultats de Vérification ZKP
+                </h3>
+            </div>
+            <div class="card-body">
+                {% for verification in recent_verifications %}
+                {% with predicates=verification.predicates timestamp=verification.verified_at %}
+                {% include 'components/ssi_zkp_badge.html' %}
+                {% endwith %}
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
     {% else %}
         <!-- Create DID Call to Action -->
         <div class="card text-center" style="padding: var(--space-10);">

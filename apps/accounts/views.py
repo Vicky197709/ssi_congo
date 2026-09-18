@@ -20,6 +20,18 @@ from .services import EmailService, SMSService
 from apps.ssi.models import AuditLog, DID, VerifiableCredential, SelectivePresentation, Schema
 
 
+def get_client_ip(request):
+    """
+    Récupère l'adresse IP du client depuis la requête
+    """
+    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+    if x_forwarded_for:
+        ip = x_forwarded_for.split(',')[0]
+    else:
+        ip = request.META.get('REMOTE_ADDR')
+    return ip
+
+
 def register(request):
     """
     Inscription d'un nouvel utilisateur

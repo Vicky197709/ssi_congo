@@ -19,6 +19,18 @@ from .crypto import SSICrypto
 from apps.accounts.permissions import require_holder, require_issuer, require_verifier, require_admin
 
 
+def get_client_ip(request):
+    """
+    Récupère l'adresse IP du client depuis la requête
+    """
+    x_forwarded_for = request.META.get('HTTP_X_FORWARDED_FOR')
+    if x_forwarded_for:
+        ip = x_forwarded_for.split(',')[0]
+    else:
+        ip = request.META.get('REMOTE_ADDR')
+    return ip
+
+
 # ============ HOLDER VIEWS (6 cas) ============
 
 @login_required

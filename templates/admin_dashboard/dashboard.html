@@ -5,7 +5,10 @@
 {% endblock %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 1600px; margin-left: auto; margin-right: auto;">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="container-fluid dashboard-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Dashboard Admin</h1>
         <p class="dashboard-subtitle">Supervision et gestion du système SSI</p>
@@ -295,6 +298,61 @@
                         <i class="bi bi-bell"></i> Notifications
                     </a>
                 </div>
+            </div>
+        </div>
+
+        <!-- System Health Monitoring -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-activity me-2"></i>
+                    Santé des Nœuds Hyperledger Indy
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    {% for node in indy_nodes %}
+                    <div class="col-md-3 mb-3">
+                        <div class="card h-100" style="border: 1px solid var(--color-outline-variant);">
+                            <div class="card-body text-center">
+                                <div class="node-status mb-2">
+                                    {% if node.status == 'online' %}
+                                        <span class="badge badge-zkp-verified">
+                                            <i class="bi bi-check-circle-fill"></i> ONLINE
+                                        </span>
+                                    {% else %}
+                                        <span class="badge badge-revoked">
+                                            <i class="bi bi-x-circle-fill"></i> OFFLINE
+                                        </span>
+                                    {% endif %}
+                                </div>
+                                <h5 class="card-title">{{ node.name }}</h5>
+                                <p class="card-text text-muted small">{{ node.did|slice:":12" }}...</p>
+                                <div class="node-metrics">
+                                    <small>TPS: {{ node.tps }}</small><br>
+                                    <small>Latence: {{ node.latency }}ms</small><br>
+                                    <small>Uptime: {{ node.uptime }}%</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- System Audit Logs -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="bi bi-terminal me-2"></i>
+                    Logs d'Audit Système
+                </h3>
+            </div>
+            <div class="card-body">
+                {% with logs=system_logs tps=system_tps latency=system_latency %}
+                {% include 'components/ssi_terminal_logs.html' %}
+                {% endwith %}
             </div>
         </div>
     </div>

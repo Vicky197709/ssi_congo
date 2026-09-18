@@ -43,51 +43,51 @@
                 <form method="post" class="auth-form">
                     {% csrf_token %}
                     
-                    <div class="form-group">
-                        <label for="{{ form.username.id_for_label }}" class="form-label">
+                    <div class="form-floating mb-3">
+                        {{ form.username }}
+                        <label for="{{ form.username.id_for_label }}">
                             <i class="bi bi-person"></i> Nom d'utilisateur
                         </label>
-                        {{ form.username }}
                     </div>
                     
-                    <div class="form-group">
-                        <label for="{{ form.email.id_for_label }}" class="form-label">
+                    <div class="form-floating mb-3">
+                        {{ form.email }}
+                        <label for="{{ form.email.id_for_label }}">
                             <i class="bi bi-envelope"></i> Email
                         </label>
-                        {{ form.email }}
                     </div>
                     
-                    <div class="form-group">
-                        <label for="{{ form.phone_number.id_for_label }}" class="form-label">
-                            <i class="bi bi-phone"></i> Numéro de téléphone
-                        </label>
+                    <div class="form-floating mb-3">
                         <div class="input-group">
                             <span class="input-group-text">+243</span>
                             {{ form.phone_number }}
                         </div>
-                        <small class="form-text">Format: 812345678 (sans le +243)</small>
+                        <label for="{{ form.phone_number.id_for_label }}">
+                            <i class="bi bi-phone"></i> Numéro de téléphone
+                        </label>
+                        <small class="form-text mt-1">Format: 812345678 (sans le +243)</small>
                     </div>
                     
-                    <div class="form-group">
-                        <label for="{{ form.user_type.id_for_label }}" class="form-label">
+                    <div class="form-floating mb-3">
+                        {{ form.user_type }}
+                        <label for="{{ form.user_type.id_for_label }}">
                             <i class="bi bi-person-badge"></i> Type d'utilisateur
                         </label>
-                        {{ form.user_type }}
-                        <small class="form-text">Votre compte devra être activé par un administrateur</small>
+                        <small class="form-text mt-1">Votre compte devra être activé par un administrateur</small>
                     </div>
                     
-                    <div class="form-group">
-                        <label for="{{ form.password1.id_for_label }}" class="form-label">
+                    <div class="form-floating mb-3">
+                        {{ form.password1 }}
+                        <label for="{{ form.password1.id_for_label }}">
                             <i class="bi bi-key"></i> Mot de passe
                         </label>
-                        {{ form.password1 }}
                     </div>
                     
-                    <div class="form-group">
-                        <label for="{{ form.password2.id_for_label }}" class="form-label">
+                    <div class="form-floating mb-3">
+                        {{ form.password2 }}
+                        <label for="{{ form.password2.id_for_label }}">
                             <i class="bi bi-key"></i> Confirmer le mot de passe
                         </label>
-                        {{ form.password2 }}
                     </div>
                     
                     <button type="submit" class="btn btn-primary btn-lg w-100 auth-submit-btn">
@@ -107,4 +107,57 @@
         </div>
     </div>
 </div>
+
+<style>
+body {
+    background: var(--color-background);
+    min-height: 100vh;
+    padding-top: 0;
+}
+
+.auth-illustration {
+    background: linear-gradient(135deg, var(--color-primary-container) 0%, var(--color-primary) 100%);
+}
+
+.auth-form-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(195, 198, 212, 0.25);
+    box-shadow: var(--shadow-card);
+}
+
+.auth-submit-btn {
+    background: var(--gradient-primary);
+    border: none;
+    position: relative;
+    overflow: hidden;
+}
+
+.auth-submit-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+    transition: left 0.5s;
+}
+
+.auth-submit-btn:hover::before {
+    left: 100%;
+}
+
+.auth-submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-glow-primary);
+}
+
+.form-floating input:focus,
+.form-floating select:focus {
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 0 0 4px rgba(0, 49, 120, 0.15), 0 4px 12px rgba(0, 49, 120, 0.1);
+}
+</style>
 {% endblock %}
