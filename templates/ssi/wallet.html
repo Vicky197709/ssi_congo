@@ -1,121 +1,141 @@
 {% extends 'base.html' %}
 
+{% block breadcrumb %}
+<nav aria-label="Breadcrumb" class="breadcrumb-container">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'ssi:holder_dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Portefeuille</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block content %}
 <!-- Offline Indicator -->
 {% include 'components/ssi_offline_indicator.html' %}
 
-<div class="container-fluid dashboard-container">
-    <!-- Back Button -->
-    <div class="mb-3">
-        <a href="{% url 'ssi:holder_dashboard' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Retour au Dashboard
-        </a>
-    </div>
-
+<div class="ssi-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Mon Portefeuille</h1>
         <p class="dashboard-subtitle">Gérez vos credentials et identifiants vérifiables</p>
     </div>
 
-    <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title">Mon Identité</h3>
-            <a href="{% url 'ssi:present_credential' %}" class="btn btn-primary">
-                <i class="bi bi-send"></i> Présenter un Credential
-            </a>
-        </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-md-6">
-                    <label class="form-label">Votre DID</label>
-                    <div class="input-group">
-                        <input type="text" class="form-control" value="{{ did.did }}" readonly>
-                        <button class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ did.did }}')">
-                            <i class="bi bi-clipboard"></i>
-                        </button>
+    <!-- Identity + Quick Actions -->
+    <div class="dashboard-grid">
+        <!-- Mon Identité (8 colonnes) -->
+        <div class="card span-8">
+            <div class="card-header">
+                <h3 class="card-title">Mon Identité</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-8">
+                        <label class="form-label">Votre DID</label>
+                        <div class="input-group">
+                            <input type="text" class="form-control" value="{{ did.did|truncatechars:40 }}" readonly>
+                            <button class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ did.did }}')">
+                                <i class="bi bi-clipboard"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Statut du Wallet</label>
+                        <div>
+                            {% if request.session.wallet_unlocked %}
+                                <span class="badge bg-success"><i class="bi bi-unlock"></i> Déverrouillé</span>
+                            {% else %}
+                                <span class="badge bg-warning"><i class="bi bi-lock"></i> Verrouillé</span>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
-                <div class="col-md-6">
-                    <label class="form-label">Statut du Wallet</label>
-                    <div>
-                        {% if request.session.wallet_unlocked %}
-                            <span class="badge badge-zkp-verified"><i class="bi bi-unlock"></i> Déverrouillé</span>
-                        {% else %}
-                            <span class="badge badge-warning"><i class="bi bi-lock"></i> Verrouillé</span>
-                        {% endif %}
-                    </div>
+            </div>
+        </div>
+
+        <!-- Actions Rapides (4 colonnes) -->
+        <div class="card span-4">
+            <div class="card-header">
+                <h3 class="card-title">Actions Rapides</h3>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'ssi:present_credential' %}" class="btn btn-primary">
+                        <i class="bi bi-send"></i> Présenter un Credential
+                    </a>
+                    <a href="{% url 'ssi:create_folder' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-folder-plus"></i> Nouveau dossier
+                    </a>
+                    <a href="{% url 'ssi:wallet_settings' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-gear"></i> Paramètres
+                    </a>
                 </div>
             </div>
         </div>
     </div>
     
-    <!-- Folders Section -->
-    <div class="card mb-4">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title">
-                <i class="bi bi-folder me-2"></i> Mes Dossiers
-            </h3>
-            <a href="{% url 'ssi:create_folder' %}" class="btn btn-sm btn-primary">
-                <i class="bi bi-plus"></i> Nouveau dossier
-            </a>
-        </div>
-        <div class="card-body">
-            <div class="row">
-                {% for folder in did.credential_folders.all %}
-                <div class="col-md-3 mb-3">
-                    <div class="card h-100 folder-card">
-                        <div class="card-body text-center">
-                            <i class="bi bi-folder2" style="font-size: 2rem; color: var(--color-primary);"></i>
-                            <h6 class="mt-2">{{ folder.name }}</h6>
-                            <small class="text-muted">{{ folder.credentials.count }} credentials</small>
-                        </div>
-                        <div class="card-footer">
-                            <a href="?folder={{ folder.id }}" class="btn btn-sm btn-outline-primary w-100">Voir</a>
+    <!-- Folders + Credentials -->
+    <div class="dashboard-grid">
+        <!-- Mes Dossiers (4 colonnes) -->
+        <div class="card span-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title">
+                    <i class="bi bi-folder me-2"></i> Mes Dossiers
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for folder in did.credential_folders.all %}
+                    <div class="col-6">
+                        <div class="card h-100 folder-card">
+                            <div class="card-body text-center p-3">
+                                <i class="bi bi-folder2" style="font-size: 1.5rem; color: var(--color-primary);"></i>
+                                <h6 class="mt-2 mb-1" style="font-size: 0.875rem;">{{ folder.name }}</h6>
+                                <small class="text-muted" style="font-size: 0.75rem;">{{ folder.credentials.count }} credentials</small>
+                            </div>
                         </div>
                     </div>
-                </div>
-                {% empty %}
-                <div class="col-12">
-                    <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> Aucun dossier. Créez-en un pour organiser vos credentials.
+                    {% empty %}
+                    <div class="col-12">
+                        <div class="text-center py-3">
+                            <i class="bi bi-folder" style="font-size: 2rem; color: var(--neutral-300);"></i>
+                            <p class="mt-2 text-muted" style="font-size: 0.875rem;">Aucun dossier</p>
+                        </div>
                     </div>
+                    {% endfor %}
                 </div>
-                {% endfor %}
             </div>
         </div>
-    </div>
     
-    <!-- Credentials Section -->
-    <div class="card">
-        <div class="card-header d-flex justify-content-between align-items-center">
-            <h3 class="card-title">
-                <i class="bi bi-wallet2 me-2"></i> Mes Credentials
-            </h3>
-            <div class="btn-group">
-                <select id="folder-filter" class="form-select form-select-sm" onchange="filterByFolder()">
+        <!-- Mes Credentials (8 colonnes) -->
+        <div class="card span-8">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h3 class="card-title">
+                    <i class="bi bi-wallet2 me-2"></i> Mes Credentials
+                </h3>
+                <select id="folder-filter" class="form-select form-select-sm" style="width: auto;" onchange="filterByFolder()">
                     <option value="">Tous les dossiers</option>
                     {% for folder in did.credential_folders.all %}
                     <option value="{{ folder.id }}">{{ folder.name }}</option>
                     {% endfor %}
                 </select>
             </div>
-        </div>
-        <div class="card-body">
-            <div class="row">
-                {% for credential in credentials %}
-                <div class="col-md-6 col-lg-4 mb-4">
-                    {% with credential_data=credential %}
-                    {% include 'components/ssi_credential_card.html' %}
-                    {% endwith %}
-                </div>
-                {% empty %}
-                <div class="col-12">
-                    <div class="text-center py-5">
-                        <i class="bi bi-inbox" style="font-size: 3rem; color: var(--neutral-400);"></i>
-                        <p class="mt-3" style="color: var(--neutral-500);">Aucun credential dans votre portefeuille</p>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for credential in credentials %}
+                    <div class="col-md-6">
+                        {% with credential_data=credential %}
+                        {% include 'components/ssi_credential_card.html' %}
+                        {% endwith %}
                     </div>
+                    {% empty %}
+                    <div class="col-12">
+                        <div class="text-center py-4">
+                            <i class="bi bi-inbox" style="font-size: 2rem; color: var(--neutral-300);"></i>
+                            <p class="mt-2 text-muted" style="font-size: 0.875rem;">Aucun credential dans votre portefeuille</p>
+                        </div>
+                    </div>
+                    {% endfor %}
                 </div>
-                {% endfor %}
             </div>
         </div>
     </div>

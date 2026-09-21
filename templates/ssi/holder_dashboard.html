@@ -1,26 +1,111 @@
 {% extends 'base.html' %}
 
+{% block breadcrumb %}
+<nav aria-label="Breadcrumb" class="breadcrumb-container">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Dashboard Holder</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block content %}
 <!-- Offline Indicator -->
 {% include 'components/ssi_offline_indicator.html' %}
 
-<div class="container-fluid dashboard-container">
+<div class="ssi-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Dashboard Holder</h1>
         <p class="dashboard-subtitle">Gérez votre identité numérique et vos credentials</p>
     </div>
 
+    <!-- Alert for expiring credentials -->
+    {% if expiring_credentials %}
+    <div class="alert alert-warning alert-dismissible fade show mb-4" role="alert">
+        <i class="bi bi-exclamation-triangle me-2"></i>
+        <strong>Attention:</strong> {{ expiring_credentials|length }} credential(s) expire(nt) bientôt.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fermer"></button>
+    </div>
+    {% endif %}
+
     {% if did %}
+        <!-- DID Info + Quick Actions -->
+        <div class="dashboard-grid">
+            <!-- Mon Identité Numérique (8 colonnes) -->
+            <div class="card span-8">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-shield-lock me-2"></i>
+                        Mon Identité Numérique
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <label class="form-label">DID</label>
+                            <div class="input-group">
+                                <input type="text" class="form-control" value="{{ did.did|truncatechars:40 }}" readonly>
+                                <button class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ did.did }}')">
+                                    <i class="bi bi-clipboard"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Statut</label>
+                            <div>
+                                {% if did.is_active %}
+                                    <span class="badge bg-success">Actif</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Inactif</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <a href="{% url 'ssi:my_did' %}" class="btn btn-sm btn-outline-primary">
+                                <i class="bi bi-gear"></i> Gérer mon identité
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions Rapides (4 colonnes) -->
+            <div class="card span-4">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-lightning me-2"></i>
+                        Actions Rapides
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'ssi:wallet' %}" class="btn btn-primary">
+                            <i class="bi bi-wallet2"></i> Mon Wallet
+                        </a>
+                        <a href="{% url 'ssi:present_credential' %}" class="btn btn-success">
+                            <i class="bi bi-send"></i> Présenter
+                        </a>
+                        <a href="{% url 'ssi:my_presentations' %}" class="btn btn-info">
+                            <i class="bi bi-clock-history"></i> Mes Présentations
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- Stats Grid -->
         <div class="stats-grid mb-4">
-            <div class="stat-card">
+            <a href="{% url 'ssi:wallet' %}" class="stat-card stat-card-clickable text-decoration-none">
                 <div class="stat-icon primary">
                     <i class="bi bi-file-earmark-check"></i>
                 </div>
                 <div class="stat-value">{{ credentials.count }}</div>
                 <div class="stat-label">Credentials</div>
-                <div class="stat-sublabel">Identifiants vérifiables</div>
-            </div>
+                <div class="stat-sublabel">{{ active_count }} actifs · {{ expired_count|default:0 }} expiré(s)</div>
+                <div class="stat-action"><i class="bi bi-arrow-right"></i></div>
+            </a>
             <div class="stat-card">
                 <div class="stat-icon success">
                     <i class="bi bi-check-circle"></i>
@@ -29,155 +114,106 @@
                 <div class="stat-label">Actifs</div>
                 <div class="stat-sublabel">Prêts à utiliser</div>
             </div>
-            <div class="stat-card">
+            <a href="{% url 'ssi:my_presentations' %}" class="stat-card stat-card-clickable text-decoration-none">
                 <div class="stat-icon warning">
                     <i class="bi bi-shield-check"></i>
                 </div>
                 <div class="stat-value">{{ presentations_count }}</div>
                 <div class="stat-label">Présentations</div>
                 <div class="stat-sublabel">Partagées</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-icon error">
-                    <i class="bi bi-star"></i>
+                <div class="stat-action"><i class="bi bi-arrow-right"></i></div>
+            </a>
+        </div>
+
+        <!-- Credentials + Demandes -->
+        <div class="dashboard-grid">
+            <!-- Mes Credentials (8 colonnes) -->
+            <div class="card span-8">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h3 class="card-title">
+                        <i class="bi bi-file-earmark-check me-2"></i>
+                        Mes Credentials
+                    </h3>
+                    <a href="{% url 'ssi:wallet' %}" class="btn btn-sm btn-outline-primary">
+                        <i class="bi bi-list"></i> Voir tout
+                    </a>
                 </div>
-                <div class="stat-value">{{ reputation_score }}</div>
-                <div class="stat-label">Réputation</div>
-                <div class="stat-sublabel">Score de confiance</div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for credential in credentials %}
+                        <div class="col-md-6">
+                            {% with credential_data=credential %}
+                            {% include 'components/ssi_credential_card.html' %}
+                            {% endwith %}
+                        </div>
+                        {% empty %}
+                        <div class="col-12">
+                            <div class="text-center py-4 empty-state">
+                                <div style="font-size: 3rem; color: var(--primary-400); margin-bottom: 0.75rem;">
+                                    <i class="bi bi-inbox"></i>
+                                </div>
+                                <h6 style="color: var(--neutral-900); margin-bottom: 0.5rem;">Votre portefeuille est vide</h6>
+                                <p style="color: var(--neutral-500); margin-bottom: 1rem; font-size: 0.875rem;">Vous n'avez encore aucun credential. Demandez un credential auprès d'un émetteur de confiance pour commencer à utiliser SSI.</p>
+                                <a href="{% url 'ssi:request_credential' %}" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-plus-circle"></i> Obtenir un credential
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Demandes de Preuve (4 colonnes) -->
+            <div class="card span-4">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="bi bi-shield-check me-2"></i>
+                        Demandes de Preuve
+                    </h3>
+                </div>
+                <div class="card-body">
+                    {% if presentation_requests %}
+                    <div class="presentation-requests">
+                        {% for request in presentation_requests %}
+                        <div class="presentation-request-item">
+                            <div class="request-issuer">{{ request.verifier }}</div>
+                            <div class="request-attributes">{{ request.attributes_count }} attributs demandés</div>
+                            <a href="#" class="btn btn-sm btn-outline-primary w-100 mt-2">Examiner</a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="bi bi-shield-check" style="font-size: 2rem; color: var(--neutral-300);"></i>
+                        <p class="mt-2 text-muted" style="font-size: 0.875rem;">Aucune demande de preuve en attente</p>
+                    </div>
+                    {% endif %}
+                </div>
             </div>
         </div>
 
-        <!-- DID Info -->
+        <!-- Activité Récente -->
         <div class="card mb-4">
             <div class="card-header">
                 <h3 class="card-title">
-                    <i class="bi bi-shield-lock me-2"></i>
-                    Mon Identité Numérique
+                    <i class="bi bi-clock-history me-2"></i>
+                    Activité Récente
                 </h3>
             </div>
             <div class="card-body">
-                <div class="row">
-                    <div class="col-md-6">
-                        <label class="form-label">DID</label>
-                        <div class="input-group">
-                            <input type="text" class="form-control" value="{{ did.did }}" readonly>
-                            <button class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ did.did }}')">
-                                <i class="bi bi-clipboard"></i>
-                            </button>
+                <div class="timeline">
+                    {% for activity in recent_activities %}
+                    <div class="timeline-item">
+                        <div class="timeline-marker"></div>
+                        <div class="timeline-content">
+                            <div class="timeline-date">{{ activity.created_at|date:"d/m/Y H:i" }}</div>
+                            <div class="timeline-action">{{ activity.action }}</div>
+                            <div class="timeline-details">{{ activity.details }}</div>
                         </div>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Statut</label>
-                        <div>
-                            {% if did.is_active %}
-                                <span class="badge bg-success">Actif</span>
-                            {% else %}
-                                <span class="badge bg-danger">Inactif</span>
-                            {% endif %}
-                        </div>
-                    </div>
-                    <div class="col-md-3">
-                        <label class="form-label">Actions</label>
-                        <div>
-                            <a href="{% url 'ssi:my_did' %}" class="btn btn-sm btn-outline-primary">Gérer</a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Quick Actions -->
-        <div class="card mb-4">
-            <div class="card-header">
-                <h3 class="card-title">
-                    <i class="bi bi-lightning me-2"></i>
-                    Actions Rapides
-                </h3>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    <div class="col-md-3 mb-3">
-                        <a href="{% url 'ssi:wallet' %}" class="btn btn-primary w-100">
-                            <i class="bi bi-wallet2"></i> Mon Wallet
-                        </a>
-                    </div>
-                    <div class="col-md-3 mb-3">
-                        <a href="{% url 'ssi:present_credential' %}" class="btn btn-success w-100">
-                            <i class="bi bi-send"></i> Présenter
-                        </a>
-                    </div>
-                    <div class="col-md-3 mb-3">
-                        <a href="{% url 'ssi:my_presentations' %}" class="btn btn-info w-100">
-                            <i class="bi bi-clock-history"></i> Mes Présentations
-                        </a>
-                    </div>
-                    <div class="col-md-3 mb-3">
-                        <a href="{% url 'ssi:my_did' %}" class="btn btn-warning w-100">
-                            <i class="bi bi-shield-lock"></i> Mon DID
-                        </a>
-                    </div>
-                </div>
-                <div class="row mt-2">
-                    <div class="col-md-2 mb-2">
-                        <a href="{% url 'ssi:wallet_settings' %}" class="btn btn-sm btn-outline-secondary w-100">
-                            <i class="bi bi-gear"></i> Settings
-                        </a>
-                    </div>
-                    <div class="col-md-2 mb-2">
-                        <a href="{% url 'ssi:wallet_backup' %}" class="btn btn-sm btn-outline-secondary w-100">
-                            <i class="bi bi-download"></i> Backup
-                        </a>
-                    </div>
-                    <div class="col-md-2 mb-2">
-                        <a href="{% url 'ssi:wallet_import' %}" class="btn btn-sm btn-outline-secondary w-100">
-                            <i class="bi bi-upload"></i> Import
-                        </a>
-                    </div>
-                    <div class="col-md-2 mb-2">
-                        <a href="{% url 'ssi:wallet_export' %}" class="btn btn-sm btn-outline-secondary w-100">
-                            <i class="bi bi-file-export"></i> Export
-                        </a>
-                    </div>
-                    <div class="col-md-2 mb-2">
-                        <a href="{% url 'ssi:search' %}" class="btn btn-sm btn-outline-secondary w-100">
-                            <i class="bi bi-search"></i> Rechercher
-                        </a>
-                    </div>
-                    <div class="col-md-2 mb-2">
-                        <a href="{% url 'ssi:help' %}" class="btn btn-sm btn-outline-secondary w-100">
-                            <i class="bi bi-question-circle"></i> Aide
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Credentials List -->
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h3 class="card-title">
-                    <i class="bi bi-file-earmark-check me-2"></i>
-                    Mes Credentials
-                </h3>
-                <a href="{% url 'ssi:wallet' %}" class="btn btn-sm btn-outline-primary">
-                    <i class="bi bi-list"></i> Voir tout
-                </a>
-            </div>
-            <div class="card-body">
-                <div class="row">
-                    {% for credential in credentials %}
-                    <div class="col-md-6 col-lg-4 mb-4">
-                        {% with credential_data=credential %}
-                        {% include 'components/ssi_credential_card.html' %}
-                        {% endwith %}
                     </div>
                     {% empty %}
-                    <div class="col-12">
-                        <div class="text-center py-5">
-                            <i class="bi bi-inbox" style="font-size: 3rem; color: var(--neutral-400);"></i>
-                            <p class="mt-3" style="color: var(--neutral-500);">Aucun credential disponible</p>
-                        </div>
-                    </div>
+                    <p class="text-muted">Aucune activité récente</p>
                     {% endfor %}
                 </div>
             </div>
@@ -198,4 +234,93 @@
         </div>
     {% endif %}
 </div>
+
+<style>
+.credential-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.credential-stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--neutral-900);
+}
+
+.credential-stat-label {
+    font-size: 0.875rem;
+    color: var(--neutral-600);
+    font-weight: 500;
+}
+
+.timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.timeline-item {
+    position: relative;
+    padding-bottom: 1.5rem;
+}
+
+.timeline-item:last-child {
+    padding-bottom: 0;
+}
+
+.timeline-marker {
+    position: absolute;
+    left: -2rem;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--primary-500);
+    border: 2px solid var(--primary-100);
+}
+
+.timeline-content {
+    margin-left: 0.5rem;
+}
+
+.timeline-date {
+    font-size: 0.75rem;
+    color: var(--neutral-500);
+    margin-bottom: 0.25rem;
+}
+
+.timeline-action {
+    font-weight: 600;
+    color: var(--neutral-900);
+    margin-bottom: 0.25rem;
+}
+
+.timeline-details {
+    font-size: 0.875rem;
+    color: var(--neutral-600);
+}
+</style>
+
+<script>
+// Initialize tooltips
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+  return new bootstrap.Tooltip(tooltipTriggerEl)
+});
+
+// Update progress bars based on credential counts
+document.addEventListener('DOMContentLoaded', function() {
+    const totalCredentials = parseInt('{{ credentials.count }}') || 0;
+    const activeCount = parseInt('{{ active_count }}') || 0;
+    const expiredCount = parseInt('{{ expired_count|default:0 }}') || 0;
+    const revokedCount = parseInt('{{ revoked_count|default:0 }}') || 0;
+    
+    if (totalCredentials > 0) {
+        document.getElementById('active-progress').style.width = (activeCount / totalCredentials * 100) + '%';
+        document.getElementById('expired-progress').style.width = (expiredCount / totalCredentials * 100) + '%';
+        document.getElementById('revoked-progress').style.width = (revokedCount / totalCredentials * 100) + '%';
+    }
+});
+</script>
 {% endblock %}

@@ -170,6 +170,54 @@ body {
     color: var(--color-primary);
     font-weight: 700;
 }
+
+.otp-timer-circular {
+    display: flex;
+    justify-content: center;
+    margin: 24px 0;
+}
+
+.timer-svg {
+    width: 100px;
+    height: 100px;
+}
+
+.timer-text {
+    font-size: 24px;
+    font-weight: 700;
+    fill: var(--color-primary);
+}
+
+.timer-progress {
+    transition: stroke-dashoffset 1s linear;
+}
+
+.otp-change-number {
+    text-align: center;
+    margin-top: 16px;
+}
+
+.otp-change-number a {
+    color: var(--color-on-surface-variant);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: color 0.3s ease;
+}
+
+.otp-change-number a:hover {
+    color: var(--color-primary);
+}
+
+.otp-error {
+    background: rgba(186, 26, 26, 0.1);
+    border: 1px solid rgba(186, 26, 26, 0.3);
+    border-radius: var(--radius-lg);
+    padding: 12px 16px;
+    margin-top: 16px;
+    color: var(--color-error);
+    font-size: 0.875rem;
+    text-align: center;
+}
     
 .otp-back {
     text-align: center;
@@ -188,6 +236,9 @@ body {
 }
 </style>
 
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
 <div class="otp-container">
     <div class="otp-card">
         <div class="otp-icon">
@@ -199,6 +250,16 @@ body {
             Entrez le code à 6 chiffres envoyé à<br>
             <strong>{{ user.phone_number }}</strong>
         </p>
+
+        <div class="otp-timer-circular">
+            <svg class="timer-svg" viewBox="0 0 100 100">
+                <circle class="timer-bg" cx="50" cy="50" r="45" fill="none" stroke="#e8e7f0" stroke-width="8"/>
+                <circle class="timer-progress" cx="50" cy="50" r="45" fill="none" stroke="#0d47a1" stroke-width="8" 
+                        stroke-dasharray="283" stroke-dashoffset="0" stroke-linecap="round"
+                        transform="rotate(-90 50 50)" id="timerCircle"/>
+                <text x="50" y="55" text-anchor="middle" class="timer-text" id="timerText">60</text>
+            </svg>
+        </div>
 
         <form method="post" id="otpForm">
             {% csrf_token %}
@@ -220,10 +281,18 @@ body {
                 Code non reçu? <a href="#" id="resendLink">Renvoyer le code</a>
             </div>
             
-            <div class="otp-timer" id="timerContainer">
-                Renvoyer disponible dans: <span id="timer">60</span> secondes
+            <div class="otp-change-number">
+                <a href="{% url 'accounts:login' %}">
+                    <i class="bi bi-phone me-1"></i>Changer de numéro
+                </a>
             </div>
         </form>
+        
+        {% if error %}
+        <div class="otp-error">
+            <i class="bi bi-exclamation-circle me-2"></i>{{ error }}
+        </div>
+        {% endif %}
         
         <div class="otp-back">
             <a href="{% url 'accounts:login' %}">
@@ -286,17 +355,22 @@ body {
     
     // Timer Logic
     let seconds = 60;
-    const timerElement = document.getElementById('timer');
+    const timerText = document.getElementById('timerText');
+    const timerCircle = document.getElementById('timerCircle');
     const timerContainer = document.getElementById('timerContainer');
     const resendLink = document.getElementById('resendLink');
+    const circumference = 283; // 2 * PI * 45
     
     function updateTimer() {
         if (seconds > 0) {
-            timerElement.textContent = seconds;
+            timerText.textContent = seconds;
+            const offset = circumference - (seconds / 60) * circumference;
+            timerCircle.style.strokeDashoffset = offset;
             seconds--;
             setTimeout(updateTimer, 1000);
         } else {
-            timerContainer.style.display = 'none';
+            timerText.textContent = '0';
+            timerCircle.style.strokeDashoffset = circumference;
             resendLink.style.display = 'inline';
         }
     }

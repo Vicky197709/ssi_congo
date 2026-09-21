@@ -1,17 +1,20 @@
 {% extends 'base.html' %}
 
+{% block breadcrumb %}
+<nav aria-label="Breadcrumb" class="breadcrumb-container">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'ssi:holder_dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Notifications</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block content %}
 <!-- Offline Indicator -->
 {% include 'components/ssi_offline_indicator.html' %}
 
-<div class="container-fluid dashboard-container">
-    <!-- Back Button -->
-    <div class="mb-3">
-        <a href="javascript:history.back()" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Retour
-        </a>
-    </div>
-
+<div class="ssi-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Notifications</h1>
         <p class="dashboard-subtitle">Vos notifications et alertes</p>

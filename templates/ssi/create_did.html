@@ -1,31 +1,26 @@
 {% extends 'base.html' %}
 
+{% block breadcrumb %}
+<nav aria-label="Breadcrumb" class="breadcrumb-container">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+        {% if user.user_type == 'holder' %}
+            <li class="breadcrumb-item"><a href="{% url 'ssi:holder_dashboard' %}">Dashboard</a></li>
+        {% elif user.user_type == 'issuer' %}
+            <li class="breadcrumb-item"><a href="{% url 'ssi:issuer_dashboard' %}">Dashboard</a></li>
+        {% elif user.user_type == 'verifier' %}
+            <li class="breadcrumb-item"><a href="{% url 'ssi:verifier_dashboard' %}">Dashboard</a></li>
+        {% endif %}
+        <li class="breadcrumb-item active" aria-current="page">Créer DID</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block content %}
 <!-- Offline Indicator -->
 {% include 'components/ssi_offline_indicator.html' %}
 
-<div class="container-fluid dashboard-container">
-    <!-- Back Button -->
-    <div class="mb-3">
-        {% if user.user_type == 'holder' %}
-            <a href="{% url 'ssi:holder_dashboard' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour au Dashboard
-            </a>
-        {% elif user.user_type == 'issuer' %}
-            <a href="{% url 'ssi:issuer_dashboard' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour au Dashboard
-            </a>
-        {% elif user.user_type == 'verifier' %}
-            <a href="{% url 'ssi:verifier_dashboard' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour au Dashboard
-            </a>
-        {% else %}
-            <a href="{% url 'home' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour à l'accueil
-            </a>
-        {% endif %}
-    </div>
-
+<div class="ssi-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Créer mon Identité Numérique</h1>
         <p class="dashboard-subtitle">Générez votre DID et sécurisez votre portefeuille SSI</p>

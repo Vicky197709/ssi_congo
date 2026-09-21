@@ -1,17 +1,20 @@
 {% extends 'base.html' %}
 
+{% block breadcrumb %}
+<nav aria-label="Breadcrumb" class="breadcrumb-container">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'admin_dashboard:dashboard' %}">Dashboard Admin</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Journaux d'Audit</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block content %}
 <!-- Offline Indicator -->
 {% include 'components/ssi_offline_indicator.html' %}
 
-<div class="container-fluid dashboard-container">
-    <!-- Back Button -->
-    <div class="mb-3">
-        <a href="{% url 'admin_dashboard:dashboard' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Retour au Dashboard
-        </a>
-    </div>
-
+<div class="ssi-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Journaux d'Audit</h1>
         <p class="dashboard-subtitle">Consultez l'historique des actions du système</p>

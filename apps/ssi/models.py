@@ -170,6 +170,61 @@ class VerifiableCredential(models.Model):
             if key in claims
         }
     
+    @property
+    def is_revoked(self) -> bool:
+        return self.status == 'revoked'
+    
+    @property
+    def is_expired(self) -> bool:
+        return self.status == 'expired' or timezone.now() > self.expires_at
+    
+    @property
+    def issuer_name(self) -> str:
+        """Retourne le nom de l'émetteur depuis le credential_data"""
+        issuer_data = self.credential_data.get('issuer')
+        if isinstance(issuer_data, dict):
+            return issuer_data.get('name', str(self.issuer))
+        return str(self.issuer)
+    
+    @property
+    def schema_name(self) -> str:
+        """Retourne le nom du schéma"""
+        return self.schema.name if self.schema else 'Inconnu'
+    
+    @property
+    def holder_name(self) -> str:
+        """Retourne le nom du titulaire depuis le credential_data"""
+        subject_data = self.credential_data.get('credentialSubject')
+        if isinstance(subject_data, dict):
+            return subject_data.get('name', str(self.holder))
+        return str(self.holder)
+    
+    @property
+    def document_number(self) -> str:
+        """Retourne le numéro de document depuis le credential_data"""
+        subject_data = self.credential_data.get('credentialSubject')
+        if isinstance(subject_data, dict):
+            return subject_data.get('documentNumber', 'N/A')
+        return 'N/A'
+    
+    @property
+    def issuance_date(self):
+        """Retourne la date d'émission"""
+        return self.issued_at
+    
+    @property
+    def expiry_date(self):
+        """Retourne la date d'expiration"""
+        return self.expires_at
+    
+    @property
+    def did(self) -> str:
+        """Retourne le DID du credential"""
+        credential_id = self.credential_data.get('id')
+        if isinstance(credential_id, str):
+            return credential_id
+        return str(self.id)
+    
     def verify_signature(self) -> bool:
         """Vérifie la signature complète du credential"""
         from .crypto import SSICrypto

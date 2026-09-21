@@ -1,24 +1,26 @@
 {% extends 'base.html' %}
 
+{% block breadcrumb %}
+<nav aria-label="Breadcrumb" class="breadcrumb-container">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Aide</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block content %}
 <!-- Offline Indicator -->
 {% include 'components/ssi_offline_indicator.html' %}
 
-<div class="container-fluid dashboard-container">
-    <!-- Back Button -->
-    <div class="mb-3">
-        <a href="javascript:history.back()" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Retour
-        </a>
-    </div>
-
+<div class="ssi-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Aide</h1>
         <p class="dashboard-subtitle">Documentation et support</p>
     </div>
 
-    <div class="row">
-        <div class="col-md-4 mb-4">
+    <div class="row g-3">
+        <div class="col-md-4">
             <div class="card h-100">
                 <div class="card-body text-center">
                     <i class="bi bi-book" style="font-size: 3rem; color: var(--primary-400);"></i>
@@ -28,7 +30,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-4 mb-4">
+        <div class="col-md-4">
             <div class="card h-100">
                 <div class="card-body text-center">
                     <i class="bi bi-shield-check" style="font-size: 3rem; color: var(--success-400);"></i>
@@ -38,7 +40,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-md-4 mb-4">
+        <div class="col-md-4">
             <div class="card h-100">
                 <div class="card-body text-center">
                     <i class="bi bi-question-circle" style="font-size: 3rem; color: var(--warning-400);"></i>

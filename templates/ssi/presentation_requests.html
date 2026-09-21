@@ -1,14 +1,20 @@
 {% extends 'base.html' %}
 
-{% block content %}
-<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
-    <!-- Back Button -->
-    <div class="mb-3">
-        <a href="{% url 'ssi:holder_dashboard' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Retour au Dashboard
-        </a>
-    </div>
+{% block breadcrumb %}
+<nav aria-label="Breadcrumb" class="breadcrumb-container">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'ssi:holder_dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Demandes de Présentation</li>
+    </ol>
+</nav>
+{% endblock %}
 
+{% block content %}
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="ssi-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Demandes de Présentation</h1>
         <p class="dashboard-subtitle">Demandes de présentation reçues des vérificateurs</p>

@@ -1,159 +1,161 @@
 {% extends 'base.html' %}
 
+{% block breadcrumb %}
+<nav aria-label="Breadcrumb" class="breadcrumb-container">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Profil</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block content %}
 <!-- Offline Indicator -->
 {% include 'components/ssi_offline_indicator.html' %}
 
-<div class="container-fluid dashboard-container">
-    <!-- Back Button -->
-    <div class="mb-3">
-        {% if user.user_type == 'holder' %}
-            <a href="{% url 'ssi:holder_dashboard' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour au Dashboard
-            </a>
-        {% elif user.user_type == 'issuer' %}
-            <a href="{% url 'ssi:issuer_dashboard' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour au Dashboard
-            </a>
-        {% elif user.user_type == 'verifier' %}
-            <a href="{% url 'ssi:verifier_dashboard' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour au Dashboard
-            </a>
-        {% elif user.user_type == 'admin' %}
-            <a href="{% url 'admin_dashboard:dashboard' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour au Dashboard
-            </a>
-        {% else %}
-            <a href="{% url 'home' %}" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Retour à l'accueil
-            </a>
-        {% endif %}
+<div class="ssi-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Mon Profil</h1>
+        <p class="dashboard-subtitle">Gérez vos informations personnelles et votre sécurité</p>
     </div>
 
-    <!-- Profile Cover -->
-    <div class="position-relative mb-5" style="height: 300px; background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%); border-radius: var(--radius-xl); overflow: hidden;">
-        <div class="position-absolute top-0 left-0 w-100 h-100" style="background: radial-gradient(circle at 30% 70%, rgba(255,255,255,0.1) 0%, transparent 50%);"></div>
-        <div class="position-absolute bottom-0 left-0 w-100 h-100" style="background: linear-gradient(to top, rgba(0,0,0,0.3) 0%, transparent 50%);"></div>
-        
-        <!-- Cover Actions -->
-        <div class="position-absolute top-3 end-3">
-            <button class="btn btn-light btn-sm">
-                <i class="bi bi-camera"></i> Modifier la couverture
-            </button>
-        </div>
-    </div>
-
-    <!-- Profile Header -->
-    <div class="row mb-4">
-        <div class="col-lg-3">
-            <div class="card text-center" style="margin-top: -80px; position: relative; z-index: 10;">
-                <div class="card-body">
-                    <div class="position-relative d-inline-block mb-3">
-                        <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px; background: linear-gradient(135deg, var(--color-primary-container) 0%, var(--color-secondary) 100%); font-size: 3rem; color: var(--color-on-primary);">
-                            <i class="bi bi-person-circle"></i>
+    <!-- Profile Grid -->
+    <div class="dashboard-grid">
+        <!-- Profile Card (8 colonnes) -->
+        <div class="card span-8">
+            <div class="card-header">
+                <h3 class="card-title">Informations Personnelles</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 text-center mb-4">
+                        <div class="position-relative d-inline-block">
+                            <div class="rounded-circle d-flex align-items-center justify-content-center mx-auto" style="width: 120px; height: 120px; background: linear-gradient(135deg, var(--color-primary-container) 0%, var(--color-secondary) 100%); font-size: 3rem; color: var(--color-on-primary);">
+                                {% if user.profile.avatar %}
+                                    <img src="{{ user.profile.avatar.url }}" alt="Avatar" class="rounded-circle" style="width: 100%; height: 100%; object-fit: cover;">
+                                {% else %}
+                                    <i class="bi bi-person-circle"></i>
+                                {% endif %}
+                            </div>
+                            <button class="btn btn-light rounded-circle position-absolute bottom-0 end-0" style="width: 36px; height: 36px; padding: 0;" data-bs-toggle="modal" data-bs-target="#avatarModal">
+                                <i class="bi bi-camera"></i>
+                            </button>
                         </div>
-                        <button class="btn btn-light rounded-circle position-absolute bottom-0 end-0" style="width: 36px; height: 36px; padding: 0;">
-                            <i class="bi bi-camera"></i>
-                        </button>
                     </div>
-                    <h3 class="fw-bold mb-1" style="font-family: var(--font-headline);">{{ user.username }}</h3>
-                    <p class="text-muted mb-2">{{ user.get_user_type_display }}</p>
-                    <div class="d-flex justify-content-center gap-2 mb-3">
-                        {% if user.is_active %}
-                            <span class="badge badge-zkp-verified">
-                                <i class="bi bi-check-circle"></i> Actif
-                            </span>
-                        {% else %}
-                            <span class="badge badge-warning">
-                                <i class="bi bi-clock"></i> Inactif
-                            </span>
-                        {% endif %}
-                        {% if user.is_trust_anchor %}
-                            <span class="badge badge-did">
-                                <i class="bi bi-shield-check"></i> Trust Anchor
-                            </span>
-                        {% endif %}
-                    </div>
-                    <div class="d-flex gap-2 justify-content-center">
-                        <button class="btn btn-primary btn-sm">
-                            <i class="bi bi-pencil"></i> Modifier
-                        </button>
-                        <button class="btn btn-outline-secondary btn-sm">
-                            <i class="bi bi-gear"></i> Paramètres
-                        </button>
+                    <div class="col-md-8">
+                        <h3 class="fw-bold mb-1" style="font-family: var(--font-headline);">{{ user.get_full_name|default:user.username }}</h3>
+                        <p class="text-muted mb-2">@{{ user.username }} · {{ user.get_user_type_display }}</p>
+                        <div class="d-flex gap-2 mb-3">
+                            {% if user.is_active %}
+                                <span class="badge bg-success">
+                                    <i class="bi bi-check-circle"></i> Actif
+                                </span>
+                            {% else %}
+                                <span class="badge bg-warning">
+                                    <i class="bi bi-clock"></i> Inactif
+                                </span>
+                            {% endif %}
+                            {% if user.is_trust_anchor %}
+                                <span class="badge bg-primary">
+                                    <i class="bi bi-shield-check"></i> Trust Anchor
+                                </span>
+                            {% endif %}
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6 mb-2">
+                                <small class="text-muted">Email</small>
+                                <div>{{ user.email }}</div>
+                            </div>
+                            <div class="col-md-6 mb-2">
+                                <small class="text-muted">Téléphone</small>
+                                <div>{{ user.phone_number|default:"Non renseigné" }}</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
 
-        <div class="col-lg-9">
-            <div class="card h-100">
-                <div class="card-body">
-                    <div class="row g-4">
-                        <div class="col-md-6">
-                            <div class="d-flex align-items-center gap-3 mb-3">
-                                <div class="stat-icon primary">
-                                    <i class="bi bi-envelope"></i>
-                                </div>
-                                <div>
-                                    <small class="text-muted">Email</small>
-                                    <div class="fw-semibold">{{ user.email|default:"Non renseigné" }}</div>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center gap-3 mb-3">
-                                <div class="stat-icon success">
-                                    <i class="bi bi-telephone"></i>
-                                </div>
-                                <div>
-                                    <small class="text-muted">Téléphone</small>
-                                    <div class="fw-semibold">{{ user.phone_number }}</div>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="stat-icon warning">
-                                    <i class="bi bi-calendar"></i>
-                                </div>
-                                <div>
-                                    <small class="text-muted">Membre depuis</small>
-                                    <div class="fw-semibold">{{ user.date_joined|date:"d F Y" }}</div>
-                                </div>
-                            </div>
+        <!-- Quick Actions (4 colonnes) -->
+        <div class="card span-4">
+            <div class="card-header">
+                <h3 class="card-title">Actions Rapides</h3>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'accounts:settings' %}" class="btn btn-outline-primary">
+                        <i class="bi bi-gear"></i> Paramètres
+                    </a>
+                    <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#avatarModal">
+                        <i class="bi bi-camera"></i> Changer l'avatar
+                    </button>
+                    {% if user.user_type == 'holder' %}
+                    <a href="{% url 'ssi:wallet' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-wallet2"></i> Mon Wallet
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Additional Info Grid -->
+    <div class="dashboard-grid">
+        <!-- Account Details (6 colonnes) -->
+        <div class="card span-6">
+            <div class="card-header">
+                <h3 class="card-title">Détails du Compte</h3>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">Nom d'utilisateur</label>
+                        <div>{{ user.username }}</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">Type d'utilisateur</label>
+                        <div>{{ user.get_user_type_display }}</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">Date d'inscription</label>
+                        <div>{{ user.date_joined|date:"d/m/Y" }}</div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label text-muted">Dernière connexion</label>
+                        <div>{{ user.last_login|date:"d/m/Y H:i"|default:"Jamais" }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Security Status (6 colonnes) -->
+        <div class="card span-6">
+            <div class="card-header">
+                <h3 class="card-title">Sécurité</h3>
+            </div>
+            <div class="card-body">
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold">Authentification 2FA</div>
+                            <small class="text-muted">Sécurité supplémentaire</small>
                         </div>
-                        <div class="col-md-6">
-                            <div class="d-flex align-items-center gap-3 mb-3">
-                                <div class="stat-icon error">
-                                    <i class="bi bi-clock-history"></i>
-                                </div>
-                                <div>
-                                    <small class="text-muted">Dernière connexion</small>
-                                    <div class="fw-semibold">{{ user.last_login|date:"d F Y à H:i"|default:"Jamais" }}</div>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center gap-3 mb-3">
-                                <div class="stat-icon primary">
-                                    <i class="bi bi-geo-alt"></i>
-                                </div>
-                                <div>
-                                    <small class="text-muted">Localisation</small>
-                                    <div class="fw-semibold">République Démocratique du Congo</div>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="stat-icon success">
-                                    <i class="bi bi-activity"></i>
-                                </div>
-                                <div>
-                                    <small class="text-muted">Statut du compte</small>
-                                    <div class="fw-semibold">
-                                        {% if user.is_active %}
-                                            <span class="text-success">Compte actif</span>
-                                        {% else %}
-                                            <span class="text-warning">En attente d'activation</span>
-                                        {% endif %}
-                                    </div>
-                                </div>
-                            </div>
+                        {% if user.two_factor_enabled %}
+                            <span class="badge bg-success">Activé</span>
+                        {% else %}
+                            <span class="badge bg-warning">Désactivé</span>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-bold">Statut du compte</div>
+                            <small class="text-muted">État actuel</small>
                         </div>
+                        {% if user.is_active %}
+                            <span class="badge bg-success">Actif</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactif</span>
+                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -168,7 +170,7 @@
                     <i class="bi bi-file-earmark-check"></i>
                 </div>
                 <div class="stat-value">{{ credentials_count }}</div>
-                <div class="stat-label">Credentials</div>
+                <div class="stat-label">Credential{% if credentials_count != 1 %}s{% endif %}</div>
                 <div class="stat-sublabel">Identifiants vérifiables</div>
             </div>
             <div class="stat-card">
@@ -568,6 +570,210 @@
                 </div>
             </div>
         {% endif %}
+    </div>
+
+    <!-- Security Settings -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">
+                <i class="bi bi-shield-lock me-2"></i>
+                Sécurité
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center justify-content-between p-3 border rounded">
+                        <div>
+                            <div class="fw-semibold">Authentification à deux facteurs</div>
+                            <small class="text-muted">Sécurisez votre compte avec 2FA</small>
+                        </div>
+                        {% if user.two_factor_enabled %}
+                            <span class="badge bg-success">Activé</span>
+                        {% else %}
+                            <a href="{% url 'accounts:enable_2fa' %}" class="btn btn-sm btn-primary">Activer</a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="d-flex align-items-center justify-content-between p-3 border rounded">
+                        <div>
+                            <div class="fw-semibold">Mot de passe</div>
+                            <small class="text-muted">Dernière modification: {{ user.password_changed_at|date:"d/m/Y"|default:"Jamais" }}</small>
+                        </div>
+                        <a href="{% url 'accounts:change_password' %}" class="btn btn-sm btn-outline-primary">Modifier</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Passphrase Management -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">
+                <i class="bi bi-key me-2"></i>
+                Gestion de la Passphrase
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>
+                La passphrase est utilisée pour chiffrer votre wallet SSI. Ne la perdez pas !
+            </div>
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#changePassphraseModal">
+                    <i class="bi bi-key"></i> Changer la passphrase
+                </button>
+                <button class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#backupPassphraseModal">
+                    <i class="bi bi-download"></i> Sauvegarder
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Export -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="card-title">
+                <i class="bi bi-file-export me-2"></i>
+                Export de Données
+            </h5>
+        </div>
+        <div class="card-body">
+            <p class="text-muted mb-3">Téléchargez toutes vos données personnelles au format JSON.</p>
+            <button class="btn btn-outline-primary" disabled>
+                <i class="bi bi-download"></i> Exporter mes données (bientôt disponible)
+            </button>
+        </div>
+    </div>
+
+    <!-- Danger Zone -->
+    <div class="card mb-4" style="border-color: var(--error-500);">
+        <div class="card-header" style="background: rgba(186, 26, 26, 0.1);">
+            <h5 class="card-title text-danger">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                Zone de Danger
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle me-2"></i>
+                <strong>Attention:</strong> Ces actions sont irréversibles.
+            </div>
+            <div class="d-flex gap-2 flex-wrap">
+                <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deactivateModal">
+                    <i class="bi bi-person-x"></i> Désactiver le compte
+                </button>
+                <button class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                    <i class="bi bi-trash"></i> Supprimer le compte
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Avatar Upload Modal -->
+<div class="modal fade" id="avatarModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Changer l'avatar</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Fonctionnalité bientôt disponible.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Change Passphrase Modal -->
+<div class="modal fade" id="changePassphraseModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Changer la passphrase</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Fonctionnalité bientôt disponible.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Backup Passphrase Modal -->
+<div class="modal fade" id="backupPassphraseModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Sauvegarder la passphrase</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    Stockez cette passphrase en lieu sûr. Elle ne peut pas être récupérée.
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Votre passphrase</label>
+                    <textarea class="form-control" rows="3" readonly id="passphraseText">{{ user.wallet_passphrase|default:"Non définie" }}</textarea>
+                </div>
+                <button class="btn btn-primary w-100" id="copyPassphraseBtn">
+                    <i class="bi bi-clipboard"></i> Copier
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('copyPassphraseBtn').addEventListener('click', function() {
+    const passphrase = document.getElementById('passphraseText').value;
+    navigator.clipboard.writeText(passphrase);
+});
+</script>
+
+<!-- Deactivate Account Modal -->
+<div class="modal fade" id="deactivateModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Désactiver le compte</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Fonctionnalité bientôt disponible.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Account Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Supprimer le compte</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Fonctionnalité bientôt disponible.
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 {% endblock %}

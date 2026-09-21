@@ -1,50 +1,54 @@
 {% extends 'base.html' %}
 
+{% block breadcrumb %}
+<nav aria-label="Breadcrumb" class="breadcrumb-container">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'accounts:profile' %}">Profil</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Paramètres</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block content %}
 <!-- Offline Indicator -->
 {% include 'components/ssi_offline_indicator.html' %}
 
-<div class="container-fluid dashboard-container">
-    <!-- Back Button -->
-    <div class="mb-3">
-        <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Retour au Profil
-        </a>
-    </div>
-
+<div class="ssi-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Paramètres du Compte</h1>
         <p class="dashboard-subtitle">Gérez vos informations personnelles et préférences</p>
     </div>
 
-    <div class="row">
-        <!-- Navigation des paramètres -->
-        <div class="col-md-3 mb-4">
-            <div class="card">
-                <div class="card-body p-0">
-                    <div class="list-group list-group-flush">
-                        <a href="#profile" class="list-group-item list-group-item-action active" data-bs-toggle="list">
-                            <i class="bi bi-person me-2"></i> Profil
-                        </a>
-                        <a href="#security" class="list-group-item list-group-item-action" data-bs-toggle="list">
-                            <i class="bi bi-shield-lock me-2"></i> Sécurité
-                        </a>
-                        <a href="#notifications" class="list-group-item list-group-item-action" data-bs-toggle="list">
-                            <i class="bi bi-bell me-2"></i> Notifications
-                        </a>
-                        <a href="#privacy" class="list-group-item list-group-item-action" data-bs-toggle="list">
-                            <i class="bi bi-eye-slash me-2"></i> Confidentialité
-                        </a>
-                        <a href="#preferences" class="list-group-item list-group-item-action" data-bs-toggle="list">
-                            <i class="bi bi-sliders me-2"></i> Préférences
-                        </a>
-                    </div>
+    <div class="dashboard-grid">
+        <!-- Navigation des paramètres (4 colonnes) -->
+        <div class="card span-4">
+            <div class="card-header">
+                <h3 class="card-title">Navigation</h3>
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    <a href="#profile" class="list-group-item list-group-item-action active" data-bs-toggle="list">
+                        <i class="bi bi-person me-2"></i> Profil
+                    </a>
+                    <a href="#security" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                        <i class="bi bi-shield-lock me-2"></i> Sécurité
+                    </a>
+                    <a href="#notifications" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                        <i class="bi bi-bell me-2"></i> Notifications
+                    </a>
+                    <a href="#privacy" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                        <i class="bi bi-eye-slash me-2"></i> Confidentialité
+                    </a>
+                    <a href="#preferences" class="list-group-item list-group-item-action" data-bs-toggle="list">
+                        <i class="bi bi-sliders me-2"></i> Préférences
+                    </a>
                 </div>
             </div>
         </div>
 
-        <!-- Contenu des paramètres -->
-        <div class="col-md-9">
+        <!-- Contenu des paramètres (8 colonnes) -->
+        <div class="span-8">
             <div class="tab-content">
                 <!-- Section Profil -->
                 <div class="tab-pane fade show active" id="profile">

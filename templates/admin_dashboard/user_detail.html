@@ -1,13 +1,21 @@
 {% extends 'base.html' %}
 
-{% block content %}
-<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
-    <div class="mb-3">
-        <a href="{% url 'admin_dashboard:manage_users' %}" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Retour aux utilisateurs
-        </a>
-    </div>
+{% block breadcrumb %}
+<nav aria-label="Breadcrumb" class="breadcrumb-container">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'admin_dashboard:dashboard' %}">Dashboard Admin</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'admin_dashboard:manage_users' %}">Utilisateurs</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Détails</li>
+    </ol>
+</nav>
+{% endblock %}
 
+{% block content %}
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="ssi-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Détails Utilisateur</h1>
         <p class="dashboard-subtitle">{{ user.username }}</p>

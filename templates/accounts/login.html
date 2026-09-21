@@ -28,6 +28,10 @@
                         <span>Inclusion financière</span>
                     </div>
                 </div>
+                <div class="auth-security-badge">
+                    <i class="bi bi-shield-check"></i>
+                    <span>Chiffrement de bout en bout</span>
+                </div>
             </div>
         </div>
         
@@ -35,10 +39,6 @@
         <div class="col-lg-6 d-flex align-items-center justify-content-center auth-form-container">
             <div class="auth-form-card">
                 <div class="auth-form-header">
-                    <div class="auth-logo">
-                        <i class="bi bi-shield-lock"></i>
-                        SSI Finances
-                    </div>
                     <h2 class="auth-form-title">Connexion</h2>
                     <p class="auth-form-subtitle">Connectez-vous avec votre numéro de téléphone</p>
                 </div>
@@ -75,6 +75,10 @@
                         </span>
                     </button>
                     
+                    <div class="auth-footer-links">
+                        <a href="{% url 'accounts:password_reset' %}" class="auth-link">Mot de passe oublié ?</a>
+                    </div>
+                    
                     <div class="auth-divider">
                         <span>ou</span>
                     </div>
@@ -102,7 +106,72 @@ body {
 }
 
 .auth-illustration {
-    background: linear-gradient(135deg, var(--color-primary-container) 0%, var(--color-primary) 100%);
+    background: linear-gradient(135deg, #0A1628 0%, #2D5190 100%);
+}
+
+.auth-illustration-content {
+    max-width: 480px;
+    margin: 0 auto;
+}
+
+.auth-illustration-icon {
+    font-size: 4rem;
+    color: #ffffff;
+    margin-bottom: 1.5rem;
+}
+
+.auth-title {
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 1rem;
+}
+
+.auth-subtitle {
+    font-size: 1.125rem;
+    color: rgba(255, 255, 255, 0.85);
+    margin-bottom: 2rem;
+}
+
+.auth-features {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 2rem;
+}
+
+.auth-feature {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1rem;
+}
+
+.auth-feature i {
+    color: #a3ecf0;
+}
+
+.auth-security-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(10px);
+    padding: 0.75rem 1.25rem;
+    border-radius: 50px;
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-top: 1rem;
+}
+
+.auth-security-badge i {
+    color: #a3ecf0;
+}
+
+.auth-form-container {
+    padding: 2rem;
 }
 
 .auth-form-card {
@@ -111,6 +180,10 @@ body {
     -webkit-backdrop-filter: blur(20px);
     border: 1px solid rgba(195, 198, 212, 0.25);
     box-shadow: var(--shadow-card);
+    max-width: 420px;
+    width: 100%;
+    padding: 2.5rem;
+    border-radius: 16px;
 }
 
 .form-floating input:focus {
@@ -143,6 +216,39 @@ body {
 .auth-submit-btn:hover {
     transform: translateY(-2px);
     box-shadow: var(--shadow-glow-primary);
+}
+
+.auth-footer-links {
+    text-align: center;
+    margin-top: 1rem;
+}
+
+.auth-link {
+    color: var(--primary-600);
+    text-decoration: none;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.auth-link:hover {
+    text-decoration: underline;
+}
+
+.auth-redirect {
+    text-align: center;
+    margin-top: 1.5rem;
+    color: var(--neutral-600);
+    font-size: 0.875rem;
+}
+
+.auth-redirect a {
+    color: var(--primary-600);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.auth-redirect a:hover {
+    text-decoration: underline;
 }
 </style>
 {% endblock %}
