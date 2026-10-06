@@ -49,9 +49,16 @@ class SessionMiddleware:
                     time_diff_seconds = current_timestamp - last_activity_timestamp
                     
                     if time_diff_seconds > session_timeout * 60:
-                        request.session.flush()
-                        messages.warning(request, 'Session expirée. Veuillez vous reconnecter.')
-                        return redirect('accounts:login')
+                        # Ne flush que si le wallet n'est pas déverrouillé
+                        # pour éviter de perdre l'état du wallet pendant l'utilisation
+                        wallet_unlocked = request.session.get('wallet_unlocked', False)
+                        if not wallet_unlocked:
+                            request.session.flush()
+                            messages.warning(request, 'Session expirée. Veuillez vous reconnecter.')
+                            return redirect('accounts:login')
+                        else:
+                            # Si wallet déverrouillé, juste mettre à jour l'activité
+                            request.session['last_activity'] = str(timezone.now().timestamp())
                 except (ValueError, TypeError, AttributeError) as e:
                     # Si last_activity n'est pas valide, réinitialiser sans déconnecter
                     print(f"Session middleware error: {e}")

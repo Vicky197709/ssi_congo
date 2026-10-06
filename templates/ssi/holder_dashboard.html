@@ -84,10 +84,16 @@
                         <a href="{% url 'ssi:wallet' %}" class="btn btn-primary">
                             <i class="bi bi-wallet2"></i> Mon Wallet
                         </a>
-                        <a href="{% url 'ssi:present_credential' %}" class="btn btn-success">
+                        <a href="{% url 'ssi:request_credential' %}" class="btn btn-success">
+                            <i class="bi bi-plus-circle"></i> Demander un Credential
+                        </a>
+                        <a href="{% url 'ssi:presentation_requests' %}" class="btn btn-warning">
+                            <i class="bi bi-inbox"></i> Demandes de Présentation
+                        </a>
+                        <a href="{% url 'ssi:present_credential' %}" class="btn btn-info">
                             <i class="bi bi-send"></i> Présenter
                         </a>
-                        <a href="{% url 'ssi:my_presentations' %}" class="btn btn-info">
+                        <a href="{% url 'ssi:my_presentations' %}" class="btn btn-secondary">
                             <i class="bi bi-clock-history"></i> Mes Présentations
                         </a>
                     </div>

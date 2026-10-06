@@ -11,6 +11,7 @@ from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from django.db.models import Q
+from django.utils import timezone
 from .models import DID, Schema, VerifiableCredential, SelectivePresentation, PresentationRequest, AuditLog, Notification
 from .services import DIDManager, SchemaManager, CredentialManager, PresentationManager
 from .services_extra.notifications import NotificationService
@@ -148,10 +149,13 @@ def unlock_wallet(request):
             # Vérifier la passphrase
             private_key = did.get_private_key(passphrase)
             
-            if private_key:
+            if private_key and private_key.strip():
                 request.session['wallet_unlocked'] = True
                 request.session['wallet_unlocked_at'] = timezone.now().timestamp()
-                messages.success(request, 'Wallet déverrouillé')
+                request.session['wallet_passphrase'] = passphrase  # Stocker pour usage ultérieur
+                
+                # Sauvegarder la session explicitement
+                request.session.save()
                 
                 # Log de succès
                 AuditLog.log(
@@ -165,7 +169,9 @@ def unlock_wallet(request):
                 from apps.admin_dashboard.security_service import SecurityService
                 SecurityService.clear_failed_login_attempts(request.user, get_client_ip(request))
                 
-                return redirect(request.GET.get('next', 'ssi:wallet'))
+                # Rediriger vers le wallet
+                from django.http import HttpResponseRedirect
+                return HttpResponseRedirect('/ssi/holder/wallet/')
             else:
                 # Échec de déverrouillage
                 messages.error(request, 'Passphrase incorrecte')
@@ -1200,6 +1206,10 @@ def request_credential(request):
     if not hasattr(request.user, 'did'):
         messages.warning(request, 'Vous devez créer un DID d\'abord')
         return redirect('ssi:create_did')
+    
+    # Vérifier si le wallet est déverrouillé
+    if not request.session.get('wallet_unlocked'):
+        return redirect('ssi:unlock_wallet')
     
     did = request.user.did
     
