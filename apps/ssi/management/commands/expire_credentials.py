@@ -4,7 +4,7 @@ Management command pour expirer automatiquement les credentials
 """
 from django.core.management.base import BaseCommand
 from django.utils import timezone
-from apps.ssi.models import VerifiableCredential, Notification
+from apps.ssi.models import VerifiableCredential
 from apps.ssi.services_extra import NotificationService
 
 
@@ -36,12 +36,13 @@ class Command(BaseCommand):
             
             # Notifier le holder
             if credential.holder and hasattr(credential.holder, 'user'):
-                Notification.objects.create(
+                NotificationService.send_notification(
                     user=credential.holder.user,
-                    type='CREDENTIAL_EXPIRED',
+                    title="Credential Expiré",
                     message=f'Votre credential {credential.schema.name} a expiré',
-                    link=f'/ssi/credential/{credential.id}/',
-                    read=False
+                    notification_type='expiration',
+                    related_credential=credential,
+                    action_url=f'/ssi/holder/credential/{credential.id}/'
                 )
             
             self.stdout.write(f'Expired credential: {credential.id} ({credential.schema.name})')

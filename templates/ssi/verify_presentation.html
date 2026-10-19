@@ -1,70 +1,144 @@
 {% extends 'base.html' %}
 
+{% block breadcrumb %}
+<nav aria-label="Breadcrumb" class="breadcrumb-container">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'ssi:verifier_dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Vérifier Présentation</li>
+    </ol>
+</nav>
+{% endblock %}
+
 {% block content %}
-<div class="dashboard-container">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="ssi-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Vérifier une Présentation</h1>
         <p class="dashboard-subtitle">Validez les credentials présentés par le holder</p>
     </div>
 
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">
-                    <h3 class="card-title">Détails de la Présentation</h3>
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title">Détails de la Présentation</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <label class="form-label">ID Présentation:</label>
+                    <code>{{ presentation.id|slice:":20" }}...</code>
                 </div>
-                <div class="card-body">
-                    <div class="card mb-4" style="background: var(--neutral-50);">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <label class="form-label">ID Présentation:</label>
-                                    <code>{{ presentation.id|slice:":20" }}...</code>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Statut:</label>
-                                    {% if presentation.verified %}
-                                        <span class="badge bg-success">Vérifié</span>
-                                    {% else %}
-                                        <span class="badge bg-warning">Non vérifié</span>
-                                    {% endif %}
-                                </div>
-                            </div>
-                            <div class="row mt-2">
-                                <div class="col-md-12">
-                                    <label class="form-label">Holder:</label>
-                                    <code>{{ presentation.holder.did|slice:":30" }}...</code>
-                                </div>
-                            </div>
-                            <div class="row mt-2">
-                                <div class="col-md-12">
-                                    <label class="form-label">Purpose:</label>
-                                    <span>{{ presentation.purpose }}</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <h5 style="color: var(--neutral-900); margin-bottom: var(--space-3);">Credentials inclus</h5>
-                    <div class="list-group mb-4">
-                        {% for cred in presentation.credentials.all %}
-                        <div class="list-group-item">
-                            <i class="bi bi-file-earmark-check"></i> {{ cred.schema.name }}
-                            <small class="text-muted"> - {{ cred.issuer.did|slice:":15" }}...</small>
-                        </div>
-                        {% empty %}
-                        <div class="list-group-item">Aucun credential inclus</div>
-                        {% endfor %}
-                    </div>
-                    
-                    <form method="post">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-primary btn-lg w-100">
-                            <i class="bi bi-shield-check"></i> Vérifier la présentation
-                        </button>
-                    </form>
+                <div class="col-md-6">
+                    <label class="form-label">Statut:</label>
+                    {% if presentation.verified %}
+                        <span class="badge bg-success">Vérifié</span>
+                    {% else %}
+                        <span class="badge bg-warning">Non vérifié</span>
+                    {% endif %}
                 </div>
             </div>
+            <div class="row mt-2">
+                <div class="col-md-12">
+                    <label class="form-label">Holder:</label>
+                    <code>{{ presentation.holder.did|slice:":30" }}...</code>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-12">
+                    <label class="form-label">Purpose:</label>
+                    <span>{{ presentation.purpose|default:"Non spécifié" }}</span>
+                </div>
+            </div>
+            <div class="row mt-2">
+                <div class="col-md-12">
+                    <label class="form-label">Présentée le:</label>
+                    <span>{{ presentation.created_at|date:"d/m/Y H:i" }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <h4 class="mb-3">Credentials inclus</h4>
+    {% for item in revealed_by_credential %}
+    {% with cred=item.credential %}
+    <div class="card mb-3">
+        <div class="card-header">
+            <h5 class="card-title">
+                <i class="bi bi-file-earmark-check me-2"></i>
+                {{ cred.schema.name }} v{{ cred.schema.version }}
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="row mb-2">
+                <div class="col-md-6">
+                    <label class="form-label">Issuer:</label>
+                    <code>{{ cred.issuer.did|slice:":25" }}...</code>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Statut:</label>
+                    <span class="badge {% if cred.status == 'active' %}bg-success{% elif cred.status == 'revoked' %}bg-danger{% else %}bg-secondary{% endif %}">
+                        {{ cred.get_status_display }}
+                    </span>
+                </div>
+            </div>
+            <div class="row mb-2">
+                <div class="col-md-6">
+                    <label class="form-label">Émis le:</label>
+                    <span>{{ cred.issued_at|date:"d/m/Y H:i" }}</span>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Expire le:</label>
+                    <span>{{ cred.expires_at|date:"d/m/Y H:i" }}</span>
+                </div>
+            </div>
+            
+            <h6 class="mt-3 mb-2">Attributs présentés (divulgation sélective):</h6>
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Attribut</th>
+                        <th>Valeur révélée (en clair)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for key, data in item.revealed.items %}
+                    <tr>
+                        <td><strong>{{ key }}</strong></td>
+                        <td>{{ data.value|default:"—" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="2" class="text-center">Aucun attribut révélé pour ce credential</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="small text-muted mb-0">
+                <i class="bi bi-info-circle"></i>
+                Les attributs non listés n'ont pas été révélés par le holder.
+            </p>
+        </div>
+    </div>
+    {% endwith %}
+    {% empty %}
+    <div class="alert alert-warning">
+        <i class="bi bi-exclamation-triangle"></i> Aucun credential inclus dans cette présentation
+    </div>
+    {% endfor %}
+    
+    <div class="card">
+        <div class="card-body">
+            <form method="post">
+                {% csrf_token %}
+                <div class="form-actions">
+                    <a href="{% url 'ssi:verifier_dashboard' %}" class="btn btn-secondary">Annuler</a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-shield-check"></i> Vérifier la présentation
+                    </button>
+                </div>
+            </form>
         </div>
     </div>
 </div>

@@ -130,14 +130,18 @@ def require_role(role):
 
 def require_trust_anchor(view_func):
     """
-    Décorateur pour vérifier que l'utilisateur est un trust anchor
+    Décorateur pour vérifier que l'utilisateur est un trust anchor validé par l'admin
     """
     @wraps(view_func)
     @login_required
     def _wrapped_view(request, *args, **kwargs):
         if not request.user.is_trust_anchor and not request.user.is_superuser:
-            messages.error(request, "Vous devez être un trust anchor validé pour accéder à cette fonctionnalité.")
-            return redirect('ssi:dashboard')
+            messages.warning(
+                request,
+                "Votre compte doit être validé comme trust anchor par un administrateur "
+                "pour accéder à cette fonctionnalité."
+            )
+            return redirect('home')
         return view_func(request, *args, **kwargs)
     return _wrapped_view
 

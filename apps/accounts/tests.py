@@ -21,7 +21,9 @@ class InputValidatorTests(TestCase):
     
     def test_validate_phone_number_invalid(self):
         """Test invalid phone number validation"""
-        phone = "123456789"
+        # Note: "123456789" (9 chiffres) est accepté au format local DRC et
+        # normalisé en +243123456789. Un numéro court/alphabétique est rejeté.
+        phone = "1234"
         with self.assertRaises(Exception):
             InputValidator.validate_phone_number(phone)
     

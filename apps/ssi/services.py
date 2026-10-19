@@ -19,6 +19,53 @@ from .models import (
     SelectivePresentation, PresentationRequest, RevocationRegistry, AuditLog
 )
 from .crypto import SSICrypto, generate_vc_json, validate_did_format
+from .services_extra import NotificationService
+
+
+def schema_attribute_names(schema) -> List[str]:
+    """
+    Retourne la liste des noms d'attributs d'un schéma.
+    Les attributs peuvent être des chaînes ("name") ou des dicts ({'name': 'name', ...}).
+    """
+    names = []
+    for attr in (schema.attributes or []):
+        if isinstance(attr, dict):
+            name = attr.get('name')
+        else:
+            name = attr
+        if name:
+            names.append(str(name))
+    return names
+
+
+def validate_schema_data(schema, data: Dict[str, Any]) -> None:
+    """
+    Valide que les données fournies couvrent les attributs du schéma.
+    Un attribut déclaré 'required: False' peut être vide.
+    """
+    for attr in (schema.attributes or []):
+        if isinstance(attr, dict):
+            name = attr.get('name')
+            required = attr.get('required', True)
+        else:
+            name = attr
+            required = True
+        if not name:
+            continue
+        value = data.get(name)
+        if value is None or (required and str(value).strip() == ''):
+            raise ValidationError(f"Attribut manquant: {name}")
+
+
+def _decrypt_issuer_key(issuer_did: DID, issuer_passphrase: str) -> str:
+    """
+    Déchiffre la clé privée de l'issuer avec message d'erreur explicite
+    en cas de passphrase incorrecte.
+    """
+    try:
+        return issuer_did.get_private_key(issuer_passphrase or '')
+    except Exception:
+        raise ValidationError("Passphrase de l'issuer incorrecte")
 
 
 class DIDManager:
@@ -165,6 +212,90 @@ class CredentialManager:
     
     @staticmethod
     @transaction.atomic
+    def issue_credential_from_request(
+        credential_request,
+        issuer_passphrase: str,
+        expires_in_days: int = 365
+    ) -> VerifiableCredential:
+        """
+        Émet un credential à partir d'une demande de credential
+        Utilise les données déjà fournies dans la demande
+        """
+        issuer_did = credential_request.issuer
+        holder_did = credential_request.holder
+        schema = credential_request.schema
+        credential_data = dict(credential_request.requested_data or {})
+        
+        # 1. Valider les données (attributs sous forme de chaînes ou de dicts)
+        validate_schema_data(schema, credential_data)
+        
+        # 2. Déchiffer la clé de l'issuer (message clair si passphrase incorrecte)
+        issuer_private_key = _decrypt_issuer_key(issuer_did, issuer_passphrase)
+        
+        # 3. Créer les claims sélectifs authentiques (SD-JWT)
+        claims, salts = SSICrypto.create_authentic_selective_claims(
+            credential_data,
+            issuer_private_key
+        )
+        
+        # 4. Signer chaque attribut individuellement
+        signatures = {}
+        for key, value in credential_data.items():
+            claim_hash = SSICrypto.hash_with_salt(str(value), salts[key])
+            signatures[key] = SSICrypto.sign_data(
+                issuer_private_key,
+                {"hash": claim_hash}
+            )
+        
+        # 5. Créer le credential complet (W3C VC)
+        expires_at = timezone.now() + timedelta(days=expires_in_days)
+        vc_json = generate_vc_json(
+            issuer_did.did,
+            holder_did.did,
+            schema.name,
+            schema.version,
+            claims,
+            expires_at
+        )
+        
+        # Ajouter les signatures individuelles
+        vc_json["proofs"] = signatures
+        
+        # Signer l'ensemble du credential
+        vc_json["proof"] = {
+            "type": "Ed25519Signature2020",
+            "created": datetime.now().isoformat(),
+            "proofPurpose": "assertionMethod",
+            "verificationMethod": f"{issuer_did.did}#key-1",
+            "signatureValue": SSICrypto.sign_data(
+                issuer_private_key,
+                vc_json
+            )
+        }
+        
+        # 6. Stocker le credential
+        credential = VerifiableCredential.objects.create(
+            credential_data=vc_json,
+            schema=schema,
+            issuer=issuer_did,
+            holder=holder_did,
+            expires_at=expires_at
+        )
+        
+        # 7. Log
+        AuditLog.log(
+            user=issuer_did.user,
+            action='ISSUE_VC',
+            details=f"Émission du credential {credential.id} pour {holder_did.did} depuis demande {credential_request.id}"
+        )
+        
+        # 8. Notifier le holder
+        NotificationService.notify_new_credential(credential)
+        
+        return credential
+
+    @staticmethod
+    @transaction.atomic
     def issue_credential(
         issuer_did: DID,
         issuer_passphrase: str,
@@ -192,28 +323,29 @@ class CredentialManager:
         if schema.issuer != issuer_did:
             raise ValidationError("Ce schéma n'appartient pas à l'émetteur")
         
-        # 3. Valider les données
-        for attr in schema.attributes:
-            if attr not in credential_data:
-                raise ValidationError(f"Attribut manquant: {attr}")
+        # 3. Valider les données (les attributs peuvent être des chaînes ou des dicts)
+        validate_schema_data(schema, credential_data)
         
-        # 4. Créer les claims sélectifs authentiques (SD-JWT)
+        # 4. Déchiffer la clé de l'issuer (message clair si passphrase incorrecte)
+        issuer_private_key = _decrypt_issuer_key(issuer_did, issuer_passphrase)
+        
+        # 5. Créer les claims sélectifs authentiques (SD-JWT)
         # L'issuer signe chaque valeur individuellement pour garantir l'authenticité
         claims, salts = SSICrypto.create_authentic_selective_claims(
             credential_data,
-            issuer_did.get_private_key(issuer_passphrase)
+            issuer_private_key
         )
         
-        # 5. Signer chaque attribut individuellement (hash pour vérification rapide)
+        # 6. Signer chaque attribut individuellement (hash pour vérification rapide)
         signatures = {}
         for key, value in credential_data.items():
             claim_hash = SSICrypto.hash_with_salt(str(value), salts[key])
             signatures[key] = SSICrypto.sign_data(
-                issuer_did.get_private_key(issuer_passphrase),
+                issuer_private_key,
                 {"hash": claim_hash}
             )
         
-        # 6. Créer le credential complet (W3C VC)
+        # 7. Créer le credential complet (W3C VC)
         expires_at = timezone.now() + timedelta(days=expires_in_days)
         vc_json = generate_vc_json(
             issuer_did.did,
@@ -234,12 +366,12 @@ class CredentialManager:
             "proofPurpose": "assertionMethod",
             "verificationMethod": f"{issuer_did.did}#key-1",
             "signatureValue": SSICrypto.sign_data(
-                issuer_did.get_private_key(issuer_passphrase),
+                issuer_private_key,
                 vc_json
             )
         }
         
-        # 7. Stocker le credential
+        # 8. Stocker le credential
         credential = VerifiableCredential.objects.create(
             credential_data=vc_json,
             schema=schema,
@@ -248,15 +380,14 @@ class CredentialManager:
             expires_at=expires_at
         )
         
-        # 8. Log
+        # 9. Log
         AuditLog.log(
             user=issuer_did.user,
             action='ISSUE_VC',
             details=f"Émission du credential {credential.id} pour {holder_did.did}"
         )
         
-        # 9. Notifier le holder
-        from apps.ssi.services_extra import NotificationService
+        # 10. Notifier le holder
         NotificationService.notify_credential_issued(credential)
         
         return credential
@@ -286,7 +417,7 @@ class CredentialManager:
         
         # Enregistrer dans le registre de révocation
         revocation_proof = SSICrypto.sign_data(
-            issuer_did.get_private_key(issuer_passphrase),
+            _decrypt_issuer_key(issuer_did, issuer_passphrase),
             {
                 "credential_id": str(credential.id),
                 "revoked_at": credential.revoked_at.isoformat(),
@@ -308,67 +439,66 @@ class CredentialManager:
         )
         
         # Notifier le holder
-        from apps.ssi.services_extra import NotificationService
         NotificationService.notify_credential_revoked(credential, reason)
         
         return credential
     
     @staticmethod
-    def verify_credential(credential_id: str) -> Dict[str, Any]:
+    def verify_credential_data(credential_data: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Vérifie un credential en utilisant le résolveur DID
+        Vérifie un credential W3C VC brut (JSON) sans passer par la base de données.
+        Utilisé par le verifier quand il colle le JSON d'un credential partagé.
         Retourne: {'valid': bool, 'reason': str, 'details': dict}
         """
-        try:
-            credential = VerifiableCredential.objects.get(id=credential_id)
-        except VerifiableCredential.DoesNotExist:
-            return {'valid': False, 'reason': 'Credential introuvable'}
+        if not isinstance(credential_data, dict):
+            return {'valid': False, 'reason': 'Format de credential invalide (JSON attendu)'}
         
-        # 1. Résoudre le DID de l'issuer pour obtenir la clé publique
-        issuer_did_document = DIDManager.resolve_did(credential.issuer.did)
-        if not issuer_did_document:
-            return {'valid': False, 'reason': 'DID de l\'issuer introuvable ou inactif'}
+        # 1. Récupérer l'issuer
+        issuer_did_value = credential_data.get('issuer')
+        if isinstance(issuer_did_value, dict):
+            issuer_did_value = issuer_did_value.get('id')
+        if not issuer_did_value:
+            return {'valid': False, 'reason': 'Émetteur (issuer) manquant'}
         
-        # Extraire la clé publique du DID Document
         try:
-            verification_methods = issuer_did_document.get('verificationMethod', [])
-            if not verification_methods:
-                return {'valid': False, 'reason': 'DID Document sans méthode de vérification'}
-            
-            # La clé publique est dans publicKeyMultibase
-            public_key_multibase = verification_methods[0].get('publicKeyMultibase')
-            if not public_key_multibase:
-                return {'valid': False, 'reason': 'Clé publique introuvable dans le DID Document'}
-            
-            # Convertir en PEM pour vérification
-            from .crypto import SSICrypto
-            # Note: Pour simplifier, on utilise la clé publique stockée dans le modèle DID
-            # En production, on devrait décoder publicKeyMultibase
-            issuer_public_key = credential.issuer.public_key
-        except Exception as e:
-            return {'valid': False, 'reason': f'Erreur lors de l\'extraction de la clé publique: {str(e)}'}
+            issuer = DID.objects.get(did=issuer_did_value, is_active=True)
+        except DID.DoesNotExist:
+            return {'valid': False, 'reason': "DID de l'issuer introuvable ou inactif"}
         
         # 2. Vérifier la signature globale
-        vc_data = credential.credential_data.copy()
-        signature = vc_data.pop('proof', {}).get('signatureValue', '')
-        if not SSICrypto.verify_signature(issuer_public_key, vc_data, signature):
+        proof = credential_data.get('proof') or {}
+        signature = proof.get('signatureValue', '')
+        if not signature:
+            return {'valid': False, 'reason': 'Signature du credential absente'}
+        
+        vc_data = {k: v for k, v in credential_data.items() if k != 'proof'}
+        if not SSICrypto.verify_signature(issuer.public_key, vc_data, signature):
             return {'valid': False, 'reason': 'Signature du credential invalide'}
         
         # 3. Vérifier l'expiration
-        if not credential.is_valid():
-            return {'valid': False, 'reason': f'Credential {credential.get_status_display()}'}
+        expiration = credential_data.get('expirationDate')
+        if expiration:
+            try:
+                exp_dt = datetime.fromisoformat(str(expiration))
+                if timezone.is_naive(exp_dt):
+                    exp_dt = timezone.make_aware(exp_dt)
+                if timezone.now() > exp_dt:
+                    return {'valid': False, 'reason': 'Credential expiré'}
+            except (ValueError, TypeError):
+                return {'valid': False, 'reason': "Date d'expiration invalide"}
         
         # 4. Vérifier les signatures individuelles des attributs
-        claims = credential.get_credential_subject().get('claims', {})
-        proofs = credential.credential_data.get('proofs', {})
+        claims = ((credential_data.get('credentialSubject') or {}).get('claims')) or {}
+        proofs = credential_data.get('proofs') or {}
         for key, claim in claims.items():
             if key not in proofs:
                 return {'valid': False, 'reason': f'Aucune signature pour {key}'}
-            
-            # Vérifier la signature de l'hash
+            claim_hash = claim.get('hash') if isinstance(claim, dict) else None
+            if not claim_hash:
+                return {'valid': False, 'reason': f'Attribut {key} incomplet'}
             if not SSICrypto.verify_signature(
-                issuer_public_key,
-                {"hash": claim['hash']},
+                issuer.public_key,
+                {"hash": claim_hash},
                 proofs[key]
             ):
                 return {'valid': False, 'reason': f'Signature {key} invalide'}
@@ -377,18 +507,48 @@ class CredentialManager:
             'valid': True,
             'reason': 'Credential valide',
             'details': {
-                'id': str(credential.id),
-                'issuer': credential.issuer.did,
-                'holder': credential.holder.did,
-                'claims': list(claims.keys())
+                'issuer': issuer.did,
+                'holder': credential_data.get('credentialSubject', {}).get('id'),
+                'claims': list(claims.keys()),
+                'expirationDate': expiration,
             }
         }
+
+    @staticmethod
+    def verify_credential(credential_id: str) -> Dict[str, Any]:
+        """
+        Vérifie un credential enregistré en base:
+        signature globale, signatures des attributs, expiration et statut (révocation).
+        Retourne: {'valid': bool, 'reason': str, 'details': dict}
+        """
+        try:
+            credential = VerifiableCredential.objects.get(id=credential_id)
+        except VerifiableCredential.DoesNotExist:
+            return {'valid': False, 'reason': 'Credential introuvable'}
+        except (ValueError, TypeError):
+            return {'valid': False, 'reason': 'Credential introuvable'}
+        
+        # 1. Vérifier l'intégrité cryptographique du VC brut
+        result = CredentialManager.verify_credential_data(credential.credential_data)
+        if not result['valid']:
+            return result
+        
+        # 2. Vérifier le statut (active / révoqué / expiré)
+        if not credential.is_valid():
+            return {'valid': False, 'reason': f'Credential {credential.get_status_display()}'}
+        
+        result['details'].update({
+            'id': str(credential.id),
+            'status': credential.status,
+        })
+        return result
 
 
 class PresentationManager:
     """Gestion des présentations sélectives (SD-JWT)"""
     
     @staticmethod
+    @transaction.atomic
     def create_presentation(
         holder_did: DID,
         holder_passphrase: str,
@@ -398,44 +558,93 @@ class PresentationManager:
         purpose: str = ''
     ) -> SelectivePresentation:
         """
-        Crée une présentation sélective
-        Le holder choisit les attributs à révéler (SD-JWT)
+        Crée une présentation (sélective ou complète) signée par le holder.
+
+        - attributes_to_reveal[credential_id] = liste d'attributs à révéler.
+          Liste vide => divulgation COMPLÈTE du credential.
+        - Les valeurs révélées sont stockées en clair dans
+          presentation_data['revealed_claims'][credential_id] pour que le
+          verifier puisse les afficher et les vérifier.
+        - La présentation est signée avec la clé privée du holder.
         """
+        if not credential_ids:
+            raise ValidationError("Au moins un credential est requis pour une présentation")
+        
+        # La passphrase sert à signer la présentation: erreur clair si absente
+        try:
+            holder_private_key = holder_did.get_private_key(holder_passphrase or '')
+        except Exception:
+            raise ValidationError("Passphrase du holder incorrecte ou wallet verrouillé")
+        
         presentation_data = {
             "holder": holder_did.did,
             "presented_at": datetime.now().isoformat(),
             "purpose": purpose,
-            "credentials": []
+            "credentials": [],
+            "revealed_claims": {}
         }
-        
-        revealed_attributes = {}
         
         for cred_id in credential_ids:
             try:
                 credential = VerifiableCredential.objects.get(id=cred_id)
-            except VerifiableCredential.DoesNotExist:
-                continue
+            except (VerifiableCredential.DoesNotExist, ValueError, TypeError):
+                raise ValidationError(f"Credential {cred_id} introuvable")
             
             if credential.holder != holder_did:
                 raise ValidationError(f"Credential {cred_id} n'appartient pas au holder")
             
-            # Récupérer les attributs à révéler
-            attrs_to_reveal = attributes_to_reveal.get(str(cred_id), [])
-            revealed = credential.get_revealed_claims(attrs_to_reveal)
+            if not credential.is_valid():
+                raise ValidationError(
+                    f"Le credential {credential.schema.name} n'est plus valide "
+                    f"({credential.get_status_display()})"
+                )
             
-            # Pour chaque attribut, ajouter la valeur et le sel pour la vérification
-            for key, claim in revealed.items():
-                # Le holder connaît la valeur car il est le sujet
-                revealed_attributes[str(cred_id)] = revealed
+            # Attributs à révéler pour ce credential
+            requested = attributes_to_reveal.get(str(cred_id))
+            if requested is None:
+                requested = attributes_to_reveal.get(cred_id)
+            requested = [a for a in (requested or []) if a]
             
-            # Ajouter à la présentation
+            claims = credential.get_credential_subject().get('claims', {}) or {}
+            
+            # Liste vide => divulgation entière du credential
+            if not requested:
+                requested = list(claims.keys())
+            
+            revealed = {}
+            for key in requested:
+                claim = claims.get(key)
+                if claim is None:
+                    raise ValidationError(
+                        f"L'attribut '{key}' n'existe pas dans le credential {credential.schema.name}"
+                    )
+                if isinstance(claim, dict):
+                    revealed[key] = {
+                        "value": claim.get("value"),
+                        "salt": claim.get("salt")
+                    }
+                else:
+                    revealed[key] = {"value": claim, "salt": None}
+            
+            presentation_data["revealed_claims"][str(credential.id)] = revealed
             presentation_data["credentials"].append({
                 "credential_id": str(credential.id),
                 "schema": credential.schema.name,
+                "schema_id": str(credential.schema.id),
                 "issuer": credential.issuer.did,
                 "issuer_signature": credential.credential_data.get('proof', {}).get('signatureValue'),
-                "attributes": list(attrs_to_reveal)
+                "attributes": list(revealed.keys())
             })
+        
+        # Signer la présentation avec la clé du holder (preuve de possession)
+        payload = {k: v for k, v in presentation_data.items() if k != 'proof'}
+        presentation_data["proof"] = {
+            "type": "Ed25519Signature2020",
+            "created": datetime.now().isoformat(),
+            "proofPurpose": "authentication",
+            "verificationMethod": f"{holder_did.did}#key-1",
+            "signatureValue": SSICrypto.sign_data(holder_private_key, payload)
+        }
         
         # Créer la présentation
         presentation = SelectivePresentation.objects.create(
@@ -447,11 +656,8 @@ class PresentationManager:
         
         # Associer les credentials
         for cred_id in credential_ids:
-            try:
-                credential = VerifiableCredential.objects.get(id=cred_id)
-                presentation.credentials.add(credential)
-            except VerifiableCredential.DoesNotExist:
-                pass
+            credential = VerifiableCredential.objects.get(id=cred_id)
+            presentation.credentials.add(credential)
         
         # Log
         AuditLog.log(
@@ -460,73 +666,142 @@ class PresentationManager:
             details=f"Création d'une présentation avec {len(credential_ids)} credentials"
         )
         
+        # Notifier le verifier qu'une présentation est arrivée à vérifier
+        if verifier_did:
+            NotificationService.notify_presentation_received(presentation)
+        
         return presentation
     
     @staticmethod
     def verify_presentation(presentation_id: str) -> Dict[str, Any]:
         """
-        Vérifie une présentation sélective (SD-JWT)
-        Vérifie chaque attribut révélé individuellement en utilisant le résolveur DID
+        Vérifie une présentation (SD-JWT):
+        1. Signature du holder (possession de la clé)
+        2. Chaque credential présenté (signature issuer, expiration, statut)
+        3. Chaque attribut révélé (hash + signature de valeur de l'issuer)
+        4. Si liée à une demande: tous les attributs demandés ont bien été révélés
+        Retourne: {'valid': bool, 'reason': str, 'details': dict}
         """
         try:
             presentation = SelectivePresentation.objects.get(id=presentation_id)
-        except SelectivePresentation.DoesNotExist:
+        except (SelectivePresentation.DoesNotExist, ValueError, TypeError):
             return {'valid': False, 'reason': 'Présentation introuvable'}
         
-        # 1. Résoudre le DID du holder pour vérifier sa signature (si présente)
-        holder_did_document = DIDManager.resolve_did(presentation.holder.did)
-        if not holder_did_document:
-            return {'valid': False, 'reason': 'DID du holder introuvable ou inactif'}
+        def _fail(reason, details=None):
+            presentation.verified = False
+            presentation.verification_details = {'valid': False, 'reason': reason, **(details or {})}
+            presentation.save()
+            AuditLog.log(
+                user=presentation.verifier.user if presentation.verifier else None,
+                action='FAILED_VERIFICATION',
+                details=f"Présentation {presentation.id}: {reason}"
+            )
+            return {'valid': False, 'reason': reason, 'details': presentation.verification_details}
+        
+        presentation_data = presentation.presentation_data or {}
+        
+        # 1. Résoudre le DID du holder
+        if not DIDManager.resolve_did(presentation.holder.did):
+            return _fail("DID du holder introuvable ou inactif")
+        
+        revealed_all = presentation_data.get('revealed_claims', {}) or {}
+        credentials = list(presentation.credentials.all())
+        if not credentials:
+            return _fail("Aucun credential dans la présentation")
+        
+        verified_claims = {}
         
         # 2. Vérifier chaque credential et chaque attribut révélé
-        for credential in presentation.credentials.all():
-            # Résoudre le DID de l'issuer
-            issuer_did_document = DIDManager.resolve_did(credential.issuer.did)
-            if not issuer_did_document:
-                presentation.verified = False
-                presentation.verification_details = {'valid': False, 'reason': 'DID de l\'issuer introuvable ou inactif'}
-                presentation.save()
-                return {'valid': False, 'reason': f"DID de l'issuer {credential.issuer.did} introuvable"}
-            
-            # Vérifier le credential
+        for credential in credentials:
             vc_result = CredentialManager.verify_credential(str(credential.id))
             if not vc_result['valid']:
-                presentation.verified = False
-                presentation.verification_details = {'valid': False, 'reason': vc_result['reason']}
-                presentation.save()
-                return {'valid': False, 'reason': f"Credential {credential.id}: {vc_result['reason']}"}
+                return _fail(f"Credential {credential.schema.name}: {vc_result['reason']}")
             
-            # 3. Vérifier les attributs révélés avec authenticité
-            revealed = presentation.presentation_data.get('revealed_claims', {})
-            for key, claim in revealed.items():
-                # Récupérer les données stockées dans le credential
-                stored_claim = credential.get_credential_subject().get('claims', {}).get(key, {})
-                if not stored_claim:
-                    return {'valid': False, 'reason': f'Attribut {key} non trouvé dans le credential'}
+            revealed = revealed_all.get(str(credential.id), {}) or {}
+            stored_claims = credential.get_credential_subject().get('claims', {}) or {}
+            issuer_public_key = credential.issuer.public_key
+            
+            cred_verified = {}
+            for key, revealed_claim in revealed.items():
+                stored_claim = stored_claims.get(key)
+                if not isinstance(stored_claim, dict) or not stored_claim.get('hash'):
+                    return _fail(f"Attribut {key} absent du credential {credential.schema.name}")
                 
+                value = revealed_claim.get('value') if isinstance(revealed_claim, dict) else revealed_claim
+                salt = stored_claim.get('salt')
                 stored_hash = stored_claim.get('hash')
-                stored_salt = stored_claim.get('salt')
                 value_signature = stored_claim.get('value_signature')
                 
-                if not stored_hash or not stored_salt or not value_signature:
-                    return {'valid': False, 'reason': f'Attribut {key} incomplet dans le credential'}
+                if value is None or not salt or not value_signature:
+                    return _fail(f"Attribut {key} incomplet dans la présentation")
                 
-                # Vérifier l'authenticité de la valeur révélée
-                # 1. La valeur correspond au hash stocké
-                # 2. La signature de l'issuer couvre la valeur originale
+                # La valeur révélée doit correspondre au hash signé par l'issuer
                 if not SSICrypto.verify_authentic_claim(
-                    claim['value'],
-                    stored_salt,
+                    str(value),
+                    salt,
                     stored_hash,
                     value_signature,
-                    credential.issuer.public_key
+                    issuer_public_key
                 ):
-                    return {'valid': False, 'reason': f'Attribut {key} falsifié ou invalide'}
+                    return _fail(f"Attribut {key} falsifié ou invalide")
+                
+                cred_verified[key] = value
+            
+            verified_claims[str(credential.id)] = cred_verified
         
-        # Marquer comme vérifiée
+        # 3. Vérifier la signature du holder sur la présentation
+        proof = presentation_data.get('proof') or {}
+        signature = proof.get('signatureValue')
+        if not signature:
+            return _fail("Signature du holder absente sur la présentation")
+        payload = {k: v for k, v in presentation_data.items() if k != 'proof'}
+        if not SSICrypto.verify_signature(presentation.holder.public_key, payload, signature):
+            return _fail("Signature du holder invalide")
+        
+        # 4. Si la présentation répond à une demande: tous les attributs demandés présents?
+        try:
+            presentation_request = presentation.presentation_request
+        except PresentationRequest.DoesNotExist:
+            presentation_request = None
+        
+        if presentation_request is not None:
+            requirements = presentation_request.schema_requirements or {}
+            creds_by_schema = {}
+            for c in credentials:
+                creds_by_schema.setdefault(str(c.schema.id), []).append(str(c.id))
+            
+            # a) Tous les attributs demandés ont bien été révélés
+            for schema_id, required_attrs in requirements.items():
+                cred_ids = creds_by_schema.get(str(schema_id), [])
+                if not cred_ids:
+                    return _fail(f"Aucun credential présenté pour le schéma {schema_id}")
+                covered = set()
+                for cred_id in cred_ids:
+                    covered |= set((revealed_all.get(cred_id, {}) or {}).keys())
+                missing = [a for a in required_attrs if a not in covered]
+                if missing:
+                    return _fail(
+                        f"Présentation incomplète: attributs demandés non révélés: {', '.join(missing)}"
+                    )
+            
+            # b) Aucun attribut non demandé ne doit être révélé (divulgation minimale)
+            for credential in credentials:
+                required = set(requirements.get(str(credential.schema.id), []))
+                revealed = set((revealed_all.get(str(credential.id), {}) or {}).keys())
+                extra = revealed - required
+                if extra:
+                    return _fail(
+                        f"Divulgation excessive: attributs non demandés révélés: {', '.join(sorted(extra))}"
+                    )
+        
+        # Tout est valide
         presentation.verified = True
         presentation.verified_at = timezone.now()
-        presentation.verification_details = {'valid': True, 'reason': 'Tous les attributs sont valides'}
+        presentation.verification_details = {
+            'valid': True,
+            'reason': 'Tous les attributs sont valides',
+            'revealed_claims': verified_claims
+        }
         presentation.save()
         
         # Log
@@ -537,7 +812,14 @@ class PresentationManager:
                 details=f"Présentation {presentation.id} vérifiée avec succès"
             )
         
-        return {'valid': True, 'reason': 'Présentation vérifiée avec succès'}
+        # Notifier le holder du résultat
+        NotificationService.notify_presentation_verified(presentation)
+        
+        return {
+            'valid': True,
+            'reason': 'Présentation vérifiée avec succès',
+            'details': {'revealed_claims': verified_claims}
+        }
     
     @staticmethod
     def create_presentation_request(
@@ -547,7 +829,13 @@ class PresentationManager:
         purpose: str,
         expires_in_hours: int = 24
     ) -> PresentationRequest:
-        """Crée une demande de présentation"""
+        """
+        Crée une demande de présentation et notifie le holder ciblé.
+        schema_requirements: {schema_id: [attributs demandés]}
+        """
+        if not schema_requirements:
+            raise ValidationError("La demande doit préciser au moins un schéma et ses attributs")
+        
         request = PresentationRequest.objects.create(
             verifier=verifier_did,
             target_holder=target_holder_did,
@@ -561,5 +849,8 @@ class PresentationManager:
             action='REQUEST_PRESENTATION',
             details=f"Demande de présentation {request.id} à {target_holder_did.did}"
         )
+        
+        # Notifier le holder
+        NotificationService.notify_presentation_request(request)
         
         return request

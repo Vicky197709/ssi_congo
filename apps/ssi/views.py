@@ -4,20 +4,34 @@ Holder (6): Create DID, Manage Wallet, Receive Credential, View Credentials, Pre
 Issuer (5): Create Schema, Modify Schema, Issue Credential, Revoke Credential, View Issued Credentials
 Verifier (3): Request Presentation, Verify Credential, View Verification Results
 """
-from django.shortcuts import render, redirect
+import json
+from django.shortcuts import render, redirect, get_object_or_404, reverse
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.views.decorators.http import require_http_methods
 from django.views.decorators.csrf import csrf_exempt
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
+from django.utils.html import escape
+from django.db import transaction
 from django.db.models import Q
 from django.utils import timezone
-from .models import DID, Schema, VerifiableCredential, SelectivePresentation, PresentationRequest, AuditLog, Notification
-from .services import DIDManager, SchemaManager, CredentialManager, PresentationManager
-from .services_extra.notifications import NotificationService
+from django.core.exceptions import ValidationError
+from .models import (
+    DID, Schema, VerifiableCredential, SelectivePresentation,
+    PresentationRequest, CredentialRequest, CredentialFolder,
+    AuditLog, Notification
+)
+from .services import (
+    DIDManager, SchemaManager, CredentialManager, PresentationManager,
+    schema_attribute_names, validate_schema_data
+)
+from .services_extra import NotificationService
 from .services_extra.analytics import AnalyticsService
 from .crypto import SSICrypto
-from apps.accounts.permissions import require_holder, require_issuer, require_verifier, require_admin
+from apps.accounts.permissions import (
+    require_holder, require_issuer, require_verifier, require_admin,
+    require_trust_anchor
+)
 
 
 def get_client_ip(request):
@@ -56,6 +70,23 @@ def holder_dashboard(request):
     presentations_count = SelectivePresentation.objects.filter(holder=did).count() if did else 0
     reputation_score = min(100, (active_count * 10) + (presentations_count * 5))
     
+    # Demandes de présentation en attente (preuves demandées au holder)
+    pending_proof_requests = []
+    if did:
+        for pr in PresentationRequest.objects.filter(
+            target_holder=did, status='pending'
+        ).order_by('-created_at')[:5]:
+            pending_proof_requests.append({
+                'id': pr.id,
+                'verifier': pr.verifier.did if pr.verifier else 'Inconnu',
+                'attributes_count': sum(
+                    len(v) for v in (pr.schema_requirements or {}).values()
+                ),
+            })
+    
+    # Activité récente du holder
+    recent_activities = AuditLog.objects.filter(user=request.user).order_by('-timestamp')[:10]
+    
     return render(request, 'ssi/holder_dashboard.html', {
         'did': did,
         'credentials': credentials,
@@ -64,7 +95,9 @@ def holder_dashboard(request):
         'expired_count': expired_count,
         'revoked_count': revoked_count,
         'presentations_count': presentations_count,
-        'reputation_score': reputation_score
+        'reputation_score': reputation_score,
+        'presentation_requests': pending_proof_requests,
+        'recent_activities': recent_activities,
     })
 
 
@@ -169,9 +202,20 @@ def unlock_wallet(request):
                 from apps.admin_dashboard.security_service import SecurityService
                 SecurityService.clear_failed_login_attempts(request.user, get_client_ip(request))
                 
-                # Rediriger vers le wallet
-                from django.http import HttpResponseRedirect
-                return HttpResponseRedirect('/ssi/holder/wallet/')
+                # Récupérer la page de retour si une demande de présentation est en attente
+                next_url = request.session.pop('pending_presentation_request_id', None)
+                
+                # Rediriger vers la page adaptée au rôle
+                if request.user.user_type == 'issuer':
+                    return redirect('ssi:issuer_dashboard')
+                elif request.user.user_type == 'verifier':
+                    return redirect('ssi:verifier_dashboard')
+                elif request.user.user_type == 'holder':
+                    if next_url:
+                        from django.urls import reverse
+                        return redirect('ssi:respond_presentation_request', request_id=next_url)
+                    return redirect('ssi:wallet')
+                return redirect('home')
             else:
                 # Échec de déverrouillage
                 messages.error(request, 'Passphrase incorrecte')
@@ -196,18 +240,48 @@ def unlock_wallet(request):
 @require_holder
 def wallet(request):
     """
-    Gestion du portefeuille
+    Gestion du portefeuille, organisé par dossiers
     Cas d'utilisation 2: Holder - Gérer son portefeuille
     """
     if not request.session.get('wallet_unlocked'):
         return redirect('ssi:unlock_wallet')
     
     did = request.user.did
-    credentials = VerifiableCredential.objects.filter(holder=did).order_by('-issued_at')
+    
+    # Dossiers du holder
+    folders = CredentialFolder.objects.filter(holder=did).order_by('name')
+    
+    # Filtre par dossier (?folder=<id> ou ?folder=none pour "sans dossier")
+    folder_param = request.GET.get('folder', '')
+    credentials = VerifiableCredential.objects.filter(holder=did)
+    current_folder = None
+    
+    if folder_param == 'none':
+        credentials = credentials.filter(folder__isnull=True)
+    elif folder_param:
+        current_folder = folders.filter(id=folder_param).first()
+        if current_folder is None:
+            messages.warning(request, 'Dossier introuvable')
+            return redirect('ssi:wallet')
+        credentials = credentials.filter(folder=current_folder)
+    
+    credentials = credentials.order_by('-issued_at')
+    
+    # Nombre de credentials par dossier (pour l'affichage)
+    folder_counts = {
+        str(f.id): VerifiableCredential.objects.filter(holder=did, folder=f).count()
+        for f in folders
+    }
+    unfiled_count = VerifiableCredential.objects.filter(holder=did, folder__isnull=True).count()
     
     return render(request, 'ssi/wallet.html', {
         'did': did,
-        'credentials': credentials
+        'credentials': credentials,
+        'folders': folders,
+        'folder_counts': folder_counts,
+        'unfiled_count': unfiled_count,
+        'current_folder': current_folder,
+        'current_folder_id': folder_param,
     })
 
 
@@ -215,19 +289,30 @@ def wallet(request):
 def credential_detail(request, credential_id):
     """
     Consulter un credential en détail
-    Cas d'utilisation 4: Holder - Consulter ses credentials
+    - Holder: son propre credential (wallet déverrouillé)
+    - Issuer: un credential qu'il a émis (pour vérification / suivi)
     """
-    if not request.session.get('wallet_unlocked'):
-        return redirect('ssi:unlock_wallet')
-    
     try:
-        credential = VerifiableCredential.objects.get(id=credential_id, holder=request.user.did)
-    except VerifiableCredential.DoesNotExist:
+        credential = VerifiableCredential.objects.select_related(
+            'issuer', 'holder', 'schema', 'folder'
+        ).get(id=credential_id)
+    except (VerifiableCredential.DoesNotExist, ValueError, TypeError):
         messages.error(request, 'Credential introuvable')
         return redirect('ssi:wallet')
     
+    is_holder = hasattr(request.user, 'did') and credential.holder == request.user.did
+    is_issuer = hasattr(request.user, 'did') and credential.issuer == request.user.did
+    
+    if not (is_holder or is_issuer):
+        messages.error(request, 'Credential introuvable')
+        return redirect('ssi:wallet')
+    
+    if is_holder and not request.session.get('wallet_unlocked'):
+        return redirect('ssi:unlock_wallet')
+    
     return render(request, 'ssi/credential_detail.html', {
-        'credential': credential
+        'credential': credential,
+        'is_holder': is_holder,
     })
 
 
@@ -281,16 +366,26 @@ def present_credential(request):
 @login_required
 def presentation_detail(request, presentation_id):
     """
-    Détails d'une présentation
+    Détails d'une présentation (attributs révélés en clair)
     """
     try:
         presentation = SelectivePresentation.objects.get(id=presentation_id, holder=request.user.did)
-    except SelectivePresentation.DoesNotExist:
+    except (SelectivePresentation.DoesNotExist, ValueError, TypeError):
         messages.error(request, 'Présentation introuvable')
         return redirect('ssi:wallet')
     
+    # Attributs révélés (en clair) par credential
+    revealed_all = (presentation.presentation_data or {}).get('revealed_claims', {}) or {}
+    revealed_by_credential = []
+    for cred in presentation.credentials.all():
+        revealed_by_credential.append({
+            'credential': cred,
+            'revealed': revealed_all.get(str(cred.id), {}) or {},
+        })
+    
     return render(request, 'ssi/presentation_detail.html', {
-        'presentation': presentation
+        'presentation': presentation,
+        'revealed_by_credential': revealed_by_credential,
     })
 
 
@@ -314,6 +409,7 @@ def history(request):
 # ============ ISSUER VIEWS (5 cas) ============
 
 @login_required
+@require_trust_anchor
 @require_issuer
 def issuer_dashboard(request):
     """
@@ -349,6 +445,7 @@ def issuer_dashboard(request):
 
 
 @login_required
+@require_trust_anchor
 @require_issuer
 def create_schema(request):
     """
@@ -397,6 +494,7 @@ def list_schemas(request):
 
 
 @login_required
+@require_trust_anchor
 @require_issuer
 def modify_schema(request, schema_id):
     """
@@ -428,6 +526,7 @@ def modify_schema(request, schema_id):
 
 
 @login_required
+@require_trust_anchor
 @require_issuer
 def issue_credential(request):
     """
@@ -438,38 +537,62 @@ def issue_credential(request):
     did = request.user.did
     schemas = Schema.objects.filter(issuer=did, is_active=True)
     
+    # Normaliser les attributs pour l'affichage (chaînes ou dicts)
+    schemas_payload = [
+        {
+            'id': str(s.id),
+            'name': s.name,
+            'version': s.version,
+            'attributes': schema_attribute_names(s),
+        }
+        for s in schemas
+    ]
+    
     if request.method == 'POST':
         schema_id = request.POST.get('schema')
-        holder_did = request.POST.get('holder_did')
-        expires_in_days = int(request.POST.get('expires_in_days', 365))
+        holder_did = request.POST.get('holder_did', '').strip()
         issuer_passphrase = request.POST.get('issuer_passphrase')
         
-        # Récupérer les données du credential
-        schema = Schema.objects.get(id=schema_id)
-        credential_data = {}
-        for attr in schema.attributes:
-            credential_data[attr] = request.POST.get(f'attr_{attr}')
+        try:
+            expires_in_days = int(request.POST.get('expires_in_days', 365))
+        except (TypeError, ValueError):
+            expires_in_days = 365
+        
+        try:
+            schema = Schema.objects.get(id=schema_id, issuer=did, is_active=True)
+        except (Schema.DoesNotExist, ValueError, TypeError):
+            messages.error(request, 'Schéma introuvable')
+            return render(request, 'ssi/issue_credential.html', {'schemas': schemas_payload})
+        
+        # Récupérer les données du credential (attributs normalisés)
+        credential_data = {
+            attr: request.POST.get(f'attr_{attr}', '')
+            for attr in schema_attribute_names(schema)
+        }
         
         try:
             credential = CredentialManager.issue_credential(
                 issuer_did=did,
                 issuer_passphrase=issuer_passphrase,
                 holder_did_value=holder_did,
-                schema_id=schema_id,
+                schema_id=str(schema.id),
                 credential_data=credential_data,
                 expires_in_days=expires_in_days
             )
             messages.success(request, f'Credential émis: {credential.id}')
             return redirect('ssi:issued_credentials')
+        except ValidationError as e:
+            messages.error(request, f'Erreur de validation: {str(e)}')
         except Exception as e:
             messages.error(request, f'Erreur: {str(e)}')
     
     return render(request, 'ssi/issue_credential.html', {
-        'schemas': schemas
+        'schemas': schemas_payload
     })
 
 
 @login_required
+@require_trust_anchor
 @require_issuer
 def issued_credentials(request):
     """
@@ -486,6 +609,7 @@ def issued_credentials(request):
 
 
 @login_required
+@require_trust_anchor
 @require_issuer
 def revoke_credential(request, credential_id):
     """
@@ -529,6 +653,7 @@ def revoke_credential(request, credential_id):
 # ============ VERIFIER VIEWS (3 cas) ============
 
 @login_required
+@require_trust_anchor
 @require_verifier
 def verifier_dashboard(request):
     """
@@ -543,10 +668,8 @@ def verifier_dashboard(request):
     # Récupérer les demandes de présentation créées par ce verifier
     presentation_requests = PresentationRequest.objects.filter(verifier=did).order_by('-created_at') if did else []
     
-    # Récupérer les présentations reçues (liées aux demandes acceptées)
-    presentations = SelectivePresentation.objects.filter(
-        holder__in=[req.target_holder for req in presentation_requests]
-    ).order_by('-created_at') if did else []
+    # Récupérer les présentations qui ont été envoyées À ce verifier
+    presentations = SelectivePresentation.objects.filter(verifier=did).order_by('-created_at') if did else []
     
     # Calculer les statistiques
     verifications_count = len(presentations)
@@ -570,6 +693,7 @@ def verifier_dashboard(request):
 
 
 @login_required
+@require_trust_anchor
 @require_verifier
 def request_presentation(request):
     """
@@ -577,21 +701,58 @@ def request_presentation(request):
     Cas d'utilisation 1: Verifier - Demander une présentation
     """
     
+    # Récupérer tous les schémas actifs pour affichage (attributs normalisés)
+    all_schemas = [
+        {
+            'id': str(s.id),
+            'name': s.name,
+            'version': s.version,
+            'attributes': schema_attribute_names(s),
+        }
+        for s in Schema.objects.filter(is_active=True).order_by('name')
+    ]
+    
     if request.method == 'POST':
-        holder_did = request.POST.get('holder_did')
+        holder_did = request.POST.get('holder_did', '').strip()
         purpose = request.POST.get('purpose', '')
-        expires_in_hours = int(request.POST.get('expires_in_hours', 24))
+        try:
+            expires_in_hours = int(request.POST.get('expires_in_hours', 24))
+        except (TypeError, ValueError):
+            expires_in_hours = 24
         
-        # Récupérer les exigences de schéma
+        # Récupérer les exigences: schémas cochés + attributs cochés
         schema_requirements = {}
         for key in request.POST:
-            if key.startswith('schema_'):
-                schema_id = key.replace('schema_', '')
+            if key.startswith('schema_') and key != 'schema_requirements':
+                schema_id = key.replace('schema_', '', 1)
                 attrs = request.POST.getlist(f'attrs_{schema_id}')
-                schema_requirements[schema_id] = attrs
+                attrs = [a.strip() for a in attrs if a and a.strip()]
+                if attrs:  # Ne pas inclure les schémas sans attributs sélectionnés
+                    schema_requirements[schema_id] = attrs
+        
+        if not schema_requirements:
+            messages.error(request, 'Veuillez sélectionner au moins un schéma et ses attributs')
+            return render(request, 'ssi/request_presentation.html', {'all_schemas': all_schemas})
         
         try:
-            holder = DID.objects.get(did=holder_did)
+            holder = DID.objects.get(did=holder_did, is_active=True)
+            
+            # Vérifier que les attributs demandés existent bien dans chaque schéma
+            for schema_id, attrs in schema_requirements.items():
+                try:
+                    schema = Schema.objects.get(id=schema_id)
+                except (Schema.DoesNotExist, ValueError, TypeError):
+                    messages.error(request, f'Schéma introuvable: {schema_id}')
+                    return render(request, 'ssi/request_presentation.html', {'all_schemas': all_schemas})
+                valid_names = schema_attribute_names(schema)
+                invalid = [a for a in attrs if a not in valid_names]
+                if invalid:
+                    messages.error(
+                        request,
+                        f'Attributs invalides pour {schema.name}: {", ".join(invalid)}'
+                    )
+                    return render(request, 'ssi/request_presentation.html', {'all_schemas': all_schemas})
+            
             presentation_request = PresentationManager.create_presentation_request(
                 verifier_did=request.user.did,
                 target_holder_did=holder,
@@ -601,13 +762,18 @@ def request_presentation(request):
             )
             messages.success(request, f'Demande créée: {presentation_request.id}')
             return redirect('ssi:verifier_dashboard')
+        except DID.DoesNotExist:
+            messages.error(request, 'Holder DID introuvable')
+        except ValidationError as e:
+            messages.error(request, f'Erreur de validation: {str(e)}')
         except Exception as e:
             messages.error(request, f'Erreur: {str(e)}')
     
-    return render(request, 'ssi/request_presentation.html')
+    return render(request, 'ssi/request_presentation.html', {'all_schemas': all_schemas})
 
 
 @login_required
+@require_trust_anchor
 @require_verifier
 def verify_presentation(request, presentation_id):
     """
@@ -616,27 +782,38 @@ def verify_presentation(request, presentation_id):
     """
     
     try:
-        presentation = SelectivePresentation.objects.get(id=presentation_id)
-    except SelectivePresentation.DoesNotExist:
+        presentation = SelectivePresentation.objects.get(id=presentation_id, verifier=request.user.did)
+    except (SelectivePresentation.DoesNotExist, ValueError, TypeError):
         messages.error(request, 'Présentation introuvable')
         return redirect('ssi:verifier_dashboard')
     
     if request.method == 'POST':
-        result = PresentationManager.verify_presentation(presentation_id)
+        result = PresentationManager.verify_presentation(str(presentation.id))
         
         if result['valid']:
             messages.success(request, result['reason'])
         else:
             messages.error(request, result['reason'])
         
-        return redirect('ssi:verification_result', presentation_id=presentation_id)
+        return redirect('ssi:verification_result', presentation_id=presentation.id)
+    
+    # Attributs révélés (en clair) par credential: SEULEMENT ce qui a été présenté
+    revealed_all = (presentation.presentation_data or {}).get('revealed_claims', {}) or {}
+    revealed_by_credential = []
+    for cred in presentation.credentials.all():
+        revealed_by_credential.append({
+            'credential': cred,
+            'revealed': revealed_all.get(str(cred.id), {}) or {},
+        })
     
     return render(request, 'ssi/verify_presentation.html', {
-        'presentation': presentation
+        'presentation': presentation,
+        'revealed_by_credential': revealed_by_credential,
     })
 
 
 @login_required
+@require_trust_anchor
 @require_verifier
 def verification_result(request, presentation_id):
     """
@@ -646,7 +823,7 @@ def verification_result(request, presentation_id):
     
     try:
         presentation = SelectivePresentation.objects.get(id=presentation_id, verifier=request.user.did)
-    except SelectivePresentation.DoesNotExist:
+    except (SelectivePresentation.DoesNotExist, ValueError, TypeError):
         messages.error(request, 'Présentation introuvable')
         return redirect('ssi:verifier_dashboard')
     
@@ -775,48 +952,74 @@ def presentation_requests(request):
 def respond_presentation_request(request, request_id):
     """
     Répondre à une demande de présentation
-    Holder peut accepter ou rejeter la demande
+    Le holder voit exactement ce qui est demandé (creds + attributs)
     """
     try:
         did = request.user.did
-        presentation_request = PresentationRequest.objects.get(id=request_id, target_holder=did)
+        pres_request = PresentationRequest.objects.get(id=request_id, target_holder=did)
         
         # Vérifier que la demande est toujours valide
-        if presentation_request.status != 'pending':
+        if pres_request.status != 'pending':
             messages.warning(request, 'Cette demande n\'est plus en attente')
             return redirect('ssi:presentation_requests')
         
-        if presentation_request.expires_at < timezone.now():
-            presentation_request.status = 'expired'
-            presentation_request.save()
+        if pres_request.expires_at < timezone.now():
+            pres_request.status = 'expired'
+            pres_request.save()
             messages.warning(request, 'Cette demande a expiré')
             return redirect('ssi:presentation_requests')
         
-        # Récupérer les credentials disponibles du holder qui correspondent aux schémas demandés
-        from apps.ssi.models import VerifiableCredential, Schema
-        available_credentials = []
+        # Construire les exigences par schéma avec les credentials du holder
+        requirements = []
+        missing_schemas = []
         
-        for schema_id, attrs in presentation_request.schema_requirements.items():
+        for schema_id, attrs in (pres_request.schema_requirements or {}).items():
             try:
                 schema = Schema.objects.get(id=schema_id)
-                credentials = VerifiableCredential.objects.filter(
+            except (Schema.DoesNotExist, ValueError, TypeError):
+                missing_schemas.append({'schema_id': schema_id, 'attrs': attrs, 'credentials': []})
+                continue
+            
+            schema_credentials = list(
+                VerifiableCredential.objects.filter(
                     holder=did,
                     schema=schema,
                     status='active'
-                )
-                for cred in credentials:
-                    available_credentials.append({
-                        'credential': cred,
-                        'schema': schema,
-                        'required_attrs': attrs
-                    })
-            except Schema.DoesNotExist:
-                continue
+                ).order_by('-issued_at')
+            )
+            
+            # Ne garder que les credentials qui possèdent TOUS les attributs demandés
+            usable = []
+            for cred in schema_credentials:
+                claims = cred.get_credential_subject().get('claims', {}) or {}
+                if all(a in claims for a in attrs):
+                    usable.append(cred)
+            
+            entry = {
+                'schema_id': str(schema_id),
+                'schema': schema,
+                'attrs': attrs,
+                'credentials': usable,
+            }
+            requirements.append(entry)
+            if not usable:
+                missing_schemas.append(entry)
         
-        return render(request, 'ssi/respond_presentation_request.html', {
-            'request': presentation_request,
-            'available_credentials': available_credentials
-        })
+        # AUTO-SÉLECTION: pour chaque exigence, on marque le credential le plus
+        # récent qui couvre déjà tous les attributs demandés. Le rendu HTML cochera
+        # alors automatiquement la case correspondante, afin que le holder n'ait
+        # plus qu'à cliquer sur « Accepter » (la sélection manuelle n'est plus requise).
+        for entry in requirements:
+            entry['preselected_credential_id'] = (
+                str(entry['credentials'][0].id) if entry['credentials'] else ''
+            )
+
+        context = {
+            'pres_request': pres_request,
+            'requirements': requirements,
+            'missing_schemas': missing_schemas,
+        }
+        return render(request, 'ssi/respond_presentation_request.html', context)
         
     except PresentationRequest.DoesNotExist:
         messages.error(request, 'Demande introuvable')
@@ -826,91 +1029,248 @@ def respond_presentation_request(request, request_id):
         return redirect('ssi:create_did')
 
 
+def _auto_select_credentials_by_schema(did, pres_request):
+    """
+    Pour chaque schéma demandé, renvoie l'ID du credential actif du holder le plus
+    récent qui contient TOUS les attributs requis. Retourne {schema_id: cred_id}.
+    Sert de filet de sécurité côté serveur: même si le navigateur n'envoie aucun
+    credential, la réponse est complétée automatiquement.
+    """
+    mapping = {}
+    for schema_id, attrs in (pres_request.schema_requirements or {}).items():
+        try:
+            schema = Schema.objects.get(id=schema_id)
+        except (Schema.DoesNotExist, ValueError, TypeError):
+            continue
+        candidates = (
+            VerifiableCredential.objects
+            .filter(holder=did, schema=schema, status='active')
+            .order_by('-issued_at')
+        )
+        for cred in candidates:
+            claims = (cred.get_credential_subject() or {}).get('claims', {}) or {}
+            if all(a in claims for a in attrs):
+                mapping[str(schema_id)] = str(cred.id)
+                break
+    return mapping
+
+
 @login_required
 def accept_presentation_request(request, request_id):
     """
-    Accepter une demande de présentation et créer la présentation sélective
+    Accepter une demande de présentation et créer la présentation sélective.
+
+    La sélection est robuste: la sélection explicite du holder est respectée, puis
+    les schémas demandés non couverts sont complétés automatiquement par le
+    meilleur credential disponible. Le holder n'a donc qu'à cliquer « Accepter ».
     """
     if request.method != 'POST':
         return redirect('ssi:presentation_requests')
-    
+
+    wants_htmx = request.headers.get('HX-Request') == 'true'
+
+    def redirect_response(url_name, **kwargs):
+        """Redirige en tenant compte d'HTMX (HX-Redirect = navigation complète)."""
+        url = reverse(url_name, kwargs=kwargs) if kwargs else reverse(url_name)
+        if wants_htmx:
+            response = HttpResponse(status=204)
+            response['HX-Redirect'] = url
+            return response
+        return redirect(url_name, **kwargs)
+
+    def error_response(message):
+        """Affiche l'erreur en place (HTMX) ou via un toast puis redirige."""
+        if wants_htmx:
+            return HttpResponse(
+                '<div class="alert alert-danger mb-0">'
+                '<i class="bi bi-exclamation-triangle me-1"></i>'
+                f'{escape(message)}</div>'
+            )
+        messages.error(request, message)
+        return redirect('ssi:respond_presentation_request', request_id=request_id)
+
     try:
         did = request.user.did
-        presentation_request = PresentationRequest.objects.get(id=request_id, target_holder=did)
-        
-        if presentation_request.status != 'pending':
-            messages.warning(request, 'Cette demande n\'est plus en attente')
-            return redirect('ssi:presentation_requests')
-        
-        # Récupérer les credentials sélectionnés
-        credential_ids = request.POST.getlist('credentials')
+        pres_request = PresentationRequest.objects.get(id=request_id, target_holder=did)
+
+        if pres_request.status != 'pending':
+            if wants_htmx:
+                return error_response("Cette demande n'est plus en attente")
+            messages.warning(request, "Cette demande n'est plus en attente")
+            return redirect_response('ssi:presentation_requests')
+
+        if pres_request.expires_at < timezone.now():
+            pres_request.status = 'expired'
+            pres_request.save()
+            if wants_htmx:
+                return error_response('Cette demande a expiré')
+            messages.warning(request, 'Cette demande a expiré')
+            return redirect_response('ssi:presentation_requests')
+
+        # 1) Sélection explicite du holder (peut être vide)
+        credential_ids = [
+            cid for cid in request.POST.getlist('credentials')
+            if cid and str(cid).strip()
+        ]
+        # Dédoublonne en conservant l'ordre
+        credential_ids = list(dict.fromkeys(credential_ids))
+
+        # 2) Schémas déjà couverts par la sélection explicite
+        covered_schemas = set()
+        if credential_ids:
+            try:
+                covered_schemas = {
+                    str(c.schema_id)
+                    for c in VerifiableCredential.objects.filter(
+                        id__in=credential_ids, holder=did
+                    )
+                }
+            except (ValidationError, ValueError, TypeError):
+                covered_schemas = set()
+
+        # 3) Auto-complétion des schémas demandés non couverts
+        auto_by_schema = _auto_select_credentials_by_schema(did, pres_request)
+        for schema_id in (pres_request.schema_requirements or {}).keys():
+            sid = str(schema_id)
+            if sid in covered_schemas:
+                continue
+            auto_id = auto_by_schema.get(sid)
+            if auto_id and auto_id not in credential_ids:
+                credential_ids.append(auto_id)
+                covered_schemas.add(sid)
+
         if not credential_ids:
-            messages.error(request, 'Vous devez sélectionner au moins un credential')
-            return redirect('ssi:respond_presentation_request', request_id=request_id)
-        
+            return error_response(
+                "Vous ne possédez pas les credentials requis pour répondre à cette demande. "
+                "Vous pouvez la rejeter."
+            )
+
         # Vérifier que le wallet est déverrouillé
         if not request.session.get('wallet_unlocked'):
-            messages.warning(request, 'Vous devez déverrouiller votre wallet')
-            return redirect('ssi:unlock_wallet')
-        
+            # Stocker la demande en attente pour retour après déverrouillage
+            request.session['pending_presentation_request_id'] = str(request_id)
+            request.session.save()
+            if wants_htmx:
+                return redirect_response('ssi:unlock_wallet')
+            messages.warning(request, 'Vous devez déverrouiller votre wallet avant de répondre à cette demande')
+            return redirect_response('ssi:unlock_wallet')
+
         passphrase = request.session.get('wallet_passphrase')
         if not passphrase:
+            if wants_htmx:
+                return redirect_response('ssi:unlock_wallet')
             messages.error(request, 'Session wallet expirée')
-            return redirect('ssi:unlock_wallet')
-        
-        # Créer la présentation sélective
-        from apps.ssi.services import PresentationManager
+            return redirect_response('ssi:unlock_wallet')
+
+        # Charger les credentials retenus
+        try:
+            selected = list(
+                VerifiableCredential.objects.filter(id__in=credential_ids, holder=did)
+            )
+        except (ValidationError, ValueError, TypeError):
+            return error_response('Certains credentials sélectionnés sont introuvables')
+
+        if not selected:
+            return error_response('Certains credentials sélectionnés sont introuvables')
+
+        # Vérification finale: tous les schémas demandés doivent être couverts
+        selected_schema_ids = {str(c.schema.id) for c in selected}
+        requested_schema_ids = {str(s) for s in (pres_request.schema_requirements or {}).keys()}
+        uncovered = requested_schema_ids - selected_schema_ids
+        if uncovered:
+            missing_names = []
+            for sid in uncovered:
+                try:
+                    missing_names.append(Schema.objects.get(id=sid).name)
+                except (Schema.DoesNotExist, ValueError, TypeError):
+                    missing_names.append(sid)
+            return error_response(
+                'Présentation incomplète: aucun credential valide pour: '
+                + ', '.join(missing_names)
+            )
+
+        # Construire les attributs à révéler: ceux cochés par le holder (ou tous demandés par défaut)
+        attributes_to_reveal = {}
+        for credential in selected:
+            schema_id = str(credential.schema.id)
+            requested_attrs = (pres_request.schema_requirements or {}).get(schema_id, [])
+            selected_attrs_raw = request.POST.getlist(f'attrs[{credential.id}]')
+            if selected_attrs_raw:
+                selected_set = {a for a in selected_attrs_raw if a}
+                revealed_attrs = [a for a in requested_attrs if a in selected_set]
+            else:
+                revealed_attrs = list(requested_attrs)
+            if not revealed_attrs:
+                return error_response(
+                    f'Vous devez révéler au moins un attribut pour '
+                    f'{credential.schema.name} (ou décocher ce credential).'
+                )
+            attributes_to_reveal[str(credential.id)] = revealed_attrs
+
+        # Créer la présentation sélective avec les attributs demandés
         presentation = PresentationManager.create_presentation(
             holder_did=did,
             holder_passphrase=passphrase,
-            credential_ids=credential_ids
+            credential_ids=[str(c.id) for c in selected],
+            attributes_to_reveal=attributes_to_reveal,
+            verifier_did=pres_request.verifier,
+            purpose=pres_request.purpose
         )
-        
+
         # Lier la présentation à la demande
-        presentation_request.presentation = presentation
-        presentation_request.status = 'accepted'
-        presentation_request.save()
-        
-        # Notifier le verifier
-        from apps.ssi.services_extra import NotificationService
-        NotificationService.notify_presentation_verified(presentation)
-        
-        messages.success(request, 'Présentation créée et envoyée avec succès')
-        return redirect('ssi:presentation_detail', presentation_id=presentation.id)
-        
+        pres_request.presentation = presentation
+        pres_request.status = 'accepted'
+        pres_request.save()
+
+        messages.success(
+            request,
+            'Présentation créée et envoyée au vérificateur. Il peut maintenant la vérifier.'
+        )
+        return redirect_response('ssi:presentation_requests')
+
     except PresentationRequest.DoesNotExist:
         messages.error(request, 'Demande introuvable')
-        return redirect('ssi:presentation_requests')
+        return redirect_response('ssi:presentation_requests')
+    except ValidationError as e:
+        return error_response(f'Erreur de validation: {str(e)}')
     except Exception as e:
-        messages.error(request, f'Erreur lors de la création de la présentation: {str(e)}')
-        return redirect('ssi:presentation_requests')
+        return error_response(f'Erreur lors de la création de la présentation: {str(e)}')
 
 
 @login_required
 def reject_presentation_request(request, request_id):
     """
-    Rejeter une demande de présentation
+    Rejeter une demande de présentation (confirmation puis POST)
     """
-    if request.method != 'POST':
-        return redirect('ssi:presentation_requests')
-    
     try:
         did = request.user.did
-        presentation_request = PresentationRequest.objects.get(id=request_id, target_holder=did)
+        pres_request = PresentationRequest.objects.get(id=request_id, target_holder=did)
         
-        if presentation_request.status != 'pending':
-            messages.warning(request, 'Cette demande n\'est plus en attente')
+        if request.method == 'POST':
+            if pres_request.status != 'pending':
+                messages.warning(request, 'Cette demande n\'est plus en attente')
+                return redirect('ssi:presentation_requests')
+            
+            pres_request.status = 'rejected'
+            pres_request.save()
+            
+            # Notifier le verifier
+            NotificationService.notify_presentation_request_rejected(pres_request)
+            
+            messages.success(request, 'Demande rejetée')
             return redirect('ssi:presentation_requests')
         
-        presentation_request.status = 'rejected'
-        presentation_request.save()
-        
-        messages.success(request, 'Demande rejetée')
-        return redirect('ssi:presentation_requests')
+        # GET: afficher la page de confirmation
+        return render(request, 'ssi/reject_presentation_request.html', {
+            'pres_request': pres_request
+        })
         
     except PresentationRequest.DoesNotExist:
         messages.error(request, 'Demande introuvable')
         return redirect('ssi:presentation_requests')
+    except DID.DoesNotExist:
+        messages.error(request, 'Vous devez avoir un DID')
+        return redirect('ssi:create_did')
 
 
 
@@ -1213,13 +1573,21 @@ def request_credential(request):
     
     did = request.user.did
     
-    # Récupérer tous les schémas actifs
-    from apps.ssi.models import Schema
-    schemas = Schema.objects.filter(is_active=True).order_by('name')
+    # Récupérer tous les schémas actifs (attributs normalisés pour l'affichage)
+    schemas = [
+        {
+            'id': str(s.id),
+            'name': s.name,
+            'version': s.version,
+            'attributes': schema_attribute_names(s),
+        }
+        for s in Schema.objects.filter(is_active=True).order_by('name')
+    ]
+    schema_map = {s['id']: s for s in schemas}
     
     if request.method == 'POST':
         schema_id = request.POST.get('schema')
-        issuer_did = request.POST.get('issuer_did')
+        issuer_did = request.POST.get('issuer_did', '').strip()
         purpose = request.POST.get('purpose', '')
         
         if not schema_id or not issuer_did:
@@ -1227,30 +1595,49 @@ def request_credential(request):
             return render(request, 'ssi/request_credential.html', {'schemas': schemas})
         
         try:
-            from apps.ssi.models import CredentialRequest, DID
-            schema = Schema.objects.get(id=schema_id)
-            issuer = DID.objects.get(did=issuer_did)
+            schema = Schema.objects.get(id=schema_id, is_active=True)
+            issuer = DID.objects.get(did=issuer_did, is_active=True)
             
-            # Créer la demande avec les données du schéma
-            requested_data = {}
-            for attr in schema.attributes:
-                requested_data[attr] = request.POST.get(attr, '')
+            # Créer la demande avec les données du schéma (attributs normalisés)
+            attr_names = schema_attribute_names(schema)
+            requested_data = {
+                attr: (request.POST.get(attr) or '').strip()
+                for attr in attr_names
+            }
             
-            credential_request = CredentialRequest.objects.create(
-                holder=did,
-                issuer=issuer,
-                schema=schema,
-                requested_data=requested_data,
-                purpose=purpose,
-                expires_at=timezone.now() + timezone.timedelta(days=30)
-            )
+            # Validation: tous les attributs obligatoires doivent être renseignés
+            missing = [
+                a for a in attr_names
+                if not requested_data.get(a)
+            ]
+            if missing:
+                messages.error(
+                    request,
+                    'Veuillez renseigner tous les attributs: ' + ', '.join(missing)
+                )
+                return render(request, 'ssi/request_credential.html', {'schemas': schemas})
             
-            # Notifier l'issuer
-            from apps.ssi.services_extra import NotificationService
-            if hasattr(issuer, 'user'):
+            with transaction.atomic():
+                credential_request = CredentialRequest.objects.create(
+                    holder=did,
+                    issuer=issuer,
+                    schema=schema,
+                    requested_data=requested_data,
+                    purpose=purpose,
+                    expires_at=timezone.now() + timezone.timedelta(days=30)
+                )
+                
+                # Notifier l'issuer
                 NotificationService.notify_credential_requested(credential_request)
             
-            messages.success(request, f'Demande de credential envoyée à {issuer.did|slice:":20"}...')
+            AuditLog.log(
+                user=request.user,
+                action='CREDENTIAL_REQUEST',
+                details=f"Demande de credential {schema.name} à {issuer.did[:25]}...",
+                request=request
+            )
+            
+            messages.success(request, f'Demande de credential envoyée à {issuer.did[:20]}...')
             return redirect('ssi:my_credential_requests')
             
         except Schema.DoesNotExist:
@@ -1282,6 +1669,7 @@ def my_credential_requests(request):
 
 
 @login_required
+@require_trust_anchor
 @require_issuer
 def credential_requests_received(request):
     """
@@ -1289,60 +1677,99 @@ def credential_requests_received(request):
     """
     did = request.user.did
     
-    from apps.ssi.models import CredentialRequest
-    requests = CredentialRequest.objects.filter(issuer=did, status='pending').order_by('-created_at')
+    # Toutes les demandes, avec filtre optionnel par statut
+    status_filter = request.GET.get('status', 'pending')
+    all_requests = CredentialRequest.objects.filter(issuer=did).order_by('-created_at')
     
-    return render(request, 'ssi/credential_requests_received.html', {'requests': requests})
+    if status_filter in ('pending', 'approved', 'rejected', 'expired'):
+        requests = all_requests.filter(status=status_filter)
+    else:
+        status_filter = 'all'
+        requests = all_requests
+    
+    counts = {
+        s: all_requests.filter(status=s).count()
+        for s in ('pending', 'approved', 'rejected', 'expired')
+    }
+    
+    return render(request, 'ssi/credential_requests_received.html', {
+        'requests': requests,
+        'counts': counts,
+        'status_filter': status_filter,
+    })
 
 
 @login_required
+@require_trust_anchor
 @require_issuer
 def approve_credential_request(request, request_id):
     """
     Approuver une demande de credential
+    Affiche d'abord les détails pour vérification, puis émet le credential
     """
     did = request.user.did
     
     try:
-        from apps.ssi.models import CredentialRequest
-        credential_request = CredentialRequest.objects.get(id=request_id, issuer=did)
+        credential_request = CredentialRequest.objects.select_related(
+            'holder', 'issuer', 'schema'
+        ).get(id=request_id, issuer=did)
         
         if credential_request.status != 'pending':
             messages.warning(request, 'Cette demande n\'est plus en attente')
             return redirect('ssi:credential_requests_received')
         
-        # Émettre le credential
-        from apps.ssi.services import CredentialManager
-        credential = CredentialManager.issue_credential(
-            issuer_did=did,
-            holder_did=credential_request.holder.did,
-            schema_id=credential_request.schema.id,
-            credential_subject=credential_request.requested_data,
-            validity_days=365
-        )
+        if request.method == 'POST':
+            issuer_passphrase = request.POST.get('issuer_passphrase')
+            try:
+                expires_in_days = int(request.POST.get('expires_in_days', 365))
+            except (TypeError, ValueError):
+                expires_in_days = 365
+            
+            if not issuer_passphrase:
+                messages.error(request, 'La passphrase est requise')
+                return render(request, 'ssi/approve_credential_request.html', {
+                    'request_obj': credential_request
+                })
+            
+            try:
+                # Vérifier les informations fournies puis émettre le credential
+                with transaction.atomic():
+                    credential = CredentialManager.issue_credential_from_request(
+                        credential_request=credential_request,
+                        issuer_passphrase=issuer_passphrase,
+                        expires_in_days=expires_in_days
+                    )
+                    
+                    # Mettre à jour la demande
+                    credential_request.status = 'approved'
+                    credential_request.reviewed_at = timezone.now()
+                    credential_request.issued_credential = credential
+                    credential_request.save()
+                
+                messages.success(
+                    request,
+                    f'Credential émis pour {credential_request.holder.did[:20]}... '
+                    f'et holder notifié'
+                )
+                return redirect('ssi:credential_requests_received')
+                
+            except ValidationError as e:
+                messages.error(request, f'Erreur de validation: {str(e)}')
+            except Exception as e:
+                messages.error(request, f'Erreur lors de l\'émission: {str(e)}')
         
-        # Mettre à jour la demande
-        credential_request.status = 'approved'
-        credential_request.reviewed_at = timezone.now()
-        credential_request.issued_credential = credential
-        credential_request.save()
+        # GET request - afficher le formulaire de confirmation
+        return render(request, 'ssi/approve_credential_request.html', {
+            'request_obj': credential_request
+        })
         
-        # Notifier le holder
-        from apps.ssi.services_extra import NotificationService
-        NotificationService.notify_credential_issued(credential)
-        
-        messages.success(request, f'Credential émis pour {credential_request.holder.did|slice:":20"}...')
-        return redirect('ssi:credential_requests_received')
-        
-    except CredentialRequest.DoesNotExist:
+    except (CredentialRequest.DoesNotExist, ValueError, TypeError):
         messages.error(request, 'Demande introuvable')
-        return redirect('ssi:credential_requests_received')
-    except Exception as e:
-        messages.error(request, f'Erreur: {str(e)}')
         return redirect('ssi:credential_requests_received')
 
 
 @login_required
+@require_trust_anchor
 @require_issuer
 def reject_credential_request(request, request_id):
     """
@@ -1354,7 +1781,6 @@ def reject_credential_request(request, request_id):
         rejection_reason = request.POST.get('rejection_reason', '')
         
         try:
-            from apps.ssi.models import CredentialRequest
             credential_request = CredentialRequest.objects.get(id=request_id, issuer=did)
             
             if credential_request.status != 'pending':
@@ -1366,10 +1792,13 @@ def reject_credential_request(request, request_id):
             credential_request.reviewed_at = timezone.now()
             credential_request.save()
             
-            messages.success(request, 'Demande rejetée')
+            # Notifier le holder de la décision avec la raison
+            NotificationService.notify_credential_request_rejected(credential_request)
+            
+            messages.success(request, 'Demande rejetée, le holder a été notifié')
             return redirect('ssi:credential_requests_received')
             
-        except CredentialRequest.DoesNotExist:
+        except (CredentialRequest.DoesNotExist, ValueError, TypeError):
             messages.error(request, 'Demande introuvable')
             return redirect('ssi:credential_requests_received')
     
@@ -1377,42 +1806,112 @@ def reject_credential_request(request, request_id):
 
 
 @login_required
+@require_trust_anchor
 @require_verifier
 def verify_credential(request):
     """
-    Vérification d'un credential
+    Vérification directe d'un credential par le verifier.
+    - Par identifiant (credential partagé par le holder via credential_share)
+    - Ou par collage du JSON du credential
+    Affiche les attributs en clair et le résultat de la vérification.
     """
-    if request.method == 'POST':
-        credential_data = request.POST.get('credential_data')
-        # Logique de vérification du credential
-        try:
-            import json
-            credential_json = json.loads(credential_data)
-            # Vérification de la signature et de l'expiration
-            is_valid = CredentialManager.verify_credential(credential_json)
-            
-            if is_valid:
-                messages.success(request, 'Credential valide')
-            else:
-                messages.error(request, 'Credential invalide')
-        except Exception as e:
-            messages.error(request, f'Erreur de vérification: {str(e)}')
+    credential = None
+    result = None
+    credential_json_input = ''
     
-    return render(request, 'ssi/verify_credential.html')
+    if request.method == 'POST':
+        credential_id = request.POST.get('credential_id', '').strip()
+        credential_json_input = request.POST.get('credential_data', '').strip()
+        
+        if credential_id:
+            # 1. Vérification d'un credential connu en base (partagé par un holder)
+            try:
+                credential = VerifiableCredential.objects.select_related(
+                    'issuer', 'holder', 'schema'
+                ).get(id=credential_id)
+            except (VerifiableCredential.DoesNotExist, ValueError, TypeError):
+                messages.error(request, 'Credential introuvable (identifiant invalide)')
+            
+            if credential is not None:
+                result = CredentialManager.verify_credential(str(credential.id))
+                AuditLog.log(
+                    user=request.user,
+                    action='VERIFY_CREDENTIAL',
+                    details=(
+                        f"Vérification du credential {credential.id}: "
+                        f"{'valide' if result['valid'] else 'invalide - ' + result['reason']}"
+                    ),
+                    request=request
+                )
+        
+        elif credential_json_input:
+            # 2. Vérification d'un credential brut (JSON collé)
+            try:
+                credential_json = json.loads(credential_json_input)
+                result = CredentialManager.verify_credential_data(credential_json)
+                AuditLog.log(
+                    user=request.user,
+                    action='VERIFY_CREDENTIAL',
+                    details=(
+                        "Vérification d'un credential JSON: "
+                        f"{'valide' if result['valid'] else 'invalide - ' + result['reason']}"
+                    ),
+                    request=request
+                )
+            except json.JSONDecodeError:
+                messages.error(request, 'JSON invalide')
+        else:
+            messages.error(request, 'Fournissez un identifiant ou le JSON du credential')
+        
+        if result is not None:
+            if result['valid']:
+                messages.success(request, result['reason'])
+            else:
+                messages.error(request, result['reason'])
+    
+    else:
+        # GET: pré-remplir si un credential est partagé via ?credential_id=
+        credential_id = request.GET.get('credential_id', '').strip()
+        if credential_id:
+            try:
+                credential = VerifiableCredential.objects.select_related(
+                    'issuer', 'holder', 'schema'
+                ).get(id=credential_id)
+            except (VerifiableCredential.DoesNotExist, ValueError, TypeError):
+                messages.error(request, 'Credential introuvable (identifiant invalide)')
+                credential = None
+    
+    return render(request, 'ssi/verify_credential.html', {
+        'credential': credential,
+        'result': result,
+        'credential_json_input': credential_json_input,
+    })
 
 
 @login_required
+@require_trust_anchor
 @require_verifier
 def verification_history(request):
     """
     Historique des vérifications effectuées
+    (présentations vérifiées + vérifications directes de credentials)
     """
     try:
         did = request.user.did
         verifications = SelectivePresentation.objects.filter(verifier=did).order_by('-created_at')
-        return render(request, 'ssi/verification_history.html', {'verifications': verifications})
     except DID.DoesNotExist:
-        return render(request, 'ssi/verification_history.html', {'verifications': []})
+        verifications = []
+    
+    # Vérifications directes de credentials (journal d'audit)
+    credential_verifications = AuditLog.objects.filter(
+        user=request.user,
+        action='VERIFY_CREDENTIAL'
+    ).order_by('-timestamp')[:50]
+    
+    return render(request, 'ssi/verification_history.html', {
+        'verifications': verifications,
+        'credential_verifications': credential_verifications,
+    })
 
 
 @login_required
@@ -1529,14 +2028,19 @@ def api_verify_signature(request):
     API pour vérifier une signature avec une clé publique
     """
     if request.method == 'POST':
-        import json
-        data = json.loads(request.body)
+        try:
+            data = json.loads(request.body)
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "JSON invalide"}, status=400)
         signature = data.get('signature')
         message = data.get('message')
         public_key = data.get('public_key')
         
-        # Logique de vérification de signature
-        is_valid = SSICrypto.verify_signature(message, signature, public_key)
+        if not signature or message is None or not public_key:
+            return JsonResponse({"error": "signature, message et public_key requis"}, status=400)
+        
+        # Vérification de la signature (clé publique, données, signature)
+        is_valid = SSICrypto.verify_signature(public_key, {"message": message}, signature)
         
         return JsonResponse({
             "valid": is_valid
@@ -1551,14 +2055,19 @@ def api_verify_credential(request):
     API pour vérifier un credential W3C VC
     """
     if request.method == 'POST':
-        import json
-        credential_data = json.loads(request.body)
+        try:
+            payload = json.loads(request.body)
+        except json.JSONDecodeError:
+            return JsonResponse({"valid": False, "error": "JSON invalide"}, status=400)
         
         try:
-            is_valid = CredentialManager.verify_credential(credential_data)
-            return JsonResponse({
-                "valid": is_valid
-            })
+            # Soit un identifiant de credential, soit le VC brut
+            if isinstance(payload, dict) and payload.get('credential_id'):
+                result = CredentialManager.verify_credential(payload['credential_id'])
+            else:
+                credential_data = payload.get('credential', payload) if isinstance(payload, dict) else payload
+                result = CredentialManager.verify_credential_data(credential_data)
+            return JsonResponse(result)
         except Exception as e:
             return JsonResponse({
                 "valid": False,
@@ -1574,14 +2083,17 @@ def api_verify_presentation(request):
     API pour vérifier une présentation SD-JWT
     """
     if request.method == 'POST':
-        import json
-        presentation_data = json.loads(request.body)
+        try:
+            payload = json.loads(request.body)
+        except json.JSONDecodeError:
+            return JsonResponse({"valid": False, "error": "JSON invalide"}, status=400)
         
         try:
-            is_valid = PresentationManager.verify_presentation(presentation_data)
-            return JsonResponse({
-                "valid": is_valid
-            })
+            presentation_id = payload.get('presentation_id') if isinstance(payload, dict) else payload
+            if not presentation_id:
+                return JsonResponse({"valid": False, "error": "presentation_id requis"}, status=400)
+            result = PresentationManager.verify_presentation(str(presentation_id))
+            return JsonResponse(result)
         except Exception as e:
             return JsonResponse({
                 "valid": False,
@@ -1742,14 +2254,6 @@ def terms(request):
     return render(request, 'ssi/terms.html')
 
 
-@login_required
-def notifications(request):
-    """
-    Page de notifications
-    Module 7: Recherche
-    """
-    return render(request, 'ssi/notifications.html')
-
 # Vues supplémentaires pour la gestion du wallet et des credentials
 
 @login_required
@@ -1822,22 +2326,60 @@ def did_export(request):
 @login_required
 def credential_share(request, credential_id):
     """
-    Partage d'un credential
+    Partage d'un credential avec un verifier.
+    Génère un lien de vérification que le holder envoie au verifier:
+    le verifier pourra alors voir le credential (attributs en clair)
+    et le vérifier directement.
     """
+    try:
+        credential = VerifiableCredential.objects.select_related(
+            'issuer', 'schema'
+        ).get(id=credential_id, holder=request.user.did)
+    except (VerifiableCredential.DoesNotExist, ValueError, TypeError):
+        messages.error(request, 'Credential introuvable')
+        return redirect('ssi:wallet')
+    
+    verify_path = reverse('ssi:verify_credential')
+    share_url = request.build_absolute_uri(f"{verify_path}?credential_id={credential.id}")
+    
     if request.method == 'POST':
-        # Logique de partage
-        pass
-    return render(request, 'ssi/credential_share.html')
+        AuditLog.log(
+            user=request.user,
+            action='CREATE_PRESENTATION',
+            details=f"Partage du credential {credential.id} (lien de vérification généré)",
+            request=request
+        )
+        messages.success(request, 'Lien de vérification généré, envoyez-le au verifier')
+    
+    return render(request, 'ssi/credential_share.html', {
+        'credential': credential,
+        'share_url': share_url,
+    })
 
 @login_required
 def credential_verify(request, credential_id):
     """
-    Vérification d'un credential
+    Vérification d'un credential par son holder (intégrité, signature, statut)
     """
+    try:
+        credential = VerifiableCredential.objects.get(id=credential_id, holder=request.user.did)
+    except (VerifiableCredential.DoesNotExist, ValueError, TypeError):
+        messages.error(request, 'Credential introuvable')
+        return redirect('ssi:wallet')
+    
+    result = CredentialManager.verify_credential(str(credential.id))
+    
     if request.method == 'POST':
-        # Logique de vérification
-        pass
-    return render(request, 'ssi/credential_verify.html')
+        if result['valid']:
+            messages.success(request, result['reason'])
+        else:
+            messages.error(request, result['reason'])
+        return redirect('ssi:credential_detail', credential_id=credential.id)
+    
+    return render(request, 'ssi/credential_verify.html', {
+        'credential': credential,
+        'result': result,
+    })
 
 @login_required
 def credential_archive(request, credential_id):

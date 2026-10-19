@@ -14,10 +14,14 @@
 
     <div class="dashboard-header">
         <h1 class="dashboard-title">Historique des Vérifications</h1>
-        <p class="dashboard-subtitle">Historique des vérifications de présentations effectuées</p>
+        <p class="dashboard-subtitle">Présentations vérifiées et credentials vérifiés directement</p>
     </div>
 
-    <div class="card">
+    <!-- Présentations vérifiées -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title"><i class="bi bi-file-earmark-check me-2"></i>Présentations</h3>
+        </div>
         <div class="card-body">
             {% if verifications %}
                 <div class="table-responsive">
@@ -28,7 +32,7 @@
                                 <th>Holder</th>
                                 <th>But</th>
                                 <th>Statut</th>
-                                <th>Vérifiée le</th>
+                                <th>Date</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -41,8 +45,10 @@
                                 <td>
                                     {% if verification.verified %}
                                         <span class="badge bg-success">Valide</span>
-                                    {% else %}
+                                    {% elif verification.verification_details %}
                                         <span class="badge bg-danger">Invalide</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Non vérifiée</span>
                                     {% endif %}
                                 </td>
                                 <td>{{ verification.created_at|date:"d/m/Y H:i" }}</td>
@@ -55,8 +61,42 @@
                     </table>
                 </div>
             {% else %}
-                <div class="alert alert-info">
-                    <i class="bi bi-info-circle"></i> Aucune vérification effectuée
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle"></i> Aucune présentation vérifiée
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Vérifications directes de credentials -->
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title"><i class="bi bi-shield-check me-2"></i>Credentials vérifiés</h3>
+        </div>
+        <div class="card-body">
+            {% if credential_verifications %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Détails</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for log in credential_verifications %}
+                            <tr>
+                                <td>{{ log.timestamp|date:"d/m/Y H:i:s" }}</td>
+                                <td>{{ log.details }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info mb-0">
+                    <i class="bi bi-info-circle"></i> Aucun credential vérifié directement
+                    — <a href="{% url 'ssi:verify_credential' %}">vérifier un credential</a>
                 </div>
             {% endif %}
         </div>

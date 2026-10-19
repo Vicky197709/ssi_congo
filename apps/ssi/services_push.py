@@ -13,46 +13,35 @@ class PushNotificationService:
     """Service pour la gestion des notifications push"""
     
     @staticmethod
-    def send_push_notification(user, title, message, notification_type='info', link=None):
+    def send_push_notification(user, title, message, notification_type='system', link=None):
         """
-        Envoie une notification push à un utilisateur
-        
+        Simule l'envoi d'une notification push vers le device de l'utilisateur.
+
+        Les notifications in-app (celles affichées dans l'interface) sont créées
+        par NotificationService dans services_extra/notifications.py.
+        Cette couche push se contente de journaliser l'envoi device.
+
         Args:
             user: CustomUser
             title: Titre de la notification
             message: Message de la notification
             notification_type: Type de notification (credential, revocation, expiration, presentation, system)
             link: Lien optionnel vers la ressource concernée
-        
+
         Returns:
-            Notification: L'objet notification créé
+            bool: True si un push device a été envoyé (device token présent)
         """
         try:
-            # Créer la notification en base de données
-            notification = Notification.objects.create(
-                user=user,
-                type=notification_type.upper(),
-                message=message,
-                link=link or '',
-                read=False
-            )
-            
             # Si l'utilisateur a un device token et les notifications push activées
-            if user.device_token and user.push_notifications:
+            if user and getattr(user, 'device_token', None) and getattr(user, 'push_notifications', False):
                 # TODO: Intégrer avec django-push-notifications ou Firebase Cloud Messaging
-                # Pour l'instant, on simule l'envoi
-                logger.info(f"Push notification sent to {user.username}: {title}")
-                
-                # Exemple d'implémentation future avec django-push-notifications:
-                # from push_notifications.models import APNSDevice, GCMDevice
-                # device = GCMDevice.objects.get(registration_id=user.device_token)
-                # device.send_message(message, extra={"title": title})
-            
-            return notification
-            
+                logger.info(f"Push notification sent to {user.username}: {title} ({notification_type}) - {link or ''}")
+                return True
+            return False
+
         except Exception as e:
             logger.error(f"Error sending push notification: {str(e)}")
-            return None
+            return False
     
     @staticmethod
     def send_bulk_notification(users, title, message, notification_type='info', link=None):
@@ -88,7 +77,7 @@ class PushNotificationService:
                     title="Nouveau Credential Reçu",
                     message=f"Vous avez reçu un nouveau credential: {credential.schema.name}",
                     notification_type='credential',
-                    link=f'/ssi/credential/{credential.id}/'
+                    link=f'/ssi/holder/credential/{credential.id}/'
                 )
         return None
     
@@ -105,7 +94,7 @@ class PushNotificationService:
                     title="Credential Révoqué",
                     message=f"Votre credential {credential.schema.name} a été révoqué. Raison: {reason}",
                     notification_type='revocation',
-                    link=f'/ssi/credential/{credential.id}/'
+                    link=f'/ssi/holder/credential/{credential.id}/'
                 )
         return None
     
@@ -120,9 +109,9 @@ class PushNotificationService:
                 return PushNotificationService.send_push_notification(
                     user=user,
                     title="Credential Expirant Bientôt",
-                    message=f"Votre credential {credential.schema.name} expire le {credential.expires_at|date:'d/m/Y'}",
+                    message=f"Votre credential {credential.schema.name} expire le {credential.expires_at.strftime('%d/%m/%Y')}",
                     notification_type='expiration',
-                    link=f'/ssi/credential/{credential.id}/'
+                    link=f'/ssi/holder/credential/{credential.id}/'
                 )
         return None
     
@@ -140,7 +129,7 @@ class PushNotificationService:
                     title="Demande de Présentation",
                     message=f"{verifier_name} demande une présentation: {presentation_request.purpose}",
                     notification_type='presentation',
-                    link=f'/ssi/presentation-request/{presentation_request.id}/respond/'
+                    link=f'/ssi/holder/requests/{presentation_request.id}/'
                 )
         return None
     
@@ -155,9 +144,9 @@ class PushNotificationService:
                 return PushNotificationService.send_push_notification(
                     user=user,
                     title="Présentation Reçue",
-                    message=f"Présentation reçue de {presentation.holder.did|slice:':20'}...",
+                    message=f"Présentation reçue de {presentation.holder.did[:25]}...",
                     notification_type='presentation',
-                    link=f'/ssi/verify-presentation/{presentation.id}/'
+                    link=f'/ssi/verifier/verify/{presentation.id}/'
                 )
         return None
     
@@ -172,9 +161,9 @@ class PushNotificationService:
                 return PushNotificationService.send_push_notification(
                     user=user,
                     title="Nouvelle Demande de Credential",
-                    message=f"Demande de {credential_request.schema.name} de la part de {credential_request.holder.did|slice:':20'}...",
+                    message=f"Demande de {credential_request.schema.name} de la part du holder {credential_request.holder.did[:25]}...",
                     notification_type='credential',
-                    link=f'/ssi/requests-received/'
+                    link='/ssi/requests-received/'
                 )
         return None
     

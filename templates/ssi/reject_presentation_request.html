@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+
+{% block breadcrumb %}
+<nav aria-label="Breadcrumb" class="breadcrumb-container">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'home' %}">Accueil</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'ssi:holder_dashboard' %}">Dashboard</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'ssi:presentation_requests' %}">Demandes de Présentation</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Rejeter</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="ssi-container">
+    <div class="dashboard-header">
+        <h1 class="dashboard-title">Rejeter la Demande de Présentation</h1>
+        <p class="dashboard-subtitle">Le vérificateur sera notifié de votre refus</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h3 class="card-title">Confirmation de rejet</h3>
+                </div>
+                <div class="card-body">
+                    <table class="table">
+                        <tr>
+                            <th>Vérificateur</th>
+                            <td><code>{{ pres_request.verifier.did|slice:"30" }}...</code></td>
+                        </tr>
+                        <tr>
+                            <th>But</th>
+                            <td>{{ pres_request.purpose|default:"Non spécifié" }}</td>
+                        </tr>
+                        <tr>
+                            <th>Exigences</th>
+                            <td>
+                                {% for schema_id, attrs in pres_request.schema_requirements.items %}
+                                    <span class="badge bg-secondary">{{ attrs|join:", " }}</span>
+                                {% endfor %}
+                            </td>
+                        </tr>
+                    </table>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="form-actions">
+                            <a href="{% url 'ssi:respond_presentation_request' pres_request.id %}" class="btn btn-secondary">
+                                <i class="bi bi-arrow-left"></i> Retour
+                            </a>
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-x-circle"></i> Confirmer le rejet
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -22,14 +22,16 @@ class AdminDashboardTests(TestCase):
             password='adminpass123',
             user_type='admin',
             is_superuser=True,
-            is_staff=True
+            is_staff=True,
+            is_active=True
         )
         self.regular_user = CustomUser.objects.create_user(
             username='regular',
             email='regular@example.com',
             phone_number='+243987654321',
             password='regularpass123',
-            user_type='holder'
+            user_type='holder',
+            is_active=True
         )
     
     def test_dashboard_requires_admin(self):

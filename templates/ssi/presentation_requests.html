@@ -61,11 +61,18 @@
                                             <i class="bi bi-reply"></i> Répondre
                                         </a>
                                     {% elif request.status == 'accepted' and request.presentation %}
-                                        <a href="{% url 'ssi:presentation_detail' request.presentation.id %}" class="btn btn-sm btn-info">
-                                            <i class="bi bi-eye"></i> Voir présentation
+                                        <span class="badge bg-info text-dark me-1">Présentation envoyée</span>
+                                        <a href="{% url 'ssi:presentation_detail' request.presentation.id %}" class="btn btn-sm btn-info" title="Voir les détails de la présentation">
+                                            <i class="bi bi-eye"></i> Voir
                                         </a>
+                                    {% elif request.status == 'accepted' %}
+                                        <span class="badge bg-info text-dark">Envoyée (en traitement)</span>
+                                    {% elif request.status == 'rejected' %}
+                                        <span class="badge bg-danger">Rejetée</span>
+                                    {% elif request.status == 'fulfilled' %}
+                                        <span class="badge bg-success">Vérifiée</span>
                                     {% else %}
-                                        <span class="text-muted">-</span>
+                                        <span class="badge bg-secondary">{{ request.get_status_display }}</span>
                                     {% endif %}
                                 </td>
                             </tr>

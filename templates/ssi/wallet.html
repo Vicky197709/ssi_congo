@@ -84,21 +84,22 @@
             </div>
             <div class="card-body">
                 <div class="row g-3">
-                    {% for folder in did.credential_folders.all %}
+                    {% for folder in folders %}
                     <div class="col-6">
-                        <div class="card h-100 folder-card">
+                        <a href="?folder={{ folder.id }}"
+                           class="card h-100 folder-card text-decoration-none {% if current_folder_id == folder.id|stringformat:'s' %}border-primary{% endif %}">
                             <div class="card-body text-center p-3">
                                 <i class="bi bi-folder2" style="font-size: 1.5rem; color: var(--color-primary);"></i>
                                 <h6 class="mt-2 mb-1" style="font-size: 0.875rem;">{{ folder.name }}</h6>
-                                <small class="text-muted" style="font-size: 0.75rem;">{{ folder.credentials.count }} credentials</small>
+                                <small class="text-muted" style="font-size: 0.75rem;">{% for key, count in folder_counts.items %}{% if key == folder.id|stringformat:'s' %}{{ count }} credential{{ count|pluralize }}{% endif %}{% endfor %}</small>
                             </div>
-                        </div>
+                        </a>
                     </div>
                     {% empty %}
                     <div class="col-12">
                         <div class="text-center py-3">
                             <i class="bi bi-folder" style="font-size: 2rem; color: var(--neutral-300);"></i>
-                            <p class="mt-2 text-muted" style="font-size: 0.875rem;">Aucun dossier</p>
+                            <p class="mt-2 text-muted" style="font-size: 0.875rem;">Aucun dossier — créez-en un pour trier vos credentials</p>
                         </div>
                     </div>
                     {% endfor %}
@@ -113,10 +114,11 @@
                     <i class="bi bi-wallet2 me-2"></i> Mes Credentials
                 </h3>
                 <select id="folder-filter" class="form-select form-select-sm" style="width: auto;" onchange="filterByFolder()">
-                    <option value="">Tous les dossiers</option>
-                    {% for folder in did.credential_folders.all %}
-                    <option value="{{ folder.id }}">{{ folder.name }}</option>
+                    <option value="" {% if not current_folder_id %}selected{% endif %}>Tous les dossiers</option>
+                    {% for folder in folders %}
+                    <option value="{{ folder.id }}" {% if current_folder_id == folder.id|stringformat:'s' %}selected{% endif %}>{{ folder.name }}</option>
                     {% endfor %}
+                    <option value="none" {% if current_folder_id == 'none' %}selected{% endif %}>Sans dossier ({{ unfiled_count }})</option>
                 </select>
             </div>
             <div class="card-body">
@@ -131,7 +133,13 @@
                     <div class="col-12">
                         <div class="text-center py-4">
                             <i class="bi bi-inbox" style="font-size: 2rem; color: var(--neutral-300);"></i>
+                            {% if current_folder_id %}
+                            <p class="mt-2 text-muted" style="font-size: 0.875rem;">Aucun credential dans ce dossier —
+                                <a href="{% url 'ssi:wallet' %}">afficher tous les credentials</a>
+                            </p>
+                            {% else %}
                             <p class="mt-2 text-muted" style="font-size: 0.875rem;">Aucun credential dans votre portefeuille</p>
+                            {% endif %}
                         </div>
                     </div>
                     {% endfor %}

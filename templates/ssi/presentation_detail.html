@@ -57,18 +57,28 @@
                     <h3 class="card-title">Credentials Présentés</h3>
                 </div>
                 <div class="card-body">
-                    {% for credential in presentation.credentials.all %}
+                    {% for item in revealed_by_credential %}
                     <div class="card mb-3">
                         <div class="card-body">
-                            <h5 class="card-title">{{ credential.schema.name }} v{{ credential.schema.version }}</h5>
-                            <p class="text-muted small">Émetteur: {{ credential.issuer.did|slice:":20" }}...</p>
+                            <h5 class="card-title">{{ item.credential.schema.name }} v{{ item.credential.schema.version }}</h5>
+                            <p class="text-muted small">Émetteur: {{ item.credential.issuer.did|slice:":20" }}...</p>
                             <div class="mb-2">
-                                <strong>Attributs révélés:</strong>
-                                <ul class="small mb-0">
-                                    {% for attr in presentation.disclosed_fields %}
-                                    <li>{{ attr }}</li>
-                                    {% endfor %}
-                                </ul>
+                                <strong>Attributs révélés (en clair):</strong>
+                                <table class="table table-sm mb-0">
+                                    <thead>
+                                        <tr><th>Attribut</th><th>Valeur</th></tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for attr, data in item.revealed.items %}
+                                        <tr>
+                                            <td><strong>{{ attr }}</strong></td>
+                                            <td>{{ data.value|default:"—" }}</td>
+                                        </tr>
+                                        {% empty %}
+                                        <tr><td colspan="2" class="text-muted">Aucun attribut révélé</td></tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
                             </div>
                         </div>
                     </div>

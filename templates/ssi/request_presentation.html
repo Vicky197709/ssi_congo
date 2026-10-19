@@ -17,7 +17,7 @@
 <div class="ssi-container">
     <div class="dashboard-header">
         <h1 class="dashboard-title">Demander une Présentation</h1>
-        <p class="dashboard-subtitle">Demandez à un holder de présenter ses credentials</p>
+        <p class="dashboard-subtitle">Demandez à un holder de présenter ses credentials avec précision</p>
     </div>
 
     <div class="card">
@@ -45,6 +45,21 @@
                     </label>
                     <input type="number" name="expires_in_hours" class="form-control" value="24" required>
                 </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="bi bi-file-earmark-text"></i> Schémas et Attributs demandés
+                    </label>
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> Sélectionnez les schémas et cochez les attributs spécifiques que vous souhaitez que le holder présente.
+                    </div>
+                    <div id="schemas-container">
+                        <div class="alert alert-warning">
+                            <i class="bi bi-exclamation-triangle"></i> Veuillez sélectionner au moins un schéma et ses attributs
+                        </div>
+                    </div>
+                </div>
+                
                 <div class="form-actions">
                     <a href="{% url 'ssi:verifier_dashboard' %}" class="btn btn-secondary">Annuler</a>
                     <button type="submit" class="btn btn-primary">
@@ -55,4 +70,103 @@
         </div>
     </div>
 </div>
+
+{{ all_schemas|json_script:"schemas-json" }}
+<script>
+// Charger tous les schémas actifs (JSON sûr)
+const allSchemas = JSON.parse(document.getElementById('schemas-json').textContent);
+
+const schemasContainer = document.getElementById('schemas-container');
+
+function renderSchemas() {
+    if (allSchemas && allSchemas.length > 0) {
+        let html = '';
+        
+        allSchemas.forEach(function(schema) {
+            html += `
+                <div class="card mb-3 schema-card" data-schema-id="${schema.id}">
+                    <div class="card-header">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" 
+                                   name="schema_${schema.id}" 
+                                   id="schema_${schema.id}"
+                                   onchange="toggleSchemaAttributes('${schema.id}')">
+                            <label class="form-check-label" for="schema_${schema.id}">
+                                <strong>${schema.name}</strong> v${schema.version}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="card-body" id="attrs_${schema.id}" style="display: none;">
+                        <label class="form-label">Attributs à demander:</label>
+                        <div class="row">
+            `;
+            
+            schema.attributes.forEach(function(attr) {
+                html += `
+                    <div class="col-md-6 mb-2">
+                        <div class="form-check">
+                            <input class="form-check-input attr-checkbox" type="checkbox" 
+                                   name="attrs_${schema.id}" 
+                                   value="${attr}" 
+                                   id="attr_${schema.id}_${attr}">
+                            <label class="form-check-label" for="attr_${schema.id}_${attr}">
+                                ${attr.charAt(0).toUpperCase() + attr.slice(1)}
+                            </label>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `
+                        </div>
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="selectAllAttrs('${schema.id}')">
+                                Tout sélectionner
+                            </button>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="deselectAllAttrs('${schema.id}')">
+                                Tout désélectionner
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        schemasContainer.innerHTML = html;
+    } else {
+        schemasContainer.innerHTML = `
+            <div class="alert alert-warning">
+                <i class="bi bi-exclamation-triangle"></i> Aucun schéma disponible. Les issuers doivent d'abord créer des schémas.
+            </div>
+        `;
+    }
+}
+
+function toggleSchemaAttributes(schemaId) {
+    const checkbox = document.getElementById(`schema_${schemaId}`);
+    const attrsContainer = document.getElementById(`attrs_${schemaId}`);
+    
+    if (checkbox.checked) {
+        attrsContainer.style.display = 'block';
+        // Sélectionner tous les attributs par défaut
+        selectAllAttrs(schemaId);
+    } else {
+        attrsContainer.style.display = 'none';
+        deselectAllAttrs(schemaId);
+    }
+}
+
+function selectAllAttrs(schemaId) {
+    const checkboxes = document.querySelectorAll(`#attrs_${schemaId} .attr-checkbox`);
+    checkboxes.forEach(cb => cb.checked = true);
+}
+
+function deselectAllAttrs(schemaId) {
+    const checkboxes = document.querySelectorAll(`#attrs_${schemaId} .attr-checkbox`);
+    checkboxes.forEach(cb => cb.checked = false);
+}
+
+// Initialiser
+renderSchemas();
+</script>
 {% endblock %}

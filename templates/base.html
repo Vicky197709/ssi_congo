@@ -12,11 +12,8 @@
     <!-- Bootstrap Icons (local) -->
     <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.css' %}">
     
-    <!-- Design System CSS -->
+    <!-- Design System CSS (single stylesheet: custom.css is merged into it) -->
     <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
-    
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
     
     <!-- Theme CSS -->
     {% if request.user.is_authenticated %}
@@ -214,8 +211,24 @@
         </div>
     </div>
 
+    <!-- Django messages (alimentent les toasts) -->
+    {% if messages %}
+    <script>
+    {% for message in messages %}
+        document.addEventListener('DOMContentLoaded', function() {
+            var type = '{{ message.tags }}';
+            var msg = '{{ message|escapejs }}';
+            if (type.includes('error')) showToast('error', msg);
+            else if (type.includes('success')) showToast('success', msg);
+            else if (type.includes('warning')) showToast('warning', msg);
+            else showToast('info', msg);
+        });
+    {% endfor %}
+    </script>
+    {% endif %}
+
     <!-- Main Content -->
-    <main class="ssi-container mt-3 mb-3" style="padding-top: 20px;">
+    <main class="ssi-container mt-4 mb-3">
         {% block breadcrumb %}
         {% endblock %}
         {% block content %}{% endblock %}

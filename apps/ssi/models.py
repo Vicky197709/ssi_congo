@@ -193,10 +193,17 @@ class VerifiableCredential(models.Model):
     
     @property
     def holder_name(self) -> str:
-        """Retourne le nom du titulaire depuis le credential_data"""
-        subject_data = self.credential_data.get('credentialSubject')
-        if isinstance(subject_data, dict):
-            return subject_data.get('name', str(self.holder))
+        """Retourne le nom du titulaire depuis les claims du credential.
+        Essaie full_name, name, puis le DID comme fallback."""
+        claims = self.get_credential_subject().get('claims', {}) or {}
+        for key in ('full_name', 'name', 'holder_name', 'display_name'):
+            claim = claims.get(key)
+            if isinstance(claim, dict) and claim.get('value'):
+                return str(claim['value'])
+            if isinstance(claim, str) and claim:
+                return claim
+            if claim is not None:
+                return str(claim)
         return str(self.holder)
     
     @property
@@ -396,6 +403,9 @@ class AuditLog(models.Model):
         ('LOGOUT', 'Déconnexion'),
         ('FAILED_OTP', 'Échec OTP'),
         ('FAILED_PASSPHRASE', 'Échec passphrase'),
+        ('WALLET_UNLOCK', 'Wallet déverrouillé'),
+        ('WALLET_UNLOCK_FAILED', 'Échec déverrouillage wallet'),
+        ('USER_REGISTRATION', 'Inscription utilisateur'),
         
         # SSI
         ('CREATE_DID', 'Création DID'),
@@ -403,6 +413,9 @@ class AuditLog(models.Model):
         ('CREATE_SCHEMA', 'Création schéma'),
         ('ISSUE_VC', 'Émission Verifiable Credential'),
         ('REVOKE_VC', 'Révocation Verifiable Credential'),
+        ('DELETE_CREDENTIAL', 'Suppression credential (wallet)'),
+        ('VERIFY_CREDENTIAL', 'Vérification credential (verifier)'),
+        ('CREDENTIAL_REQUEST', 'Demande de credential (holder)'),
         ('CREATE_PRESENTATION', 'Création présentation sélective'),
         ('VERIFY_PRESENTATION', 'Vérification présentation'),
         ('REQUEST_PRESENTATION', 'Demande présentation'),
@@ -411,9 +424,15 @@ class AuditLog(models.Model):
         # Admin
         ('ADMIN_ACTIVATE_USER', 'Activation utilisateur'),
         ('ADMIN_DEACTIVATE_USER', 'Désactivation utilisateur'),
+        ('ADMIN_EDIT_USER', 'Modification utilisateur'),
+        ('ADMIN_DELETE_USER', 'Suppression utilisateur'),
         ('ADMIN_VALIDATE_ISSUER', 'Validation Issuer (trust anchor)'),
         ('ADMIN_VALIDATE_VERIFIER', 'Validation Verifier (trust anchor)'),
+        ('ADMIN_APPROVE_TRUST_ANCHOR', 'Approbation trust anchor'),
+        ('ADMIN_REJECT_TRUST_ANCHOR', 'Rejet trust anchor'),
         ('ADMIN_REVOKE_TRUST', 'Révocation trust anchor'),
+        ('ADMIN_CREATE_SECURITY_ALERT', 'Création alerte sécurité'),
+        ('ADMIN_CLEAR_LOGS', 'Purge des logs'),
         ('ADMIN_VIEW_AUDIT', 'Consultation audits'),
         ('ADMIN_SUPERVISION', 'Supervision système'),
     ]
