@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="container-fluid dashboard-container">
     <!-- Back Button -->
     <div class="mb-3">
         <a href="{% url 'financial:kyc_detail' kyc.id %}" class="btn btn-outline-secondary">
@@ -28,7 +31,7 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Date de naissance</label>
-                            <div>{{ kyc.date_of_birth }}</div>
+                            <div>{{ kyc.date_of_birth|date:"d/m/Y" }}</div>
                         </div>
                     </div>
                     <div class="row mb-3">
@@ -66,7 +69,7 @@
                                 </div>
                                 <div>
                                     <div class="fw-semibold">{{ cred.schema.name }}</div>
-                                    <small class="text-muted">{{ cred.issuer.did|slice:":15" }}...</small>
+                                    <small class="text-muted"><span class="cell-code" title="{{ cred.issuer.did }}">{{ cred.issuer.did }}</span></small>
                                 </div>
                             </div>
                         </div>
@@ -87,9 +90,9 @@
                     <div class="mb-3">
                         <label class="form-label">Statut actuel</label>
                         <div>
-                            {% if kyc.verification_status == 'approved' %}
+                            {% if kyc.status == 'verified' %}
                                 <span class="badge bg-success">Validé</span>
-                            {% elif kyc.verification_status == 'rejected' %}
+                            {% elif kyc.status == 'rejected' %}
                                 <span class="badge bg-danger">Rejeté</span>
                             {% else %}
                                 <span class="badge bg-warning">En attente</span>
@@ -97,7 +100,7 @@
                         </div>
                     </div>
                     
-                    {% if kyc.verification_status == 'pending' %}
+                    {% if kyc.status == 'pending' %}
                     <form method="post">
                         {% csrf_token %}
                         <div class="d-grid gap-2">

@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="container-fluid dashboard-container">
     <!-- Back Button -->
     <div class="mb-3">
         <a href="{% url 'financial:dashboard' %}" class="btn btn-outline-secondary">
@@ -58,9 +61,11 @@
                     </table>
                 </div>
             {% else %}
-                <div class="alert alert-info">
-                    <i class="bi bi-info-circle"></i> Aucune demande de crédit
-                    <a href="{% url 'financial:create_loan' %}" class="btn btn-primary btn-sm ms-2">Demander un crédit</a>
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="bi bi-cash"></i></div>
+                    <p class="empty-state-title">Aucune demande de crédit</p>
+                    <p class="empty-state-text">Vos demandes de crédit apparaîtront ici dès leur création.</p>
+                    <a href="{% url 'financial:create_loan' %}" class="btn btn-primary btn-sm">Demander un crédit</a>
                 </div>
             {% endif %}
         </div>

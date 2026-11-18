@@ -206,13 +206,15 @@ def verify_kyc(request, kyc_id):
             action = request.POST.get('action')
             
             if action == 'approve':
-                kyc.verification_status = 'approved'
-                kyc.verified_at = timezone.now()
-                kyc.save()
+                KYCService.verify_kyc(kyc.id, verified_by=request.user, status='verified')
                 messages.success(request, 'KYC validé avec succès')
             elif action == 'reject':
-                kyc.verification_status = 'rejected'
-                kyc.save()
+                KYCService.verify_kyc(
+                    kyc.id,
+                    verified_by=request.user,
+                    status='rejected',
+                    reason=request.POST.get('rejection_reason'),
+                )
                 messages.success(request, 'KYC rejeté')
             
             return redirect('financial:kyc_detail', kyc_id=kyc.id)
@@ -349,13 +351,27 @@ def repay_loan(request, loan_id):
         
         # Calculer le montant remboursé à partir des transactions
         amount_repaid = Transaction.objects.filter(
-            loan=loan, 
+            loan=loan,
             transaction_type='repayment'
         ).aggregate(total=models.Sum('amount'))['total'] or 0
-        
+        amount_remaining = max(loan.amount - amount_repaid, 0)
+        repayment_progress = min(100, round(float(amount_repaid) / float(loan.amount) * 100)) if loan.amount else 0
+
+        # Mensualité estimée, calculée comme dans la simulation de crédit
+        months = loan.duration_months or 1
+        monthly_rate = float(loan.interest_rate) / 12 / 100
+        amount_value = float(loan.amount)
+        if monthly_rate > 0:
+            monthly_payment = amount_value * (monthly_rate * (1 + monthly_rate) ** months) / ((1 + monthly_rate) ** months - 1)
+        else:
+            monthly_payment = amount_value / months
+
         return render(request, 'financial/repay_loan.html', {
             'loan': loan,
-            'amount_repaid': amount_repaid
+            'amount_repaid': amount_repaid,
+            'amount_remaining': amount_remaining,
+            'repayment_progress': repayment_progress,
+            'monthly_payment': monthly_payment,
         })
         
     except LoanRequest.DoesNotExist:
@@ -371,10 +387,20 @@ def track_repayments(request, loan_id):
     try:
         loan = LoanRequest.objects.get(id=loan_id, holder_did=request.user.did)
         transactions = Transaction.objects.filter(loan=loan).order_by('-created_at')
-        
+
+        amount_repaid = Transaction.objects.filter(
+            loan=loan,
+            transaction_type='repayment'
+        ).aggregate(total=models.Sum('amount'))['total'] or 0
+        amount_remaining = max(loan.amount - amount_repaid, 0)
+        repayment_progress = min(100, round(float(amount_repaid) / float(loan.amount) * 100)) if loan.amount else 0
+
         return render(request, 'financial/track_repayments.html', {
             'loan': loan,
-            'transactions': transactions
+            'transactions': transactions,
+            'amount_repaid': amount_repaid,
+            'amount_remaining': amount_remaining,
+            'repayment_progress': repayment_progress,
         })
         
     except LoanRequest.DoesNotExist:
@@ -426,7 +452,7 @@ def credit_score(request):
     did = request.user.did
     
     try:
-        credit_score = CreditScore.objects.get(did=did)
+        credit_score = CreditScore.objects.get(holder_did=did)
     except CreditScore.DoesNotExist:
         credit_score = None
     
@@ -447,8 +473,9 @@ def credit_score_details(request):
     did = request.user.did
     
     try:
-        credit_score = CreditScore.objects.get(did=did)
-        score_factors = CreditScoringService.calculate_score_factors(did)
+        credit_score = CreditScore.objects.get(holder_did=did)
+        # Les facteurs sont stockés sur le score lui-même (JSONField `factors`)
+        score_factors = credit_score.factors or None
     except CreditScore.DoesNotExist:
         credit_score = None
         score_factors = None
@@ -471,7 +498,7 @@ def credit_score_history(request):
     did = request.user.did
     
     try:
-        credit_scores = CreditScore.objects.filter(did=did).order_by('-created_at')
+        credit_scores = CreditScore.objects.filter(holder_did=did).order_by('-calculated_at')
     except CreditScore.DoesNotExist:
         credit_scores = []
     
@@ -492,11 +519,25 @@ def improve_credit_score(request):
     did = request.user.did
     
     try:
-        credit_score = CreditScore.objects.get(did=did)
-        recommendations = CreditScoringService.get_improvement_recommendations(did)
+        credit_score = CreditScore.objects.get(holder_did=did)
     except CreditScore.DoesNotExist:
         credit_score = None
-        recommendations = []
+
+    # Recommandations déduites des données réelles du holder (KYC, remboursements, score)
+    recommendations = []
+    if credit_score is None:
+        recommendations.append("Créez un enregistrement KYC pour établir votre premier score de crédit.")
+    else:
+        if not KYCRecord.objects.filter(holder_did=did, status='verified').exists():
+            recommendations.append("Faites valider votre KYC : une identité vérifiée rassure les prêteurs.")
+        if not Transaction.objects.filter(loan__holder_did=did, transaction_type='repayment').exists():
+            recommendations.append("Effectuez un premier remboursement pour démontrer votre sérieux.")
+        if LoanRequest.objects.filter(holder_did=did, status='defaulted').exists():
+            recommendations.append("Régularisez les crédits en défaut avant toute nouvelle demande.")
+        if credit_score.score < 700:
+            recommendations.append("Remboursez vos échéances avant leur date limite : la régularité des paiements pèse le plus lourd dans le score.")
+        else:
+            recommendations.append("Votre score est solide : maintenez votre rythme de remboursement actuel.")
     
     return render(request, 'financial/improve_credit_score.html', {
         'credit_score': credit_score,
@@ -545,7 +586,7 @@ def financial_credentials(request):
     financial_credentials = VerifiableCredential.objects.filter(
         holder=did,
         schema__name__icontains='finance'
-    ).order_by('-created_at')
+    ).order_by('-issued_at')
     
     return render(request, 'financial/financial_credentials.html', {
         'financial_credentials': financial_credentials
@@ -568,7 +609,7 @@ def present_financial_credential(request):
         holder=did,
         schema__name__icontains='finance',
         status='active'
-    ).order_by('-created_at')
+    ).order_by('-issued_at')
     
     return render(request, 'financial/present_financial_credential.html', {
         'financial_credentials': financial_credentials

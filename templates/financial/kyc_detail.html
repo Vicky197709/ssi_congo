@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="container-fluid dashboard-container">
     <!-- Back Button -->
     <div class="mb-3">
         <a href="{% url 'financial:dashboard' %}" class="btn btn-outline-secondary">
@@ -90,8 +93,8 @@
                                 <strong>{{ credential.schema.name }} v{{ credential.schema.version }}</strong>
                                 <br>
                                 <small class="text-muted">
-                                    Émetteur: {{ credential.issuer.did|slice:":20" }}... | 
-                                    Expiration: {{ credential.expires_at|date:"d/m/Y" }}
+                                    Émetteur : <span class="cell-code" title="{{ credential.issuer.did }}">{{ credential.issuer.did }}</span>
+                                    · Expiration : {{ credential.expires_at|date:"d/m/Y" }}
                                 </small>
                             </div>
                         </div>

@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="container-fluid dashboard-container">
     <!-- Back Button -->
     <div class="mb-3">
         <a href="{% url 'admin_dashboard:dashboard' %}" class="btn btn-outline-secondary">
@@ -34,7 +37,7 @@
                             {% for loan in loan_requests %}
                             <tr>
                                 <td>{{ loan.amount }} USD</td>
-                                <td><code>{{ loan.holder_did.did|slice:":15" }}...</code></td>
+                                <td><span class="cell-code" title="{{ loan.holder_did.did }}">{{ loan.holder_did.did }}</span></td>
                                 <td>{{ loan.purpose|truncatewords:10 }}</td>
                                 <td>
                                     {% if loan.status == 'approved' %}
@@ -59,8 +62,10 @@
                     </table>
                 </div>
             {% else %}
-                <div class="alert alert-info">
-                    <i class="bi bi-info-circle"></i> Aucune demande de crédit
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="bi bi-cash"></i></div>
+                    <p class="empty-state-title">Aucune demande de crédit</p>
+                    <p class="empty-state-text">Les demandes de crédit des holders apparaîtront ici.</p>
                 </div>
             {% endif %}
         </div>

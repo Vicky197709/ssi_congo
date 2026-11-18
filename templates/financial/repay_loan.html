@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="container-fluid dashboard-container">
     <!-- Back Button -->
     <div class="mb-3">
         <a href="{% url 'financial:loan_detail' loan.id %}" class="btn btn-outline-secondary">
@@ -28,13 +31,13 @@
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Montant remboursé</label>
-                            <div>{{ loan.amount_repaid|default:0 }} USD</div>
+                            <div>{{ amount_repaid|default:0 }} USD</div>
                         </div>
                     </div>
                     <div class="row mb-3">
                         <div class="col-md-6">
                             <label class="form-label">Reste à payer</label>
-                            <div class="fw-bold">{{ loan.amount|add:loan.amount_repaid|default:loan.amount }} USD</div>
+                            <div class="fw-bold">{{ amount_remaining|default:loan.amount }} USD</div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Statut</label>
@@ -80,7 +83,7 @@
                 <div class="card-body">
                     <div class="mb-3">
                         <h6 class="fw-bold">Mensualité estimée</h6>
-                        <div class="fs-5">{{ loan.amount|mul:loan.interest_rate|div:100|add:loan.amount|div:loan.duration_months|floatformat:2 }} USD</div>
+                        <div class="fs-5">{{ monthly_payment|floatformat:2 }} USD</div>
                     </div>
                     <div class="alert alert-info small">
                         <i class="bi bi-info-circle"></i> Les remboursements réguliers améliorent votre score de crédit

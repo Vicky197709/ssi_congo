@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="container-fluid dashboard-container">
     <!-- Back Button -->
     <div class="mb-3">
         <a href="{% url 'financial:credit_score' %}" class="btn btn-outline-secondary">
@@ -32,7 +35,7 @@
                             <tr>
                                 <td>
                                     <span class="badge {% if score.score >= 700 %}bg-success{% elif score.score >= 500 %}bg-warning{% else %}bg-danger{% endif %}">
-                                        {{ score.score }}/850
+                                        {{ score.score }}/1000
                                     </span>
                                 </td>
                                 <td>{{ score.trend|default:"-" }}</td>
@@ -46,8 +49,10 @@
                     </table>
                 </div>
             {% else %}
-                <div class="alert alert-info">
-                    <i class="bi bi-info-circle"></i> Aucun historique de score disponible
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="bi bi-graph-up"></i></div>
+                    <p class="empty-state-title">Aucun historique de score</p>
+                    <p class="empty-state-text">Votre score de crédit sera enregistré après votre première évaluation.</p>
                 </div>
             {% endif %}
         </div>

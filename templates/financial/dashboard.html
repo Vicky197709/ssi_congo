@@ -147,13 +147,13 @@
                                         <td>{{ kyc.full_name }}</td>
                                         <td>
                                             {% if kyc.status == 'verified' %}
-                                                <span class="badge badge-success">Vérifié</span>
+                                                <span class="badge bg-success">Vérifié</span>
                                             {% elif kyc.status == 'pending' %}
-                                                <span class="badge badge-warning">En attente</span>
+                                                <span class="badge bg-warning">En attente</span>
                                             {% elif kyc.status == 'rejected' %}
-                                                <span class="badge badge-error">Rejeté</span>
+                                                <span class="badge bg-danger">Rejeté</span>
                                             {% else %}
-                                                <span class="badge badge-secondary">Expiré</span>
+                                                <span class="badge bg-secondary">Expiré</span>
                                             {% endif %}
                                         </td>
                                         <td>{{ kyc.created_at|date:"d/m/Y" }}</td>
@@ -168,9 +168,10 @@
                             </table>
                         </div>
                     {% else %}
-                        <div class="text-center py-4">
-                            <i class="bi bi-file-earmark-person" style="font-size: 3rem; color: var(--neutral-400);"></i>
-                            <p class="mt-2 text-muted">Aucun enregistrement KYC</p>
+                        <div class="empty-state">
+                            <div class="empty-state-icon"><i class="bi bi-file-earmark-person"></i></div>
+                            <p class="empty-state-title">Aucun enregistrement KYC</p>
+                            <p class="empty-state-text">Créez votre premier enregistrement pour vérifier votre identité.</p>
                             <a href="{% url 'financial:create_kyc' %}" class="btn btn-primary btn-sm">
                                 <i class="bi bi-plus"></i> Créer KYC
                             </a>
@@ -210,17 +211,17 @@
                                         <td>{{ loan.amount }} USD</td>
                                         <td>
                                             {% if loan.status == 'pending' %}
-                                                <span class="badge badge-warning">En attente</span>
+                                                <span class="badge bg-warning">En attente</span>
                                             {% elif loan.status == 'approved' %}
-                                                <span class="badge badge-success">Approuvé</span>
+                                                <span class="badge bg-success">Approuvé</span>
                                             {% elif loan.status == 'rejected' %}
-                                                <span class="badge badge-error">Rejeté</span>
+                                                <span class="badge bg-danger">Rejeté</span>
                                             {% elif loan.status == 'disbursed' %}
-                                                <span class="badge badge-info">Décaissé</span>
+                                                <span class="badge bg-info">Décaissé</span>
                                             {% elif loan.status == 'repaid' %}
-                                                <span class="badge badge-success">Remboursé</span>
+                                                <span class="badge bg-success">Remboursé</span>
                                             {% else %}
-                                                <span class="badge badge-error">Défaut</span>
+                                                <span class="badge bg-danger">Défaut</span>
                                             {% endif %}
                                         </td>
                                         <td>{{ loan.credit_score|default:"-" }}</td>
@@ -235,9 +236,10 @@
                             </table>
                         </div>
                     {% else %}
-                        <div class="text-center py-4">
-                            <i class="bi bi-cash" style="font-size: 3rem; color: var(--neutral-400);"></i>
-                            <p class="mt-2 text-muted">Aucune demande de prêt</p>
+                        <div class="empty-state">
+                            <div class="empty-state-icon"><i class="bi bi-cash"></i></div>
+                            <p class="empty-state-title">Aucune demande de prêt</p>
+                            <p class="empty-state-text">Vos demandes de crédit apparaîtront ici.</p>
                             <a href="{% url 'financial:create_loan' %}" class="btn btn-primary btn-sm">
                                 <i class="bi bi-plus"></i> Demander un prêt
                             </a>

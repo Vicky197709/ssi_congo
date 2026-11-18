@@ -7696,3 +7696,45 @@ html.dark-mode .hero-accent {
         max-width: 55%;
     }
 }
+
+/* ==========================================================================
+   17. Module financier : identifiants longs (DID, UUID)
+   --------------------------------------------------------------------------
+   Les tableaux et cartes affichaient des DID/UUID complets ou tronqués à la
+   main : soit ils débordaient, soit ils perdaient le milieu de la valeur.
+   Une seule règle borne désormais la cellule, l'infobulle porte la valeur
+   complète, et les pages de détail affichent le DID en entier sur plusieurs
+   lignes.
+   ========================================================================== */
+
+.cell-code {
+    display: inline-block;
+    max-width: 24ch;
+    overflow: hidden;
+    color: var(--ui-text-soft);
+    font-family: var(--ui-font-code);
+    font-size: .75rem;
+    text-overflow: ellipsis;
+    vertical-align: bottom;
+    white-space: nowrap;
+}
+
+.code-block {
+    display: block;
+    max-width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface-sunken);
+    color: var(--ui-text);
+    font-family: var(--ui-font-code);
+    font-size: .8125rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Les cellules d'actions des tableaux financiers gardent leurs boutons groupés. */
+.table td .btn + .btn {
+    margin-left: 4px;
+}

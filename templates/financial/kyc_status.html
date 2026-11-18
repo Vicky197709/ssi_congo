@@ -1,7 +1,10 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<div class="container-fluid" style="max-width: 1400px; margin-left: auto; margin-right: auto;">
+<!-- Offline Indicator -->
+{% include 'components/ssi_offline_indicator.html' %}
+
+<div class="container-fluid dashboard-container">
     <!-- Back Button -->
     <div class="mb-3">
         <a href="{% url 'financial:dashboard' %}" class="btn btn-outline-secondary">
@@ -32,14 +35,16 @@
                         <tbody>
                             {% for kyc in kyc_records %}
                             <tr>
-                                <td><code>{{ kyc.id|slice:":20" }}...</code></td>
+                                <td><span class="cell-code" title="{{ kyc.id }}">{{ kyc.id }}</span></td>
                                 <td>{{ kyc.full_name }}</td>
-                                <td>{{ kyc.date_of_birth }}</td>
+                                <td>{{ kyc.date_of_birth|date:"d/m/Y" }}</td>
                                 <td>
-                                    {% if kyc.verification_status == 'approved' %}
+                                    {% if kyc.status == 'verified' %}
                                         <span class="badge bg-success">Validé</span>
-                                    {% elif kyc.verification_status == 'rejected' %}
+                                    {% elif kyc.status == 'rejected' %}
                                         <span class="badge bg-danger">Rejeté</span>
+                                    {% elif kyc.status == 'expired' %}
+                                        <span class="badge bg-secondary">Expiré</span>
                                     {% else %}
                                         <span class="badge bg-warning">En attente</span>
                                     {% endif %}
@@ -54,9 +59,11 @@
                     </table>
                 </div>
             {% else %}
-                <div class="alert alert-info">
-                    <i class="bi bi-info-circle"></i> Aucun enregistrement KYC
-                    <a href="{% url 'financial:create_kyc' %}" class="btn btn-primary btn-sm ms-2">Créer un KYC</a>
+                <div class="empty-state">
+                    <div class="empty-state-icon"><i class="bi bi-file-earmark-person"></i></div>
+                    <p class="empty-state-title">Aucun enregistrement KYC</p>
+                    <p class="empty-state-text">Créez un enregistrement pour suivre l'état de votre vérification.</p>
+                    <a href="{% url 'financial:create_kyc' %}" class="btn btn-primary btn-sm">Créer un KYC</a>
                 </div>
             {% endif %}
         </div>
