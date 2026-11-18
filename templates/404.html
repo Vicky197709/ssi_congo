@@ -1,27 +1,20 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<!-- Offline Indicator -->
 {% include 'components/ssi_offline_indicator.html' %}
 
-<div class="auth-container">
-    <div class="row justify-content-center align-items-center min-vh-100">
-        <div class="col-md-6 text-center">
-            <div class="card">
-                <div class="card-body" style="padding: var(--space-10);">
-                    <div style="font-size: 6rem; color: var(--primary-400); margin-bottom: var(--space-4);">
-                        <i class="bi bi-exclamation-triangle"></i>
-                    </div>
-                    <h1 style="color: var(--neutral-900); margin-bottom: var(--space-2);">404</h1>
-                    <h3 style="color: var(--neutral-700); margin-bottom: var(--space-4);">Page Non Trouvée</h3>
-                    <p style="color: var(--neutral-500); margin-bottom: var(--space-6);">
-                        La page que vous recherchez n'existe pas ou a été déplacée.
-                    </p>
-                    <a href="{% url 'home' %}" class="btn btn-primary btn-lg">
-                        <i class="bi bi-house"></i> Retour à l'accueil
-                    </a>
-                </div>
-            </div>
+<div class="error-page">
+    <div class="error-card">
+        <div class="error-icon is-warning"><i class="bi bi-compass"></i></div>
+        <p class="error-code">Erreur 404</p>
+        <h1 class="error-title">Cette page est introuvable</h1>
+        <p class="error-text">
+            L'adresse demandée n'existe pas ou a été déplacée. Vérifiez le lien,
+            ou reprenez depuis votre espace personnel.
+        </p>
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{% url 'home' %}" class="btn btn-primary"><i class="bi bi-house"></i> Retour à l'accueil</a>
+            <a href="{% url 'ssi:contact' %}" class="btn btn-secondary">Signaler un problème</a>
         </div>
     </div>
 </div>

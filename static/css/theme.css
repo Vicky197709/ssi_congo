@@ -1,0 +1,278 @@
+/* ==========================================================================
+   SSI Finances — Thème
+   --------------------------------------------------------------------------
+   Un seul mécanisme : la classe `dark-mode` posée sur <html> (voir base.html).
+   - Les jetons `--ui-*` pilotent la couche de finition.
+   - Les jetons historiques (`--primary-*`, `--neutral-*`…) sont remappés pour
+     que les anciens composants suivent automatiquement.
+   - `prefers-color-scheme` est respecté tant que l'utilisateur n'a pas choisi.
+   Aucun autre fichier de thème ne doit exister.
+   ========================================================================== */
+
+html {
+    color-scheme: light;
+}
+
+html.dark-mode {
+    color-scheme: dark;
+
+    /* Surfaces */
+    --ui-bg: #070d18;
+    --ui-surface: #0f1a2b;
+    --ui-surface-sunken: #0b1524;
+    --ui-surface-accent: #13223a;
+    --ui-line: #1d2c44;
+    --ui-line-strong: #2b3d59;
+
+    /* Texte */
+    --ui-text: #e9effb;
+    --ui-text-soft: #b7c5dd;
+    --ui-muted: #93a4bf;
+    --ui-faint: #6f809c;
+
+    /* Marque */
+    --ui-brand: #8db4ff;
+    --ui-brand-strong: #a9c7ff;
+    --ui-brand-soft: rgba(141, 180, 255, .13);
+    --ui-teal: #5eead4;
+    --ui-teal-soft: rgba(94, 234, 212, .13);
+
+    /* Sémantique */
+    --ui-emerald: #6ee7b7;
+    --ui-emerald-soft: rgba(110, 231, 183, .13);
+    --ui-amber: #fcd34d;
+    --ui-amber-strong: #fbbf24;
+    --ui-amber-soft: rgba(252, 211, 77, .13);
+    --ui-red: #fca5a5;
+    --ui-red-soft: rgba(252, 165, 165, .13);
+    --ui-blue: #93c5fd;
+    --ui-blue-soft: rgba(147, 197, 253, .13);
+
+    /* Élévations */
+    --ui-shadow-xs: 0 1px 2px rgba(0, 0, 0, .5);
+    --ui-shadow-sm: 0 1px 3px rgba(0, 0, 0, .55);
+    --ui-shadow-md: 0 6px 16px -4px rgba(0, 0, 0, .65);
+    --ui-shadow-lg: 0 18px 40px -12px rgba(0, 0, 0, .75);
+    --ui-ring: 0 0 0 4px rgba(141, 180, 255, .22);
+    --ui-ring-danger: 0 0 0 4px rgba(252, 165, 165, .22);
+
+    /* Jetons hérités */
+    --color-primary: #8db4ff;
+    --color-primary-container: #a9c7ff;
+    --color-primary-fixed: #13223a;
+    --color-primary-fixed-dim: #1d2c44;
+    --color-on-primary: #06101f;
+    --color-on-surface: #e9effb;
+    --color-on-surface-variant: #b7c5dd;
+    --color-background: #070d18;
+    --color-surface: #0f1a2b;
+    --color-surface-container-lowest: #0b1524;
+    --color-surface-container-low: #0f1a2b;
+    --color-surface-container: #13223a;
+    --color-surface-container-high: #172945;
+    --color-outline: #6f809c;
+    --color-outline-variant: #2b3d59;
+    --color-secondary: #5eead4;
+    --color-secondary-container: #0f4b52;
+    --color-tertiary: #6ee7b7;
+    --color-error: #fca5a5;
+    --color-error-container: #4a1517;
+
+    --primary-900: #dbe8ff;
+    --primary-800: #c9ddff;
+    --primary-700: #b6d2ff;
+    --primary-600: #a9c7ff;
+    --primary-500: #8db4ff;
+    --primary-400: #6f9bf0;
+    --primary-300: #24406b;
+    --primary-200: #172945;
+    --primary-100: #13223a;
+    --primary-50: #0f1a2b;
+
+    --secondary-900: #ccfbf1;
+    --secondary-700: #5eead4;
+    --secondary-600: #7ff0dd;
+    --secondary-500: #5eead4;
+    --secondary-400: #2dd4bf;
+    --secondary-300: #134e4a;
+    --secondary-200: #113c3c;
+    --secondary-100: #0d2e30;
+
+    --neutral-900: #e9effb;
+    --neutral-800: #d5dfef;
+    --neutral-700: #bdcadf;
+    --neutral-600: #93a4bf;
+    --neutral-500: #7b8ca8;
+    --neutral-400: #55688a;
+    --neutral-300: #2b3d59;
+    --neutral-200: #1d2c44;
+    --neutral-100: #13223a;
+    --neutral-50: #0f1a2b;
+
+    --success-500: #6ee7b7;
+    --success-600: #a7f3d0;
+    --success-200: rgba(110, 231, 183, .3);
+    --success-100: rgba(110, 231, 183, .13);
+    --warning-500: #fcd34d;
+    --warning-600: #fde68a;
+    --warning-200: rgba(252, 211, 77, .3);
+    --warning-100: rgba(252, 211, 77, .13);
+    --error-500: #fca5a5;
+    --error-600: #fecaca;
+    --error-400: #f87171;
+    --error-200: rgba(252, 165, 165, .3);
+    --error-100: rgba(252, 165, 165, .13);
+    --info-500: #93c5fd;
+    --info-600: #bfdbfe;
+    --info-200: rgba(147, 197, 253, .3);
+    --info-100: rgba(147, 197, 253, .13);
+    --danger-400: #f87171;
+
+    --gradient-primary: linear-gradient(135deg, #1e4fd8 0%, #2f6fe0 100%);
+    --gradient-secondary: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, .5);
+    --shadow-md: 0 4px 14px rgba(0, 0, 0, .55);
+    --shadow-lg: 0 10px 30px rgba(0, 0, 0, .6);
+    --shadow-xl: 0 18px 48px rgba(0, 0, 0, .7);
+    --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, .55);
+}
+
+/* --------------------------------------------------------------------------
+   Surfaces héritées de Bootstrap et des anciens templates
+   -------------------------------------------------------------------------- */
+
+html.dark-mode body {
+    background-color: var(--ui-bg);
+    color: var(--ui-text);
+}
+
+html.dark-mode .bg-white,
+html.dark-mode .bg-light,
+html.dark-mode .bg-body,
+html.dark-mode .bg-body-tertiary {
+    background-color: var(--ui-surface) !important;
+}
+
+html.dark-mode .text-dark,
+html.dark-mode .text-body,
+html.dark-mode .text-black {
+    color: var(--ui-text) !important;
+}
+
+html.dark-mode .text-muted,
+html.dark-mode .text-secondary {
+    color: var(--ui-muted) !important;
+}
+
+html.dark-mode .border,
+html.dark-mode .border-top,
+html.dark-mode .border-bottom,
+html.dark-mode .border-start,
+html.dark-mode .border-end {
+    border-color: var(--ui-line) !important;
+}
+
+html.dark-mode .table-light,
+html.dark-mode .table > thead.table-light th {
+    background: var(--ui-surface-sunken);
+    color: var(--ui-text);
+}
+
+html.dark-mode .dropdown-menu,
+html.dark-mode .modal-content,
+html.dark-mode .offcanvas,
+html.dark-mode .list-group-item,
+html.dark-mode .accordion-item,
+html.dark-mode .accordion-button,
+html.dark-mode .popover {
+    background-color: var(--ui-surface);
+    border-color: var(--ui-line);
+    color: var(--ui-text);
+}
+
+html.dark-mode .accordion-button:not(.collapsed) {
+    background-color: var(--ui-surface-accent);
+    color: var(--ui-text);
+}
+
+html.dark-mode .accordion-button::after {
+    filter: invert(1) grayscale(1) brightness(1.6);
+}
+
+html.dark-mode .page-link {
+    background-color: var(--ui-surface);
+    border-color: var(--ui-line);
+    color: var(--ui-text-soft);
+}
+
+html.dark-mode .page-item.active .page-link {
+    background-color: var(--ui-brand);
+    border-color: var(--ui-brand);
+    color: #06101f;
+}
+
+html.dark-mode .close,
+html.dark-mode .btn-close {
+    filter: invert(1) grayscale(1) brightness(1.8);
+}
+
+html.dark-mode .navbar-custom {
+    background: rgba(7, 13, 24, .92);
+    border-bottom-color: rgba(255, 255, 255, .08);
+}
+
+html.dark-mode .auth-illustration {
+    background: linear-gradient(155deg, #040a14 0%, #0a1c33 55%, #0d3145 100%);
+}
+
+html.dark-mode .auth-form-card,
+html.dark-mode .otp-card,
+html.dark-mode .skeleton-card,
+html.dark-mode .credential-card {
+    background: var(--ui-surface);
+    border-color: var(--ui-line);
+}
+
+html.dark-mode .credential-card.active {
+    background: var(--ui-surface);
+}
+
+html.dark-mode .stats-card {
+    background: linear-gradient(150deg, #10233d 0%, #123b52 100%);
+}
+
+html.dark-mode .alert-category,
+html.dark-mode .alert-item,
+html.dark-mode .hero-float,
+html.dark-mode .trust-item {
+    background-color: var(--ui-surface-sunken);
+}
+
+html.dark-mode img:not([src$=".svg"]) {
+    /* Les captures et photos restent lisibles sans être agressives. */
+    filter: brightness(.94);
+}
+
+/* Les emails et documents imprimés gardent leur propre feuille. */
+@media print {
+    html.dark-mode body {
+        background: #ffffff;
+        color: #111827;
+    }
+}
+
+/* En mode sombre, la marque s'éclaircit : le texte des boutons pleins doit
+   donc s'inverser pour garder un contraste AA. */
+html.dark-mode .btn-primary,
+html.dark-mode .btn-primary:hover,
+html.dark-mode .btn-primary:focus,
+html.dark-mode .otp-button,
+html.dark-mode .otp-button:hover,
+html.dark-mode .navbar-custom .btn-primary {
+    color: #06101f;
+}
+
+html.dark-mode .btn-primary i,
+html.dark-mode .otp-button i {
+    color: currentColor;
+}

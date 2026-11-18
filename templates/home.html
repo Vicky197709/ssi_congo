@@ -1,119 +1,246 @@
 {% extends 'base.html' %}
 
+{% block title %}SSI Finances — Votre identité numérique, sous votre contrôle{% endblock %}
+
 {% block content %}
-<!-- Offline Indicator -->
 {% include 'components/ssi_offline_indicator.html' %}
 
-<div class="container-fluid dashboard-container">
-    <div class="row">
-        <div class="col-md-12 text-center py-5">
-            <div class="hero-section mb-5">
-                <h1 class="hero-title">SSI Finances - Identité Auto-Souveraine</h1>
-                <p class="hero-subtitle">Contrôlez vos données, sécurisez vos accès, transformez votre avenir financier en RDC</p>
-            </div>
-            
-            <div class="d-flex justify-content-center gap-3 mb-5">
+<div class="landing">
+
+    <!-- ================= HERO ================= -->
+    <section class="hero-panel" aria-labelledby="hero-title">
+        <div class="hero-copy">
+            <p class="hero-badge">
+                <span class="hero-badge-tag">W3C</span>
+                DID Core · Verifiable Credentials · SD-JWT
+            </p>
+
+            <h1 class="hero-title" id="hero-title">
+                Votre identité numérique, <span class="hero-accent">sous votre contrôle</span>.
+            </h1>
+
+            <p class="hero-subtitle">
+                SSI Finances permet aux citoyens de la RDC de créer une identité auto-souveraine,
+                de recevoir des attestations vérifiables et de les présenter — sans jamais céder
+                la propriété de leurs données.
+            </p>
+
+            <div class="hero-actions">
                 <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">
-                    <i class="bi bi-person-plus"></i> Créer un compte
+                    <i class="bi bi-person-plus"></i> Créer mon identité
                 </a>
-                <a href="{% url 'accounts:login' %}" class="btn btn-outline-secondary btn-lg">
+                <a href="{% url 'accounts:login' %}" class="btn btn-secondary btn-lg">
                     <i class="bi bi-box-arrow-in-right"></i> Se connecter
                 </a>
             </div>
-            
-            <div class="row mt-4">
-                <div class="col-md-4 mb-4">
-                    <div class="card h-100 feature-card">
-                        <div class="card-body text-center">
-                            <div class="feature-icon primary">
-                                <i class="bi bi-fingerprint"></i>
-                            </div>
-                            <h5 class="mt-3">Identité Décentralisée</h5>
-                            <p class="text-muted">Contrôlez parfaitement votre identité numérique avec la technologie SSI</p>
+
+            <ul class="hero-assurances">
+                <li><i class="bi bi-check-circle-fill"></i> Clés privées chiffrées AES-256-GCM</li>
+                <li><i class="bi bi-check-circle-fill"></i> Divulgation sélective</li>
+                <li><i class="bi bi-check-circle-fill"></i> Émetteurs vérifiés</li>
+            </ul>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+            <div class="hero-glow"></div>
+
+            <div class="hero-credential">
+                <div class="hero-credential-head">
+                    <div class="hero-credential-issuer">
+                        <div class="hero-credential-logo"><i class="bi bi-bank2"></i></div>
+                        <div>
+                            <strong>Banque partenaire</strong>
+                            <span>Émetteur vérifié</span>
                         </div>
                     </div>
+                    <span class="hero-credential-chip"><i class="bi bi-patch-check-fill"></i> Valide</span>
                 </div>
-                <div class="col-md-4 mb-4">
-                    <div class="card h-100 feature-card">
-                        <div class="card-body text-center">
-                            <div class="feature-icon success">
-                                <i class="bi bi-shield-check"></i>
-                            </div>
-                            <h5 class="mt-3">Sécurité Maximale</h5>
-                            <p class="text-muted">Protection avancée avec OTP, ZKP et chiffrement de bout en bout</p>
-                        </div>
-                    </div>
+
+                <h3 class="hero-credential-title">Attestation de revenus</h3>
+                <p class="hero-credential-sub">Verifiable Credential · SD-JWT</p>
+
+                <div class="hero-credential-row">
+                    <span>Titulaire</span>
+                    <strong>did:ssi:z6Mk…4f2a</strong>
                 </div>
-                <div class="col-md-4 mb-4">
-                    <div class="card h-100 feature-card">
-                        <div class="card-body text-center">
-                            <div class="feature-icon warning">
-                                <i class="bi bi-bank"></i>
-                            </div>
-                            <h5 class="mt-3">Inclusion Financière</h5>
-                            <p class="text-muted">Accédez aux services financiers et micro-crédits facilement</p>
-                        </div>
-                    </div>
+                <div class="hero-credential-row">
+                    <span>Attributs révélés</span>
+                    <strong>2 / 6</strong>
+                </div>
+                <div class="hero-credential-row">
+                    <span>Expiration</span>
+                    <strong>31/12/2027</strong>
                 </div>
             </div>
+
+            <div class="hero-float hero-float--top">
+                <i class="bi bi-shield-lock-fill"></i>
+                <span>
+                    Signature vérifiée
+                    <span class="hero-float-meta">RSA-SHA256 · registre DID</span>
+                </span>
+            </div>
+
+            <div class="hero-float hero-float--bottom">
+                <i class="bi bi-eye-slash-fill"></i>
+                <span>
+                    Données minimales
+                    <span class="hero-float-meta">Vous choisissez chaque attribut</span>
+                </span>
+            </div>
         </div>
-    </div>
+    </section>
+
+    <!-- ================= CONFORMITÉ ================= -->
+    <section class="trust-strip" aria-label="Standards et technologies utilisés">
+        <span class="trust-strip-title">Fondé sur les standards</span>
+        <span class="trust-item"><i class="bi bi-diagram-3"></i> W3C DID Core</span>
+        <span class="trust-item"><i class="bi bi-file-earmark-check"></i> Verifiable Credentials</span>
+        <span class="trust-item"><i class="bi bi-scissors"></i> SD-JWT</span>
+        <span class="trust-item"><i class="bi bi-lock"></i> AES-256-GCM</span>
+        <span class="trust-item"><i class="bi bi-fingerprint"></i> RSA-2048</span>
+    </section>
+
+    <!-- ================= PILIERS ================= -->
+    <section class="landing-section" aria-labelledby="features-title">
+        <div class="section-head">
+            <span class="section-eyebrow">Pourquoi SSI Finances</span>
+            <h2 class="section-title" id="features-title">Une identité qui vous appartient, acceptée partout</h2>
+            <p class="section-subtitle">
+                Un socle technique éprouvé, pensé pour les contraintes réelles du terrain :
+                connexion intermittente, téléphone comme premier terminal, exigences de confiance élevées.
+            </p>
+        </div>
+
+        <div class="feature-grid">
+            <article class="feature-card">
+                <div class="feature-icon primary"><i class="bi bi-fingerprint"></i></div>
+                <h3>Identité auto-souveraine</h3>
+                <p>
+                    Votre DID est généré localement à partir de votre clé publique. Aucun tiers —
+                    pas même l'administration — ne détient vos clés privées.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon success"><i class="bi bi-shield-check"></i></div>
+                <h3>Sécurité de niveau bancaire</h3>
+                <p>
+                    Clés chiffrées AES-256-GCM avec une phrase secrète dédiée, authentification
+                    par code à usage unique et journal d'audit de chaque opération sensible.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon warning"><i class="bi bi-bank"></i></div>
+                <h3>Inclusion financière</h3>
+                <p>
+                    Présentez une preuve de revenus ou une attestation KYC à un prêteur sans
+                    dévoiler votre historique complet : seuls les attributs choisis sont partagés.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon info"><i class="bi bi-wifi-off"></i></div>
+                <h3>Pensé pour le terrain</h3>
+                <p>
+                    Interface légère, indicateur de connexion, QR codes générés côté serveur et
+                    parcours simplifié pour les terminaux d'entrée de gamme.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon primary"><i class="bi bi-people"></i></div>
+                <h3>Confiance entre acteurs</h3>
+                <p>
+                    Les émetteurs et vérificateurs sont validés comme ancres de confiance par
+                    l'administrateur, avec révocation et expiration gérées de bout en bout.
+                </p>
+            </article>
+
+            <article class="feature-card">
+                <div class="feature-icon success"><i class="bi bi-journal-text"></i></div>
+                <h3>Traçabilité complète</h3>
+                <p>
+                    Chaque émission, présentation et vérification est consignée : vous gardez la
+                    vue sur l'usage de vos données, les superviseurs gardent la preuve.
+                </p>
+            </article>
+        </div>
+    </section>
+
+    <!-- ================= PARCOURS ================= -->
+    <section class="landing-section" aria-labelledby="steps-title">
+        <div class="section-head">
+            <span class="section-eyebrow">Le parcours</span>
+            <h2 class="section-title" id="steps-title">Quatre étapes, de l'inscription à la preuve</h2>
+            <p class="section-subtitle">
+                Un parcours lisible pour les titulaires, les émetteurs et les vérificateurs.
+            </p>
+        </div>
+
+        <div class="step-grid">
+            <article class="step-card">
+                <h4>Créer son compte</h4>
+                <p>Inscription avec votre numéro de téléphone et validation par code à usage unique.</p>
+            </article>
+            <article class="step-card">
+                <h4>Générer son DID</h4>
+                <p>Une phrase secrète protège vos clés ; votre identité numérique est créée et chiffrée.</p>
+            </article>
+            <article class="step-card">
+                <h4>Recevoir ses attestations</h4>
+                <p>Un émetteur vérifié vous délivre un credential signé, stocké dans votre portefeuille.</p>
+            </article>
+            <article class="step-card">
+                <h4>Prouver sans tout révéler</h4>
+                <p>Vous choisissez les attributs à partager ; le vérificateur contrôle la signature et la validité.</p>
+            </article>
+        </div>
+    </section>
+
+    <!-- ================= SÉCURITÉ ================= -->
+    <section class="security-panel" aria-labelledby="security-title">
+        <div>
+            <span class="section-eyebrow">Sécurité & confidentialité</span>
+            <h2 id="security-title">La confidentialité n'est pas une option</h2>
+            <p>
+                Le modèle de sécurité repose sur une séparation stricte entre le compte applicatif
+                et l'identité SSI. L'administrateur active les comptes, il n'accède jamais aux clés
+                privées des titulaires.
+            </p>
+            <ul class="security-list">
+                <li><i class="bi bi-check-circle-fill"></i> Phrase secrète du portefeuille jamais stockée en base</li>
+                <li><i class="bi bi-check-circle-fill"></i> Signatures individuelles par attribut (SD-JWT)</li>
+                <li><i class="bi bi-check-circle-fill"></i> Révocation et expiration vérifiées à chaque présentation</li>
+                <li><i class="bi bi-check-circle-fill"></i> Journal d'audit horodaté et consultations historisées</li>
+            </ul>
+        </div>
+
+        <div class="security-code" aria-hidden="true">
+            <div><span class="sk">did</span>          <span class="sv">did:ssi:base58:z6Mk…</span></div>
+            <div><span class="sk">algorithme</span>   <span class="sv">RSA-2048 / SHA-256</span></div>
+            <div><span class="sk">chiffrement</span>  <span class="sv">AES-256-GCM</span></div>
+            <div><span class="sk">divulgation</span>  <span class="sv">SD-JWT sélective</span></div>
+            <div><span class="sk">statut</span>       <span class="sv">actif · non révoqué</span></div>
+        </div>
+    </section>
+
+    <!-- ================= APPEL À L'ACTION ================= -->
+    <section class="cta-band" aria-labelledby="cta-title">
+        <div>
+            <h2 id="cta-title">Prêt à reprendre la main sur votre identité ?</h2>
+            <p>Créez votre portefeuille en quelques minutes. Aucun document à envoyer pour commencer.</p>
+        </div>
+        <div class="cta-band-actions">
+            <a href="{% url 'accounts:register' %}" class="btn btn-primary">
+                <i class="bi bi-person-plus"></i> Créer un compte
+            </a>
+            <a href="{% url 'ssi:about' %}" class="btn btn-secondary">
+                En savoir plus <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </section>
+
 </div>
-
-<style>
-.hero-section {
-    padding: 3rem 0;
-}
-
-.hero-title {
-    font-family: var(--font-headline);
-    font-size: 2.5rem;
-    font-weight: 800;
-    color: var(--color-primary);
-    margin-bottom: 1rem;
-}
-
-.hero-subtitle {
-    font-family: var(--font-body);
-    font-size: 1.25rem;
-    color: var(--color-on-surface-variant);
-    max-width: 700px;
-    margin: 0 auto;
-}
-
-.feature-card {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.feature-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lg);
-}
-
-.feature-icon {
-    width: 64px;
-    height: 64px;
-    border-radius: var(--radius-xl);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 auto;
-    font-size: 2rem;
-}
-
-.feature-icon.primary {
-    background: var(--color-primary-container);
-    color: var(--color-on-primary);
-}
-
-.feature-icon.success {
-    background: var(--success-100);
-    color: var(--success-500);
-}
-
-.feature-icon.warning {
-    background: var(--warning-100);
-    color: var(--warning-500);
-}
-</style>
 {% endblock %}

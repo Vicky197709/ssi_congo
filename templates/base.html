@@ -4,166 +4,176 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SSI Finance Inclusive - RDC</title>
-    
+    <meta name="description" content="SSI Finances — plateforme d'identité numérique souveraine (DID, credentials vérifiables, divulgation sélective) pour l'inclusion financière en République Démocratique du Congo.">
+    <meta name="theme-color" content="#071a33">
+    <title>{% block title %}SSI Finances — Identité numérique souveraine{% endblock %}</title>
+
     <!-- Bootstrap 5 CSS (local) -->
     <link href="{% static 'vendor/bootstrap/css/bootstrap.min.css' %}" rel="stylesheet">
-    
+
     <!-- Bootstrap Icons (local) -->
     <link rel="stylesheet" href="{% static 'vendor/bootstrap-icons/bootstrap-icons.css' %}">
-    
-    <!-- Design System CSS (single stylesheet: custom.css is merged into it) -->
-    <link rel="stylesheet" href="{% static 'css/design-system.css' %}">
-    
-    <!-- Theme CSS -->
-    {% if request.user.is_authenticated %}
-        {% if request.user_theme == 'dark' %}
-            <link rel="stylesheet" href="{% static 'css/dark-theme.css' %}">
-        {% elif request.user_theme == 'auto' %}
-            <link rel="stylesheet" href="{% static 'css/auto-theme.css' %}">
-        {% endif %}
-    {% endif %}
-    
-    <!-- Favicon -->
+
+    <!-- Feuille de style unique + thème -->
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+
+    <!-- Thème appliqué avant le premier rendu (évite le flash clair/sombre) -->
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('darkMode');
+                var dark = saved === 'true' || (saved === null && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (dark) { document.documentElement.classList.add('dark-mode'); }
+            } catch (e) { /* stockage indisponible : thème clair */ }
+        })();
+    </script>
+
     <link rel="icon" type="image/svg+xml" href="{% static 'img/logo.svg' %}">
-    
-    <!-- HTMX (local) -->
+
     <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
-    
+
     {% block extra_css %}{% endblock %}
 </head>
 <body>
-    <!-- Progress Bar for HTMX -->
-    <div id="progress-bar" class="progress-bar-container">
+    <a class="skip-link" href="#main-content">Aller au contenu principal</a>
+
+    <!-- Barre de progression HTMX -->
+    <div id="progress-bar" class="progress-bar-container" aria-hidden="true">
         <div class="progress-bar"></div>
     </div>
+
     <!-- Navigation -->
     <nav class="navbar navbar-expand-lg navbar-dark navbar-custom" role="navigation" aria-label="Navigation principale">
         <div class="ssi-container">
-            <a class="navbar-brand fw-bold d-flex align-items-center" href="{% url 'home' %}" aria-label="SSI Finances - Accueil">
-                <img src="{% static 'img/logo.svg' %}" alt="SSI Finances Logo" width="40" height="40" class="me-2">
+            <a class="navbar-brand" href="{% url 'home' %}" aria-label="SSI Finances — Accueil">
+                <img src="{% static 'img/logo.svg' %}" alt="" width="34" height="34">
                 <span class="brand-text">SSI Finances</span>
             </a>
-            
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Basculer la navigation">
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
+                    aria-controls="navbarNav" aria-expanded="false" aria-label="Ouvrir la navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
-            
+
             <div class="collapse navbar-collapse" id="navbarNav">
                 <ul class="navbar-nav me-auto nav-links" role="menubar">
                     {% if user.is_authenticated %}
                         <li class="nav-item" role="none">
-                            <a class="nav-link" href="{% url 'home' %}" role="menuitem">
+                            <a class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                               href="{% url 'home' %}" role="menuitem">
                                 <i class="bi bi-house"></i> <span>Accueil</span>
                             </a>
                         </li>
-                        
+
                         {% if user.user_type == 'holder' %}
                             <li class="nav-item" role="none">
-                                <a class="nav-link" href="{% url 'ssi:holder_dashboard' %}" role="menuitem">
-                                    <i class="bi bi-wallet2"></i> <span>Wallet</span>
+                                <a class="nav-link {% if request.resolver_match.url_name == 'holder_dashboard' %}active{% endif %}"
+                                   href="{% url 'ssi:holder_dashboard' %}" role="menuitem">
+                                    <i class="bi bi-wallet2"></i> <span>Portefeuille</span>
                                 </a>
                             </li>
                             <li class="nav-item" role="none">
-                                <a class="nav-link" href="{% url 'financial:dashboard' %}" role="menuitem">
-                                    <i class="bi bi-bank"></i> <span>Finance</span>
+                                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' and request.resolver_match.namespace == 'financial' %}active{% endif %}"
+                                   href="{% url 'financial:dashboard' %}" role="menuitem">
+                                    <i class="bi bi-bank"></i> <span>Financement</span>
                                 </a>
                             </li>
                         {% endif %}
-                        
+
                         {% if user.user_type == 'issuer' %}
                             <li class="nav-item" role="none">
-                                <a class="nav-link" href="{% url 'ssi:issuer_dashboard' %}" role="menuitem">
+                                <a class="nav-link {% if request.resolver_match.url_name == 'issuer_dashboard' %}active{% endif %}"
+                                   href="{% url 'ssi:issuer_dashboard' %}" role="menuitem">
                                     <i class="bi bi-file-earmark-check"></i> <span>Émission</span>
                                 </a>
                             </li>
                         {% endif %}
-                        
+
                         {% if user.user_type == 'verifier' %}
                             <li class="nav-item" role="none">
-                                <a class="nav-link" href="{% url 'ssi:verifier_dashboard' %}" role="menuitem">
-                                    <i class="bi bi-shield-check"></i> <span>Vérification</span>
+                                <a class="nav-link {% if request.resolver_match.url_name == 'verifier_dashboard' %}active{% endif %}"
+                                   href="{% url 'ssi:verifier_dashboard' %}" role="menuitem">
+                                    <i class="bi bi-patch-check"></i> <span>Vérification</span>
                                 </a>
                             </li>
                         {% endif %}
-                        
+
                         {% if user.is_superuser or user.user_type == 'admin' %}
                             <li class="nav-item" role="none">
-                                <a class="nav-link" href="{% url 'admin_dashboard:dashboard' %}" role="menuitem">
-                                    <i class="bi bi-gear"></i> <span>Admin</span>
+                                <a class="nav-link {% if request.resolver_match.namespace == 'admin_dashboard' %}active{% endif %}"
+                                   href="{% url 'admin_dashboard:dashboard' %}" role="menuitem">
+                                    <i class="bi bi-sliders"></i> <span>Administration</span>
                                 </a>
                             </li>
                         {% endif %}
                     {% endif %}
                 </ul>
-                
+
                 <ul class="navbar-nav nav-actions" role="menubar">
                     {% if user.is_authenticated %}
-                        <!-- Language Selector -->
-                        <li class="nav-item" role="none">
-                            <div class="nav-language-selector">
-                                <button class="btn btn-outline-light btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                    <i class="bi bi-globe"></i>
-                                    <span class="lang-current">FR</span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-end">
-                                    <li><a class="dropdown-item" href="#" data-lang="fr">Français</a></li>
-                                    <li><a class="dropdown-item" href="#" data-lang="en">English</a></li>
-                                </ul>
-                            </div>
+                        <li class="nav-item d-none d-xl-flex" role="none">
+                            <form class="navbar-search" role="search" action="{% url 'ssi:search' %}" method="get">
+                                <i class="bi bi-search navbar-search-icon" aria-hidden="true"></i>
+                                <input type="search" name="q" class="form-control" placeholder="Rechercher un DID, un credential…"
+                                       aria-label="Rechercher dans le système" autocomplete="off">
+                            </form>
                         </li>
-                        
-                        <!-- Dark Mode Toggle -->
+
                         <li class="nav-item" role="none">
-                            <button class="nav-link btn-dark-mode" type="button" id="darkModeToggle" aria-label="Mode sombre">
+                            <button class="btn-dark-mode" type="button" id="darkModeToggle"
+                                    aria-label="Basculer le thème sombre" title="Thème clair / sombre">
                                 <i class="bi bi-moon"></i>
                             </button>
                         </li>
-                        
-                        <!-- Search Bar -->
+
                         <li class="nav-item" role="none">
-                            <div class="navbar-search">
-                                <div class="input-group">
-                                    <input type="text" class="form-control" placeholder="Rechercher..." aria-label="Rechercher">
-                                    <button class="btn btn-outline-light" type="button">
-                                        <i class="bi bi-search"></i>
-                                    </button>
-                                </div>
-                            </div>
-                        </li>
-                        
-                        <!-- Notifications -->
-                        <li class="nav-item" role="none">
-                            <a class="nav-link position-relative" href="{% url 'ssi:notifications' %}" role="menuitem">
+                            <a class="nav-link nav-icon-link position-relative" href="{% url 'ssi:notifications' %}"
+                               aria-label="Notifications" title="Notifications" role="menuitem">
                                 <i class="bi bi-bell"></i>
                                 {% if unread_notifications_count > 0 %}
-                                <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-                                    {{ unread_notifications_count }}
-                                </span>
+                                <span class="badge rounded-pill bg-danger">{{ unread_notifications_count }}</span>
                                 {% endif %}
                             </a>
                         </li>
-                        
-                        <!-- User Dropdown -->
+
                         <li class="nav-item dropdown" role="none">
-                            <a class="nav-link dropdown-toggle user-dropdown" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <div class="user-avatar">
+                            <a class="nav-link user-dropdown dropdown-toggle" href="#" id="userDropdown"
+                               role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <span class="user-avatar">
                                     {% if user.profile.avatar %}
-                                        <img src="{{ user.profile.avatar.url }}" alt="Avatar">
+                                        <img src="{{ user.profile.avatar.url }}" alt="">
                                     {% else %}
-                                        <i class="bi bi-person-circle"></i>
+                                        <i class="bi bi-person"></i>
                                     {% endif %}
-                                </div>
-                                <div class="user-info">
+                                </span>
+                                <span class="user-info d-none d-lg-flex">
                                     <span class="user-name">{{ user.get_full_name|default:user.username }}</span>
                                     <span class="user-role">{{ user.get_user_type_display }}</span>
-                                </div>
+                                </span>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown" role="menu">
-                                <li><a class="dropdown-item" href="{% url 'accounts:profile' %}" role="menuitem"><i class="bi bi-person"></i> Profil</a></li>
-                                <li><a class="dropdown-item" href="{% url 'accounts:settings' %}" role="menuitem"><i class="bi bi-gear"></i> Paramètres</a></li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'accounts:profile' %}" role="menuitem">
+                                        <i class="bi bi-person"></i> Mon profil
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'accounts:settings' %}" role="menuitem">
+                                        <i class="bi bi-gear"></i> Paramètres
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'ssi:my_did' %}" role="menuitem">
+                                        <i class="bi bi-fingerprint"></i> Mon identité (DID)
+                                    </a>
+                                </li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}" role="menuitem"><i class="bi bi-box-arrow-right"></i> Déconnexion</a></li>
+                                <li>
+                                    <a class="dropdown-item text-danger" href="{% url 'accounts:logout' %}" role="menuitem">
+                                        <i class="bi bi-box-arrow-right"></i> Se déconnecter
+                                    </a>
+                                </li>
                             </ul>
                         </li>
                     {% else %}
@@ -173,8 +183,8 @@
                             </a>
                         </li>
                         <li class="nav-item" role="none">
-                            <a class="btn btn-primary btn-sm ms-2" href="{% url 'accounts:register' %}" role="menuitem">
-                                <i class="bi bi-person-plus"></i> Inscription
+                            <a class="btn btn-primary ms-lg-2" href="{% url 'accounts:register' %}" role="menuitem">
+                                <i class="bi bi-person-plus"></i> Créer un compte
                             </a>
                         </li>
                     {% endif %}
@@ -183,35 +193,34 @@
         </div>
     </nav>
 
-    <!-- Toast Container -->
-    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1100;">
+    <!-- Notifications éphémères -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
         <div id="toast-success" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
             <div class="d-flex">
                 <div class="toast-body" id="toast-success-message"></div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fermer"></button>
             </div>
         </div>
         <div id="toast-error" class="toast align-items-center text-white bg-danger border-0" role="alert" aria-live="assertive" aria-atomic="true">
             <div class="d-flex">
                 <div class="toast-body" id="toast-error-message"></div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fermer"></button>
             </div>
         </div>
         <div id="toast-info" class="toast align-items-center text-white bg-info border-0" role="alert" aria-live="assertive" aria-atomic="true">
             <div class="d-flex">
                 <div class="toast-body" id="toast-info-message"></div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fermer"></button>
             </div>
         </div>
         <div id="toast-warning" class="toast align-items-center text-white bg-warning border-0" role="alert" aria-live="assertive" aria-atomic="true">
             <div class="d-flex">
                 <div class="toast-body" id="toast-warning-message"></div>
-                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Fermer"></button>
             </div>
         </div>
     </div>
 
-    <!-- Django messages (alimentent les toasts) -->
     {% if messages %}
     <script>
     {% for message in messages %}
@@ -227,168 +236,114 @@
     </script>
     {% endif %}
 
-    <!-- Main Content -->
-    <main class="ssi-container mt-4 mb-3">
-        {% block breadcrumb %}
-        {% endblock %}
+    <!-- Contenu principal -->
+    <main id="main-content" class="ssi-container app-main">
+        {% block breadcrumb %}{% endblock %}
         {% block content %}{% endblock %}
     </main>
 
-    <!-- Footer -->
+    <!-- Pied de page -->
     <footer class="site-footer mt-auto">
         <div class="ssi-container">
             <div class="footer-content">
                 <div class="footer-section">
                     <h5 class="footer-title">SSI Finances</h5>
-                    <p class="footer-text">Plateforme d'identité numérique souveraine pour l'inclusion financière en République Démocratique du Congo.</p>
+                    <p class="footer-text">Identité numérique souveraine et vérifiable pour l'inclusion financière en République Démocratique du Congo.</p>
                     <div class="footer-social">
-                        <a href="#" class="footer-social-link" aria-label="LinkedIn">
-                            <i class="bi bi-linkedin"></i>
-                        </a>
-                        <a href="#" class="footer-social-link" aria-label="Twitter">
-                            <i class="bi bi-twitter-x"></i>
-                        </a>
-                        <a href="#" class="footer-social-link" aria-label="GitHub">
-                            <i class="bi bi-github"></i>
-                        </a>
+                        <a href="#" class="footer-social-link" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+                        <a href="#" class="footer-social-link" aria-label="X (Twitter)"><i class="bi bi-twitter-x"></i></a>
+                        <a href="#" class="footer-social-link" aria-label="GitHub"><i class="bi bi-github"></i></a>
                     </div>
                 </div>
-                
+
                 <div class="footer-section">
-                    <h5 class="footer-title">Liens Rapides</h5>
+                    <h5 class="footer-title">Plateforme</h5>
                     <ul class="footer-links">
                         <li><a href="{% url 'ssi:about' %}">À propos</a></li>
-                        <li><a href="{% url 'ssi:help' %}">Aide & FAQ</a></li>
-                        <li><a href="{% url 'ssi:contact' %}">Contact</a></li>
+                        <li><a href="{% url 'ssi:help' %}">Centre d'aide</a></li>
                         <li><a href="{% url 'ssi:search' %}">Recherche</a></li>
+                        <li><a href="{% url 'ssi:contact' %}">Contact</a></li>
                     </ul>
                 </div>
-                
+
                 <div class="footer-section">
                     <h5 class="footer-title">Légal</h5>
                     <ul class="footer-links">
-                        <li><a href="{% url 'ssi:privacy' %}">Politique de confidentialité</a></li>
+                        <li><a href="{% url 'ssi:privacy' %}">Confidentialité</a></li>
                         <li><a href="{% url 'ssi:terms' %}">Conditions d'utilisation</a></li>
-                        <li><a href="{% url 'ssi:faq' %}">Mentions légales</a></li>
-                        <li><a href="{% url 'ssi:about' %}">RGPD</a></li>
+                        <li><a href="{% url 'ssi:faq' %}">FAQ & mentions légales</a></li>
+                        <li><a href="{% url 'ssi:about' %}">Protection des données</a></li>
                     </ul>
                 </div>
-                
+
                 <div class="footer-section">
                     <h5 class="footer-title">Contact</h5>
                     <ul class="footer-contact">
-                        <li>
-                            <i class="bi bi-geo-alt"></i>
-                            <span>Kinshasa, République Démocratique du Congo</span>
-                        </li>
-                        <li>
-                            <i class="bi bi-envelope"></i>
-                            <a href="mailto:contact@ssi-finances.cd">contact@ssi-finances.cd</a>
-                        </li>
-                        <li>
-                            <i class="bi bi-telephone"></i>
-                            <span>+243 XXX XXX XXX</span>
-                        </li>
+                        <li><i class="bi bi-geo-alt"></i><span>Kinshasa, République Démocratique du Congo</span></li>
+                        <li><i class="bi bi-envelope"></i><a href="mailto:contact@ssi-finances.cd">contact@ssi-finances.cd</a></li>
+                        <li><i class="bi bi-shield-lock"></i><span>Assistance du lundi au vendredi, 8h–17h</span></li>
                     </ul>
                 </div>
             </div>
-            
+
             <div class="footer-bottom">
-                <div class="footer-copyright">
-                    <p class="mb-0">© 2024 SSI Finance Inclusive - Mémoire de Licence RDC. Tous droits réservés.</p>
-                </div>
+                <p class="mb-0">© {% now "Y" %} SSI Finance Inclusive — République Démocratique du Congo.</p>
                 <div class="footer-legal">
                     <a href="{% url 'ssi:privacy' %}">Confidentialité</a>
-                    <span class="footer-separator">|</span>
+                    <span class="footer-separator">·</span>
                     <a href="{% url 'ssi:terms' %}">Conditions</a>
-                    <span class="footer-separator">|</span>
-                    <a href="{% url 'ssi:about' %}">RGPD</a>
+                    <span class="footer-separator">·</span>
+                    <a href="{% url 'ssi:help' %}">Aide</a>
                 </div>
             </div>
         </div>
     </footer>
 
-    <!-- Bootstrap JS (local) -->
     <script src="{% static 'vendor/bootstrap/js/bootstrap.bundle.min.js' %}"></script>
-    
-    <!-- Custom JS -->
     <script src="{% static 'js/htmx-extensions.js' %}"></script>
-    
-    <!-- Dark Mode and Language Toggle Script -->
+
     <script>
-        // Dark Mode Toggle
+        // Thème : la classe vit sur <html> pour être posée avant le premier rendu.
+        const root = document.documentElement;
         const darkModeToggle = document.getElementById('darkModeToggle');
-        const body = document.body;
-        
-        // Check for saved preference or system preference
-        const savedDarkMode = localStorage.getItem('darkMode');
-        const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        
-        if (savedDarkMode === 'true' || (savedDarkMode === null && systemPrefersDark)) {
-            body.classList.add('dark-mode');
-            if (darkModeToggle) {
-                darkModeToggle.innerHTML = '<i class="bi bi-sun"></i>';
-            }
+
+        function syncThemeToggle() {
+            if (!darkModeToggle) { return; }
+            const isDark = root.classList.contains('dark-mode');
+            darkModeToggle.innerHTML = isDark ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon"></i>';
+            darkModeToggle.setAttribute('aria-pressed', isDark ? 'true' : 'false');
         }
-        
+        syncThemeToggle();
+
         if (darkModeToggle) {
-            darkModeToggle.addEventListener('click', function() {
-                body.classList.toggle('dark-mode');
-                const isDarkMode = body.classList.contains('dark-mode');
-                localStorage.setItem('darkMode', isDarkMode);
-                this.innerHTML = isDarkMode ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon"></i>';
+            darkModeToggle.addEventListener('click', function () {
+                const isDark = root.classList.toggle('dark-mode');
+                try { localStorage.setItem('darkMode', String(isDark)); } catch (e) { /* ignore */ }
+                syncThemeToggle();
             });
         }
-        
-        // Language Selector
-        const langItems = document.querySelectorAll('[data-lang]');
-        const langCurrent = document.querySelector('.lang-current');
-        
-        langItems.forEach(item => {
-            item.addEventListener('click', function(e) {
-                e.preventDefault();
-                const lang = this.getAttribute('data-lang');
-                localStorage.setItem('preferredLanguage', lang);
-                if (langCurrent) {
-                    langCurrent.textContent = lang.toUpperCase();
-                }
-                // Here you would typically trigger a language change
-                // For now, just update the UI
-                langItems.forEach(i => i.classList.remove('active'));
-                this.classList.add('active');
-            });
-        });
-        
-        // Set initial language from saved preference
-        const savedLang = localStorage.getItem('preferredLanguage');
-        if (savedLang && langCurrent) {
-            langCurrent.textContent = savedLang.toUpperCase();
-        }
-    </script>
-    
-    <!-- Progress Bar Script for HTMX -->
-    <script>
-        // Progress bar pour HTMX
+
+        // Barre de progression HTMX
         document.addEventListener('htmx:beforeRequest', function() {
-            document.getElementById('progress-bar').classList.add('loading');
+            const bar = document.getElementById('progress-bar');
+            if (bar) { bar.classList.add('loading'); }
         });
 
         document.addEventListener('htmx:afterRequest', function() {
             const bar = document.getElementById('progress-bar');
-            bar.classList.remove('loading');
-            setTimeout(() => { bar.style.width = '0%'; }, 300);
+            if (bar) { bar.classList.remove('loading'); }
         });
 
-        // Toast notification functions
+        // Toasts
         function showToast(type, message) {
             const toastElement = document.getElementById('toast-' + type);
             const messageElement = document.getElementById('toast-' + type + '-message');
+            if (!toastElement || !messageElement) { return; }
             messageElement.textContent = message;
-            const toast = new bootstrap.Toast(toastElement);
-            toast.show();
+            new bootstrap.Toast(toastElement).show();
         }
     </script>
-    
+
     {% block extra_js %}{% endblock %}
 </body>
 </html>
