@@ -85,7 +85,7 @@ def holder_dashboard(request):
             })
     
     # Activité récente du holder
-    recent_activities = AuditLog.objects.filter(user=request.user).order_by('-timestamp')[:10]
+    recent_activities = AuditLog.objects.filter(user=request.user).order_by('-timestamp')[:6]
     
     return render(request, 'ssi/holder_dashboard.html', {
         'did': did,

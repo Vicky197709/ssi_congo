@@ -7461,3 +7461,238 @@ html.dark-mode .hero-accent {
 .auth-container .auth-form-subtitle {
     text-align: center;
 }
+
+/* ==========================================================================
+   16. Dashboard holder : cartes de credential, champ DID, fil d'activité
+   --------------------------------------------------------------------------
+   Les DID et les identifiants sont des chaînes longues et sans espace : sans
+   min-width: 0 ni troncature, elles élargissaient la carte au-delà de sa
+   colonne et débordaient de la grille. Chaque valeur vit désormais dans sa
+   zone, avec une ellipse et le texte complet en infobulle.
+   ========================================================================== */
+
+/* --- Carte de credential ------------------------------------------------- */
+
+.card-credential {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+}
+
+.credential-header {
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+
+.credential-heading {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.credential-heading-text {
+    min-width: 0;
+}
+
+.credential-issuer,
+.credential-type {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.credential-status {
+    flex: 0 0 auto;
+}
+
+.credential-field {
+    min-width: 0;
+}
+
+.field-value {
+    min-width: 0;
+    max-width: 60%;
+    overflow: hidden;
+    text-align: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.credential-footer {
+    flex-wrap: nowrap;
+    min-width: 0;
+}
+
+.credential-did {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    max-width: 100%;
+    padding: 3px 10px;
+    border: 1px solid var(--ui-line);
+    border-radius: 999px;
+    background: var(--ui-surface-sunken);
+    color: var(--ui-muted);
+    font-size: .6875rem;
+    line-height: 1.5;
+}
+
+.credential-did > i {
+    flex: 0 0 auto;
+    font-size: .75rem;
+}
+
+.credential-did-value {
+    min-width: 0;
+    overflow: hidden;
+    font-family: var(--ui-font-code);
+    letter-spacing: -.01em;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.credential-action {
+    flex: 0 0 auto;
+}
+
+/* --- Champ DID (carte « Mon Identité Numérique ») ------------------------ */
+
+.did-field {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding: 6px 6px 6px 12px;
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius-sm);
+    background: var(--ui-surface-sunken);
+}
+
+.did-value {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--ui-text);
+    font-family: var(--ui-font-code);
+    font-size: .8125rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.did-field .btn {
+    flex: 0 0 auto;
+}
+
+/* --- Fil d'activité ------------------------------------------------------ */
+
+.activity-feed {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.activity-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    min-width: 0;
+    padding: 10px 12px;
+    border-radius: var(--ui-radius-md);
+    transition: background-color .15s ease;
+}
+
+.activity-item + .activity-item {
+    margin-top: 2px;
+}
+
+.activity-item:hover {
+    background: var(--ui-surface-sunken);
+}
+
+.activity-icon {
+    display: grid;
+    flex: 0 0 32px;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--ui-brand-soft);
+    color: var(--ui-brand);
+    font-size: .9375rem;
+}
+
+.activity-icon.success { background: var(--ui-emerald-soft); color: var(--ui-emerald); }
+.activity-icon.danger { background: var(--ui-red-soft); color: var(--ui-red); }
+.activity-icon.warning { background: var(--ui-amber-soft); color: var(--ui-amber); }
+.activity-icon.info { background: var(--ui-blue-soft); color: var(--ui-blue); }
+.activity-icon.brand { background: var(--ui-brand-soft); color: var(--ui-brand); }
+.activity-icon.neutral { background: var(--ui-surface-sunken); color: var(--ui-muted); }
+
+.activity-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.activity-title {
+    color: var(--ui-text);
+    font-size: .8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.activity-detail {
+    margin-top: 1px;
+    overflow: hidden;
+    color: var(--ui-muted);
+    font-size: .75rem;
+    line-height: 1.45;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.activity-time {
+    flex: 0 0 auto;
+    padding-top: 2px;
+    color: var(--ui-faint);
+    font-family: var(--ui-font-code);
+    font-size: .6875rem;
+    white-space: nowrap;
+}
+
+.activity-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 26px 16px;
+    text-align: center;
+}
+
+.activity-empty i {
+    color: var(--ui-faint);
+    font-size: 1.5rem;
+}
+
+.activity-empty p {
+    margin: 0;
+    color: var(--ui-muted);
+    font-size: .8125rem;
+}
+
+@media (max-width: 575.98px) {
+    .activity-detail {
+        white-space: normal;
+    }
+
+    .field-value {
+        max-width: 55%;
+    }
+}

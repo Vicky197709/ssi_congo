@@ -82,6 +82,14 @@ class DID(models.Model):
         """Retourne le DID Document (conforme W3C)"""
         return self.did_document
     
+    @property
+    def short(self) -> str:
+        """DID abrégé, pour les emplacements étroits (cartes, badges)."""
+        value = self.did or ''
+        if len(value) <= 34:
+            return value
+        return f"{value[:20]}…{value[-8:]}"
+
     def __str__(self):
         return self.did
 
@@ -454,6 +462,55 @@ class AuditLog(models.Model):
     
     timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
     
+    ACTION_ICONS = {
+        'LOGIN_APPLICATIVE': 'box-arrow-in-right',
+        'LOGIN_SSI': 'unlock',
+        'LOGOUT': 'box-arrow-right',
+        'FAILED_OTP': 'exclamation-triangle',
+        'FAILED_PASSPHRASE': 'exclamation-triangle',
+        'WALLET_UNLOCK': 'unlock',
+        'WALLET_UNLOCK_FAILED': 'exclamation-triangle',
+        'USER_REGISTRATION': 'person-plus',
+        'CREATE_DID': 'fingerprint',
+        'UPDATE_DID': 'pencil-square',
+        'CREATE_SCHEMA': 'diagram-3',
+        'ISSUE_VC': 'file-earmark-check',
+        'REVOKE_VC': 'slash-circle',
+        'DELETE_CREDENTIAL': 'trash',
+        'VERIFY_CREDENTIAL': 'patch-check',
+        'CREDENTIAL_REQUEST': 'envelope-paper',
+        'CREATE_PRESENTATION': 'send',
+        'VERIFY_PRESENTATION': 'patch-check',
+        'REQUEST_PRESENTATION': 'inbox',
+        'FAILED_VERIFICATION': 'shield-x',
+    }
+
+    @property
+    def action_icon(self) -> str:
+        """Icône Bootstrap de l'action, pour les fils d'activité."""
+        if self.action in self.ACTION_ICONS:
+            return self.ACTION_ICONS[self.action]
+        if self.action.startswith('ADMIN_'):
+            return 'shield-lock'
+        return 'activity'
+
+    @property
+    def action_tone(self) -> str:
+        """Teinte de l'icône : danger, warning, success, info, brand, neutral."""
+        if self.action.startswith('FAILED') or self.action in ('REVOKE_VC', 'DELETE_CREDENTIAL'):
+            return 'danger'
+        if self.action.startswith('ADMIN_'):
+            return 'warning'
+        if self.action.startswith(('LOGIN', 'WALLET_UNLOCK')) or self.action in (
+            'VERIFY_CREDENTIAL', 'VERIFY_PRESENTATION', 'USER_REGISTRATION',
+        ):
+            return 'success'
+        if self.action in ('CREDENTIAL_REQUEST', 'REQUEST_PRESENTATION', 'CREATE_PRESENTATION'):
+            return 'info'
+        if self.action in ('CREATE_DID', 'UPDATE_DID', 'ISSUE_VC', 'CREATE_SCHEMA'):
+            return 'brand'
+        return 'neutral'
+
     @classmethod
     def log(cls, user, action, details, request=None):
         return cls.objects.create(

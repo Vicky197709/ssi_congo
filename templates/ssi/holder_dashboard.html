@@ -43,10 +43,11 @@
                     <div class="row">
                         <div class="col-md-8">
                             <label class="form-label">DID</label>
-                            <div class="input-group">
-                                <input type="text" class="form-control" value="{{ did.did|truncatechars:40 }}" readonly>
-                                <button class="btn btn-outline-secondary" onclick="navigator.clipboard.writeText('{{ did.did }}')">
-                                    <i class="bi bi-clipboard"></i>
+                            <div class="did-field">
+                                <code class="did-value" title="{{ did.did }}">{{ did.short }}</code>
+                                <button type="button" class="btn btn-sm btn-outline-secondary"
+                                        data-copy="{{ did.did }}" title="Copier le DID" aria-label="Copier le DID">
+                                    <i class="bi bi-clipboard" aria-hidden="true"></i>
                                 </button>
                             </div>
                         </div>
@@ -201,27 +202,37 @@
 
         <!-- Activité Récente -->
         <div class="card mb-4">
-            <div class="card-header">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <h3 class="card-title">
                     <i class="bi bi-clock-history me-2"></i>
                     Activité Récente
                 </h3>
+                <a href="{% url 'accounts:activity_history' %}" class="btn btn-sm btn-outline-primary">
+                    <i class="bi bi-list-ul"></i> Tout voir
+                </a>
             </div>
             <div class="card-body">
-                <div class="timeline">
+                {% if recent_activities %}
+                <ul class="activity-feed">
                     {% for activity in recent_activities %}
-                    <div class="timeline-item">
-                        <div class="timeline-marker"></div>
-                        <div class="timeline-content">
-                            <div class="timeline-date">{{ activity.created_at|date:"d/m/Y H:i" }}</div>
-                            <div class="timeline-action">{{ activity.action }}</div>
-                            <div class="timeline-details">{{ activity.details }}</div>
+                    <li class="activity-item">
+                        <span class="activity-icon {{ activity.action_tone }}">
+                            <i class="bi bi-{{ activity.action_icon }}" aria-hidden="true"></i>
+                        </span>
+                        <div class="activity-body">
+                            <div class="activity-title">{{ activity.get_action_display }}</div>
+                            <div class="activity-detail" title="{{ activity.details }}">{{ activity.details|default:"Action effectuée" }}</div>
                         </div>
-                    </div>
-                    {% empty %}
-                    <p class="text-muted">Aucune activité récente</p>
+                        <time class="activity-time" datetime="{{ activity.timestamp|date:'c' }}">{{ activity.timestamp|date:"d/m H:i" }}</time>
+                    </li>
                     {% endfor %}
+                </ul>
+                {% else %}
+                <div class="activity-empty">
+                    <i class="bi bi-hourglass" aria-hidden="true"></i>
+                    <p>Aucune activité pour le moment. Vos actions apparaîtront ici.</p>
                 </div>
+                {% endif %}
             </div>
         </div>
     {% else %}
@@ -244,23 +255,30 @@
 
 <script>
 // Initialize tooltips
-var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
 var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
-  return new bootstrap.Tooltip(tooltipTriggerEl)
+    return new bootstrap.Tooltip(tooltipTriggerEl);
 });
 
-// Update progress bars based on credential counts
-document.addEventListener('DOMContentLoaded', function() {
-    const totalCredentials = parseInt('{{ credentials.count }}') || 0;
-    const activeCount = parseInt('{{ active_count }}') || 0;
-    const expiredCount = parseInt('{{ expired_count|default:0 }}') || 0;
-    const revokedCount = parseInt('{{ revoked_count|default:0 }}') || 0;
-    
-    if (totalCredentials > 0) {
-        document.getElementById('active-progress').style.width = (activeCount / totalCredentials * 100) + '%';
-        document.getElementById('expired-progress').style.width = (expiredCount / totalCredentials * 100) + '%';
-        document.getElementById('revoked-progress').style.width = (revokedCount / totalCredentials * 100) + '%';
-    }
+// Copie du DID (ou de toute valeur portée par data-copy)
+document.querySelectorAll('[data-copy]').forEach(function (button) {
+    button.addEventListener('click', function () {
+        var value = button.getAttribute('data-copy');
+        var icon = button.querySelector('i');
+        if (!value || !navigator.clipboard) {
+            return;
+        }
+        navigator.clipboard.writeText(value).then(function () {
+            if (!icon) {
+                return;
+            }
+            var previous = icon.className;
+            icon.className = 'bi bi-check2';
+            window.setTimeout(function () {
+                icon.className = previous;
+            }, 1600);
+        });
+    });
 });
 </script>
 {% endblock %}
