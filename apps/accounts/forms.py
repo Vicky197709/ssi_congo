@@ -41,6 +41,9 @@ class RegistrationForm(UserCreationForm):
         super().__init__(*args, **kwargs)
         for field in self.fields.values():
             field.widget.attrs.update({'class': 'form-control'})
+        # Laisse la place au bouton afficher/masquer placé dans le champ
+        for name in ('password1', 'password2'):
+            self.fields[name].widget.attrs.update({'class': 'form-control pe-5'})
     
     def clean_username(self):
         username = self.cleaned_data.get('username')

@@ -55,6 +55,11 @@
                 <label for="{{ form.password1.id_for_label }}">
                     <i class="bi bi-key"></i> Mot de passe
                 </label>
+                <button type="button" class="btn btn-link position-absolute top-50 end-0 translate-middle-y me-2 p-1" style="color: var(--ui-muted);"
+                        data-password-toggle data-password-target="{{ form.password1.id_for_label }}"
+                        aria-label="Afficher la saisie" title="Afficher la saisie" aria-pressed="false">
+                    <i class="bi bi-eye"></i>
+                </button>
             </div>
             
             <div class="form-floating mb-3">
@@ -62,6 +67,11 @@
                 <label for="{{ form.password2.id_for_label }}">
                     <i class="bi bi-key"></i> Confirmer le mot de passe
                 </label>
+                <button type="button" class="btn btn-link position-absolute top-50 end-0 translate-middle-y me-2 p-1" style="color: var(--ui-muted);"
+                        data-password-toggle data-password-target="{{ form.password2.id_for_label }}"
+                        aria-label="Afficher la saisie" title="Afficher la saisie" aria-pressed="false">
+                    <i class="bi bi-eye"></i>
+                </button>
             </div>
             
             <button type="submit" class="auth-submit-btn">

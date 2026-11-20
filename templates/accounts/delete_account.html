@@ -42,7 +42,13 @@
                             <label class="form-label fw-bold">
                                 <i class="bi bi-key"></i> Confirmez votre mot de passe
                             </label>
-                            <input type="password" name="password" class="form-control" required placeholder="Entrez votre mot de passe actuel">
+                            <div class="input-group">
+                                <input type="password" name="password" id="password" class="form-control" required placeholder="Entrez votre mot de passe actuel">
+                                <button type="button" class="btn btn-outline-secondary" data-password-toggle
+                                        aria-label="Afficher la saisie" title="Afficher la saisie" aria-pressed="false">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                            </div>
                             <small class="form-text text-muted">Cette action nécessite votre mot de passe pour confirmer votre identité</small>
                         </div>
 
