@@ -44,9 +44,15 @@
                             <label for="passphrase" class="form-label">
                                 <i class="bi bi-key"></i> Passphrase (min. 12 caractères)
                             </label>
-                            <input type="password" name="passphrase" class="form-control" id="passphrase" required minlength="12" placeholder="••••••••••••">
-                            <div class="invalid-feedback">
-                                La passphrase doit faire au moins 12 caractères
+                            <div class="input-group has-validation">
+                                <input type="password" name="passphrase" class="form-control" id="passphrase" required minlength="12" placeholder="••••••••••••">
+                                <button type="button" class="btn btn-outline-secondary" data-password-toggle
+                                        aria-label="Afficher la passphrase" title="Afficher la passphrase" aria-pressed="false">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <div class="invalid-feedback">
+                                    La passphrase doit faire au moins 12 caractères
+                                </div>
                             </div>
                             <div class="form-text" id="passphrase-strength"></div>
                         </div>
@@ -54,9 +60,15 @@
                             <label for="passphrase_confirm" class="form-label">
                                 <i class="bi bi-key"></i> Confirmer la passphrase
                             </label>
-                            <input type="password" name="passphrase_confirm" class="form-control" id="passphrase_confirm" required minlength="12" placeholder="••••••••••••">
-                            <div class="invalid-feedback">
-                                Les passphrases ne correspondent pas
+                            <div class="input-group has-validation">
+                                <input type="password" name="passphrase_confirm" class="form-control" id="passphrase_confirm" required minlength="12" placeholder="••••••••••••">
+                                <button type="button" class="btn btn-outline-secondary" data-password-toggle
+                                        aria-label="Afficher la passphrase" title="Afficher la passphrase" aria-pressed="false">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <div class="invalid-feedback">
+                                    Les passphrases ne correspondent pas
+                                </div>
                             </div>
                         </div>
                         <div class="form-group mb-3">

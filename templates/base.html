@@ -334,6 +334,28 @@
             if (bar) { bar.classList.remove('loading'); }
         });
 
+        // Afficher / masquer un champ protégé (passphrase, mot de passe…) via le bouton œil
+        document.addEventListener('click', function (event) {
+            const toggle = event.target.closest('[data-password-toggle]');
+            if (!toggle) { return; }
+            const group = toggle.closest('.input-group');
+            const input = group ? group.querySelector('input') : null;
+            if (!input) { return; }
+
+            const reveal = input.type === 'password';
+            input.type = reveal ? 'text' : 'password';
+
+            const icon = toggle.querySelector('i');
+            if (icon) { icon.className = reveal ? 'bi bi-eye-slash' : 'bi bi-eye'; }
+
+            const label = reveal ? 'Masquer la passphrase' : 'Afficher la passphrase';
+            toggle.setAttribute('aria-label', label);
+            toggle.setAttribute('title', label);
+            toggle.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+            toggle.classList.toggle('active', reveal);
+            input.focus();
+        });
+
         // Toasts
         function showToast(type, message) {
             const toastElement = document.getElementById('toast-' + type);
