@@ -226,8 +226,19 @@ class CryptoTests(TestCase):
     
     def test_jwt_signing_verification(self):
         """Test JWT signing and verification"""
-        # Skip this test as JWT methods may not be implemented
-        self.skipTest('Skipping JWT test - methods not implemented')
+        private_key, public_key = SSICrypto.generate_key_pair()
+        payload = {'sub': 'test', 'name': 'John Doe'}
+
+        token = SSICrypto.sign_jwt(private_key, payload)
+        self.assertIsNotNone(token)
+
+        decoded = SSICrypto.verify_jwt(public_key, token)
+        self.assertEqual(decoded['sub'], 'test')
+        self.assertEqual(decoded['name'], 'John Doe')
+
+        # Une autre clé publique ne doit pas valider la signature
+        _other_private, other_public = SSICrypto.generate_key_pair()
+        self.assertIsNone(SSICrypto.verify_jwt(other_public, token))
 
 
 class PresentationRequestResponseTests(TestCase):

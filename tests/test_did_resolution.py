@@ -65,7 +65,7 @@ class DIDResolutionTestCase(TestCase):
         
         # Vérifier que la clé publique est présente
         self.assertEqual(len(did_document['verificationMethod']), 1)
-        self.assertIn('publicKeyMultibase', did_document['verificationMethod'][0])
+        self.assertIn('publicKeyPem', did_document['verificationMethod'][0])
     
     def test_3_resolve_existing_did(self):
         """Test 3: Résolution d'un DID existant"""
@@ -180,14 +180,14 @@ class DIDResolutionTestCase(TestCase):
         
         # Vérifier les contextes
         self.assertIn('https://www.w3.org/ns/did/v1', did_document['@context'])
-        self.assertIn('https://w3id.org/security/suites/ed25519-2020/v1', did_document['@context'])
+        self.assertIn('https://w3id.org/security/v2', did_document['@context'])
         
         # Vérifier la méthode de vérification
         vm = did_document['verificationMethod'][0]
         self.assertIn('id', vm)
         self.assertIn('type', vm)
         self.assertIn('controller', vm)
-        self.assertIn('publicKeyMultibase', vm)
+        self.assertIn('publicKeyPem', vm)
         
         # Vérifier que les références pointent vers le DID
         self.assertEqual(vm['id'], f"{did}#key-1")

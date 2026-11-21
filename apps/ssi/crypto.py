@@ -250,26 +250,20 @@ class SSICrypto:
         Crée un DID Document complet conforme W3C DID Core
         """
         # Extraire la clé publique en Multibase
-        public_key = serialization.load_pem_public_key(
-            public_key_pem.encode('utf-8')
-        )
-        public_bytes = public_key.public_bytes(
-            encoding=serialization.Encoding.DER,
-            format=serialization.PublicFormat.SubjectPublicKeyInfo
-        )
-        public_key_multibase = base58.b58encode(public_bytes).decode('utf-8')
-        
+        # Vérifie que la clé fournie est bien une clé publique PEM exploitable
+        serialization.load_pem_public_key(public_key_pem.encode('utf-8'))
+
         doc = {
             "@context": [
                 "https://www.w3.org/ns/did/v1",
-                "https://w3id.org/security/suites/ed25519-2020/v1"
+                "https://w3id.org/security/v2"
             ],
             "id": did,
             "verificationMethod": [{
                 "id": f"{did}#key-1",
-                "type": "Ed25519VerificationKey2020",
+                "type": "RsaVerificationKey2018",
                 "controller": did,
-                "publicKeyMultibase": public_key_multibase
+                "publicKeyPem": public_key_pem
             }],
             "authentication": [f"{did}#key-1"],
             "assertionMethod": [f"{did}#key-1"],
@@ -405,7 +399,7 @@ class SSICrypto:
         presentation = {
             "@context": [
                 "https://www.w3.org/2018/credentials/v1",
-                "https://w3id.org/security/suites/ed25519-2020/v1"
+                "https://w3id.org/security/v2"
             ],
             "type": ["VerifiablePresentation", "SelectiveDisclosurePresentation"],
             "holder": holder_did,
@@ -418,7 +412,7 @@ class SSICrypto:
         # Signer la présentation
         signature = SSICrypto.sign_data(holder_private_key, presentation)
         presentation["proof"] = {
-            "type": "Ed25519Signature2020",
+            "type": "RsaSignature2018",
             "created": datetime.now().isoformat(),
             "proofPurpose": "authentication",
             "verificationMethod": f"{holder_did}#key-1",

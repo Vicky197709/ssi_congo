@@ -263,7 +263,7 @@ class CredentialManager:
         
         # Signer l'ensemble du credential
         vc_json["proof"] = {
-            "type": "Ed25519Signature2020",
+            "type": "RsaSignature2018",
             "created": datetime.now().isoformat(),
             "proofPurpose": "assertionMethod",
             "verificationMethod": f"{issuer_did.did}#key-1",
@@ -361,7 +361,7 @@ class CredentialManager:
         
         # Signer l'ensemble du credential
         vc_json["proof"] = {
-            "type": "Ed25519Signature2020",
+            "type": "RsaSignature2018",
             "created": datetime.now().isoformat(),
             "proofPurpose": "assertionMethod",
             "verificationMethod": f"{issuer_did.did}#key-1",
@@ -639,7 +639,7 @@ class PresentationManager:
         # Signer la présentation avec la clé du holder (preuve de possession)
         payload = {k: v for k, v in presentation_data.items() if k != 'proof'}
         presentation_data["proof"] = {
-            "type": "Ed25519Signature2020",
+            "type": "RsaSignature2018",
             "created": datetime.now().isoformat(),
             "proofPurpose": "authentication",
             "verificationMethod": f"{holder_did.did}#key-1",
