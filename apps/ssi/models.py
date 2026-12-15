@@ -204,7 +204,7 @@ class VerifiableCredential(models.Model):
         """Retourne le nom du titulaire depuis les claims du credential.
         Essaie full_name, name, puis le DID comme fallback."""
         claims = self.get_credential_subject().get('claims', {}) or {}
-        for key in ('full_name', 'name', 'holder_name', 'display_name'):
+        for key in ('full_name', 'nom_complet', 'name', 'nom', 'holder_name', 'display_name'):
             claim = claims.get(key)
             if isinstance(claim, dict) and claim.get('value'):
                 return str(claim['value'])
@@ -217,9 +217,17 @@ class VerifiableCredential(models.Model):
     @property
     def document_number(self) -> str:
         """Retourne le numéro de document depuis le credential_data"""
-        subject_data = self.credential_data.get('credentialSubject')
+        subject_data = self.credential_data.get('credentialSubject') or {}
         if isinstance(subject_data, dict):
-            return subject_data.get('documentNumber', 'N/A')
+            if subject_data.get('documentNumber'):
+                return str(subject_data['documentNumber'])
+            claims = subject_data.get('claims') or {}
+            for key in ('numero_national', 'numero_passeport', 'numero_identite',
+                        'reference_contrat', 'document_number', 'national_id'):
+                claim = claims.get(key)
+                value = claim.get('value') if isinstance(claim, dict) else claim
+                if value:
+                    return str(value)
         return 'N/A'
     
     @property

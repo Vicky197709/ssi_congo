@@ -63,16 +63,81 @@
                         </div>
                     </div>
                     
-                    {% if presentation.verification_details %}
                     <div class="card mb-4">
                         <div class="card-header">
-                            <h5>Détails Techniques</h5>
+                            <h5>Contrôles effectués</h5>
                         </div>
                         <div class="card-body">
-                            <pre style="background: var(--neutral-100); padding: var(--space-3); border-radius: var(--radius-sm);">{{ presentation.verification_details|pprint }}</pre>
+                            {% if not presentation.verified and presentation.verification_details.reason %}
+                            <div class="alert alert-danger" style="font-size: 0.95rem;">
+                                Motif du refus : {{ presentation.verification_details.reason }}
+                            </div>
+                            {% endif %}
+                            <table class="table table-sm align-middle mb-0">
+                                <thead>
+                                    <tr><th>Contrôle</th><th>Objet vérifié</th><th class="text-end">Résultat</th></tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Identité du porteur</td>
+                                        <td class="text-muted small">DID résolu et actif</td>
+                                        <td class="text-end">{% if presentation.verified %}<span class="badge bg-success">Réussi</span>{% else %}<span class="badge bg-secondary">Non concluant</span>{% endif %}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Signature de l’émetteur</td>
+                                        <td class="text-muted small">Credential signé, clé publique de l’émetteur</td>
+                                        <td class="text-end">{% if presentation.verified %}<span class="badge bg-success">Réussi</span>{% else %}<span class="badge bg-secondary">Non concluant</span>{% endif %}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Preuve des attributs</td>
+                                        <td class="text-muted small">Empreinte salée et signature de chaque valeur révélée</td>
+                                        <td class="text-end">{% if presentation.verified %}<span class="badge bg-success">Réussi</span>{% else %}<span class="badge bg-secondary">Non concluant</span>{% endif %}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Signature du porteur</td>
+                                        <td class="text-muted small">Présentation signée par le porteur</td>
+                                        <td class="text-end">{% if presentation.verified %}<span class="badge bg-success">Réussi</span>{% else %}<span class="badge bg-secondary">Non concluant</span>{% endif %}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Validité du credential</td>
+                                        <td class="text-muted small">Date d’expiration et état de révocation</td>
+                                        <td class="text-end">{% if presentation.verified %}<span class="badge bg-success">Réussi</span>{% else %}<span class="badge bg-secondary">Non concluant</span>{% endif %}</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Conformité à la demande</td>
+                                        <td class="text-muted small">Attributs demandés présents, aucun attribut superflu</td>
+                                        <td class="text-end">{% if presentation.verified %}<span class="badge bg-success">Réussi</span>{% else %}<span class="badge bg-secondary">Non concluant</span>{% endif %}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
                     </div>
-                    {% endif %}
+
+                    <div class="card mb-4">
+                        <div class="card-header">
+                            <h5>Attributs transmis</h5>
+                        </div>
+                        <div class="card-body">
+                            {% for item in revealed_by_credential %}
+                            <h6 class="mb-2">{{ item.credential.schema.name }} v{{ item.credential.schema.version }}</h6>
+                            <table class="table table-sm mb-3">
+                                <thead>
+                                    <tr><th>Attribut</th><th>Valeur reçue</th></tr>
+                                </thead>
+                                <tbody>
+                                    {% for attr, data in item.revealed.items %}
+                                    <tr>
+                                        <td><strong>{{ attr }}</strong></td>
+                                        <td>{{ data.value|default:"—" }}</td>
+                                    </tr>
+                                    {% empty %}
+                                    <tr><td colspan="2" class="text-muted">Aucun attribut transmis</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                            {% endfor %}
+                        </div>
+                    </div>
                     
                     <div class="text-center">
                         <a href="{% url 'ssi:verifier_dashboard' %}" class="btn btn-secondary btn-lg">

@@ -827,8 +827,18 @@ def verification_result(request, presentation_id):
         messages.error(request, 'Présentation introuvable')
         return redirect('ssi:verifier_dashboard')
     
+    # Attributs transmis au vérificateur, credential par credential
+    revealed_all = (presentation.presentation_data or {}).get('revealed_claims', {}) or {}
+    revealed_by_credential = []
+    for cred in presentation.credentials.all():
+        revealed_by_credential.append({
+            'credential': cred,
+            'revealed': revealed_all.get(str(cred.id), {}) or {},
+        })
+
     return render(request, 'ssi/verification_result.html', {
-        'presentation': presentation
+        'presentation': presentation,
+        'revealed_by_credential': revealed_by_credential,
     })
 
 
@@ -1194,7 +1204,10 @@ def accept_presentation_request(request, request_id):
         for credential in selected:
             schema_id = str(credential.schema.id)
             requested_attrs = (pres_request.schema_requirements or {}).get(schema_id, [])
-            selected_attrs_raw = request.POST.getlist(f'attrs[{credential.id}]')
+            selected_attrs_raw = (
+                request.POST.getlist(f'attrs[{credential.id}][]')
+                or request.POST.getlist(f'attrs[{credential.id}]')
+            )
             if selected_attrs_raw:
                 selected_set = {a for a in selected_attrs_raw if a}
                 revealed_attrs = [a for a in requested_attrs if a in selected_set]

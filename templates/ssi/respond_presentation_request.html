@@ -152,6 +152,7 @@
                             <div class="form-check mb-0 pt-1">
                                 <input class="form-check-input credential-checkbox"
                                        type="checkbox"
+                                       form="acceptForm"
                                        name="credentials"
                                        value="{{ cred.id }}"
                                        id="cred_{{ cred.id }}"
@@ -177,6 +178,7 @@
                                     <div class="form-check">
                                         <input class="form-check-input attr-checkbox"
                                                type="checkbox"
+                                               form="acceptForm"
                                                name="attrs[{{ cred.id }}][]"
                                                value="{{ attr }}"
                                                id="attr_{{ cred.id }}_{{ attr }}"
