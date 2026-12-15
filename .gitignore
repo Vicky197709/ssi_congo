@@ -161,3 +161,8 @@ secrets.json
 *.pem
 # Dossier de soutenance (hors dépôt GitHub)
 soutenance/
+
+# Scripts de rédaction du mémoire (hors dépôt GitHub)
+/gen_*.py
+/insert_figs.py
+/num_intro.py
