@@ -159,3 +159,7 @@ secrets.json
 *.secret
 *.key
 *.pem
+# Démo de soutenance (base isolée, régénérable)
+soutenance/demo.sqlite3
+# Caches audio de la voix off (régénérables)
+soutenance/video/voice/
