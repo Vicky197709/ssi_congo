@@ -58,12 +58,14 @@ class AdminService:
     def get_user_stats() -> dict:
         """Statistiques par type d'utilisateur"""
         return {
-            'admins': CustomUser.objects.filter(user_type='admin').count(),
+            'admins': CustomUser.objects.filter(Q(user_type='admin') | Q(is_superuser=True)).distinct().count(),
             'holders': CustomUser.objects.filter(user_type='holder').count(),
             'issuers': CustomUser.objects.filter(user_type='issuer').count(),
             'verifiers': CustomUser.objects.filter(user_type='verifier').count(),
             'trust_anchors': CustomUser.objects.filter(is_trust_anchor=True).count(),
-            'pending_validations': CustomUser.objects.filter(is_trust_anchor=False, is_active=True).count(),
+            'pending_validations': CustomUser.objects.filter(
+                is_trust_anchor=False, is_active=True, user_type__in=['issuer', 'verifier']
+            ).count(),
         }
     
     @staticmethod
